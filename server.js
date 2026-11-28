@@ -8,8 +8,6 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
 const QR_LIB = "/static/qrcode.js";
-const TEMPLATES = ["minimal", "oyu", "tiles", "graphite", "pastel", "step", "neon", "cwave", "chead", "cbadge",
-  "cover", "cinema", "glass", "sunset", "mono", "duo", "sheet", "ccover", "csheet", "cglass"];
 const RESERVED = new Set(["admin", "api", "static", "favicon.ico", "robots.txt", "health"]);
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 
@@ -43,7 +41,7 @@ function cleanCard(body) {
   const slug = str(body.slug, 40).toLowerCase();
   if (!SLUG_RE.test(slug)) throw new Error("Ссылка: только латиница, цифры и дефис, от 1 до 40 символов");
   if (RESERVED.has(slug)) throw new Error("Адрес /" + slug + " занят системой, выберите другой");
-  const template = TEMPLATES.includes(body.template) ? body.template : "minimal";
+  const template = /^[a-z0-9-]{2,30}$/.test(String(body.template || "")) ? body.template : "minimal";
   const d = body.data || {};
   const co = d.company || {};
   const data = {
@@ -131,10 +129,10 @@ app.get("/:slug", async (req, res, next) => {
 <meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(d.role)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=6">
+<link rel="stylesheet" href="/static/card.css?v=7">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=6"></script>
+<script src="/static/card.js?v=7"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

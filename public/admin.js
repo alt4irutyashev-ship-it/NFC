@@ -61,18 +61,31 @@
   function refreshList() { api("GET", "/api/cards").then(function (j) { renderList(j.cards); }).catch(function () {}); }
 
   /* ---------- templates ---------- */
-  $("tpls").innerHTML = NFC.templates.map(function (t, i) {
-    return (i === 0 ? '<span class="sep">Классические</span>' : i === 10 ? '<span class="sep">С большим фото сверху</span>' : "") + '<button type="button" data-t="' + t.id + '" class="' + (t.corp ? "corp" : "") + '">' + (i + 1) + " · " + t.n + "</button>";
-  }).join("");
+  /* Category tabs, then the 10 templates of that category. */
+  var cat = "min";
+  function tplOf(id) { return NFC.templates.filter(function (x) { return x.id === id; })[0]; }
+  function drawTpls() {
+    $("cats").innerHTML = NFC.cats.map(function (c) { return '<button type="button" data-c="' + c.id + '" class="' + (c.id === cat ? "on" : "") + '">' + c.n + "</button>"; }).join("");
+    $("tpls").innerHTML = NFC.templates.filter(function (t) { return t.cat === cat; }).map(function (t, i) {
+      return '<button type="button" data-t="' + t.id + '" class="' + (t.id === template ? "on" : "") + '">' + (i + 1) + " · " + t.n + "</button>";
+    }).join("");
+  }
+  $("cats").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    cat = b.getAttribute("data-c");
+    var first = NFC.templates.filter(function (t) { return t.cat === cat; })[0];
+    template = first.id; syncTpl(); preview();
+  });
   $("tpls").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     template = b.getAttribute("data-t"); syncTpl(); preview();
   });
   function syncTpl() {
-    document.querySelectorAll("#tpls button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-t") === template); });
-    var t = NFC.templates.filter(function (x) { return x.id === template; })[0];
-    $("corpbox").hidden = !(t && t.corp);
-    $("replay").hidden = !(t && t.corp);
+    var t = tplOf(template) || NFC.templates[0];
+    template = t.id; cat = t.cat; drawTpls();
+    $("corpbox").hidden = !t.corp;
+    $("halykNote").hidden = t.preset !== "halyk";
+    $("colorRow1").hidden = $("colorRow2").hidden = t.preset === "halyk";
   }
 
   /* ---------- form <-> data ---------- */

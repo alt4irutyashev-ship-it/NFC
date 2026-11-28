@@ -2,28 +2,73 @@
 (function () {
   var SPRITE = "<svg aria-hidden=\"true\" width=\"0\" height=\"0\">\n  <symbol id=\"i-phone\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.570a1 1 0 0 1-.25 1z\"/></symbol>\n  <symbol id=\"i-wa\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .78.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.25-.12-1.47-.72-1.7-.8s-.39-.12-.56.12-.64.8-.78.97-.29.18-.54.06a6.7 6.7 0 0 1-3.3-2.9c-.25-.43.25-.4.71-1.330a.45.45 0 0 0-.02-.42c-.06-.12-.56-1.34-.76-1.84s-.4-.42-.56-.43h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.07 4.86 4.86 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.990.62a2.55 2.55 0 0 0 1.68-1.18 2.08 2.08 0 0 0 .14-1.18c-.06-.1-.23-.16-.48-.28z\"/></symbol>\n  <symbol id=\"i-pin\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z\"/></symbol>\n  <symbol id=\"i-ig\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.2\" fill=\"currentColor\"/></symbol>\n  <symbol id=\"i-tt\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1a7.4 7.4 0 0 1-4.1-1.3v6.4A5.8 5.8 0 1 1 11 9.4v3.2a2.7 2.7 0 1 0 2.5 2.7V3z\"/></symbol>\n  <symbol id=\"i-user\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0M19 3v4m-2-2h4\"/></symbol><symbol id=\"i-chev\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"m9 6 6 6-6 6\"/></symbol>\n  <symbol id=\"i-orn\" viewBox=\"0 0 120 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M0 12h38M82 12h38\"/><path d=\"M60 4c-4 0-7 3-7 6 0 2 1.5 3.5 3.5 3.5S60 12 60 10c0 2 1.5 3.5 3.5 3.5S67 12 67 10c0-3-3-6-7-6z\"/><path d=\"M53 10c-3 0-6 1.5-8 4 2 .5 4 0 5.5-1.5M67 10c3 0 6 1.5 8 4-2 .5-4 0-5.5-1.5\"/><path d=\"M60 13.5V20m-3 0h6\"/></g></symbol>\n</svg>";
 
-  var TEMPLATES = [
-    { id: "minimal", n: "Минимал", L: "list" },
-    { id: "oyu", n: "Ою", L: "frame", orn: 1 },
-    { id: "tiles", n: "Плитки", L: "bento" },
-    { id: "graphite", n: "Графит", L: "list" },
-    { id: "pastel", n: "Пастель", L: "bento" },
-    { id: "step", n: "Небо", L: "hero" },
-    { id: "neon", n: "Неон", L: "frame" },
-    { id: "cwave", n: "Корп. Волна", L: "cwave", corp: 1 },
-    { id: "chead", n: "Корп. Шапка", L: "chead", corp: 1 },
-    { id: "cbadge", n: "Корп. Бейдж", L: "cbadge", corp: 1 },
-    { id: "cover", n: "Обложка", L: "photo", ph: 1 },
-    { id: "cinema", n: "Кино", L: "photo", ph: 1 },
-    { id: "glass", n: "Стекло", L: "photo", ph: 1 },
-    { id: "sunset", n: "Закат", L: "photo", ph: 1 },
-    { id: "mono", n: "Монохром", L: "photo", ph: 1 },
-    { id: "duo", n: "Дуотон", L: "photo", ph: 1 },
-    { id: "sheet", n: "Лист", L: "photo", ph: 1 },
-    { id: "ccover", n: "Корп. Обложка", L: "photo", ph: 1, corp: 1 },
-    { id: "csheet", n: "Корп. Лист", L: "photo", ph: 1, corp: 1 },
-    { id: "cglass", n: "Корп. Стекло", L: "photo", ph: 1, corp: 1 }
+  /* 5 categories x 10 templates. base = CSS theme class, L = layout, v = extra CSS variables,
+     intro = loading animation, preset = brand data filled in automatically. Old ids stay valid. */
+  var CATS = [
+    { id: "min", n: "Минимал" }, { id: "prem", n: "Премиум" }, { id: "bright", n: "Яркие" },
+    { id: "biz", n: "Бизнес" }, { id: "halyk", n: "Halyk Bank" }
   ];
+  var CORPV = { "--acc": "var(--c1-ink)", "--acc-fg": "#fff", "--wa": "var(--c1-ink)", "--gis": "var(--c1-ink)", "--ig": "var(--c1-ink)", "--tt": "var(--c1-ink)", "--ic-fg": "#fff",
+    "--ava": "color-mix(in srgb,var(--c1) 16%,#fff)", "--ava-fg": "var(--c1-ink)" };
+  function mix(a, b) { var o = {}, k; for (k in a) o[k] = a[k]; for (k in b) o[k] = b[k]; return o; }
+  var BIZ = [
+    { s: "wave", n: "Волна", base: "cwave", L: "cwave" },
+    { s: "head", n: "Шапка", base: "chead", L: "chead" },
+    { s: "badge", n: "Бейдж", base: "cbadge", L: "cbadge" },
+    { s: "cover", n: "Обложка", base: "ccover", L: "photo" },
+    { s: "sheet", n: "Лист", base: "csheet", L: "photo" },
+    { s: "glass", n: "Стекло", base: "cglass", L: "photo" },
+    { s: "list", n: "Список", base: "minimal", L: "list", v: mix(CORPV, { "--bg": "#f3f6f5" }) },
+    { s: "frame", n: "Премиум", base: "oyu", L: "frame", v: { "--bg": "#0d1311", "--card": "linear-gradient(180deg,color-mix(in srgb,var(--c1) 30%,#0d1311),#0d1311 60%)", "--line": "color-mix(in srgb,var(--c2) 40%,transparent)", "--acc": "var(--c2)", "--acc-fg": "var(--on-c2)", "--ava": "color-mix(in srgb,var(--c1) 35%,#0d1311)", "--fg": "#f2f5f3", "--mute": "#a9b8b1" } },
+    { s: "bento", n: "Плитки", base: "tiles", L: "bento", v: { "--bg": "#f2f6f4", "--fg": "#14231d", "--mute": "#5d6b66", "--card": "#fff", "--line": "#dfe7e3", "--acc": "var(--c2)", "--acc-fg": "var(--on-c2)", "--tag": "color-mix(in srgb,var(--c2) 45%,#fff)", "--call-bg": "var(--c1-ink)", "--call-fg": "#fff", "--wa": "var(--c1-ink)", "--gis": "var(--c1-ink)", "--ig": "var(--c1-ink)", "--tt": "var(--c1-ink)" } },
+    { s: "hero", n: "Небо", base: "step", L: "hero", v: { "--hero": "linear-gradient(160deg,var(--c1-deep) 0%,var(--c1) 100%)", "--acc": "var(--c1-ink)", "--bg": "#f3f6f5" } }
+  ];
+  var BIZ_IDS = { wave: "cwave", head: "chead", badge: "cbadge", cover: "ccover", sheet: "csheet", glass: "cglass" };
+  var HALYK_INTRO = ["logo", "nfc", "curtain", "ink", "ring", "logo", "wipe", "counter", "type", "ring"];
+  var BIZ_INTRO = ["logo", "logo", "ring", "logo", "curtain", "blur", "logo", "ink", "nfc", "wipe"];
+  var TEMPLATES = [
+    // Минимал
+    { id: "minimal", cat: "min", n: "Минимал", L: "list", intro: "stack" },
+    { id: "pastel", cat: "min", n: "Пастель", L: "bento", intro: "blur" },
+    { id: "step", cat: "min", n: "Небо", L: "hero", intro: "wipe" },
+    { id: "sheet", cat: "min", n: "Лист", L: "photo", intro: "curtain" },
+    { id: "cover", cat: "min", n: "Обложка", L: "photo", intro: "type" },
+    { id: "m-mint", cat: "min", n: "Мята", base: "minimal", L: "list", intro: "ring", v: { "--bg": "#eef7f3", "--acc": "#0f7a57", "--ava": "linear-gradient(135deg,#bfe9d6,#e3f4ec)", "--ava-fg": "#0f5a41", "--line": "#dcebe4" } },
+    { id: "m-paper", cat: "min", n: "Бумага", base: "oyu", L: "frame", intro: "ink", v: { "--bg": "#f4f5f7", "--fg": "#14181f", "--mute": "#5f6673", "--card": "#fff", "--line": "#dfe2e8", "--acc": "#14181f", "--acc-fg": "#fff", "--ava": "#eef0f3", "--btn": "#fff" } },
+    { id: "m-air", cat: "min", n: "Воздух", base: "step", L: "hero", intro: "nfc", v: { "--hero": "linear-gradient(160deg,#3d5afe 0%,#6f8cff 100%)", "--acc": "#3d5afe", "--bg": "#f4f6ff" } },
+    { id: "m-sand", cat: "min", n: "Песок", base: "pastel", L: "bento", intro: "counter", v: { "--bg": "#f3eee8", "--fg": "#2b2420", "--mute": "#6e6159", "--tag": "#fff", "--call-bg": "#fff", "--call-fg": "#2b2420", "--tile-fg": "#2b2420", "--wa": "#dcefe0", "--gis": "#e6eed6", "--ig": "#f3dfe3", "--tt": "#e3e0ef", "--acc": "#2b2420" } },
+    { id: "m-snow", cat: "min", n: "Снег", base: "sheet", L: "photo", intro: "nfc", v: { "--acc": "#0f172a", "--ph-big": "#0f172a", "--ph-bg": "#e7ebf0" } },
+    // Премиум
+    { id: "oyu", cat: "prem", n: "Ою", L: "frame", orn: 1, intro: "ring" },
+    { id: "graphite", cat: "prem", n: "Графит", L: "list", intro: "type" },
+    { id: "neon", cat: "prem", n: "Неон", L: "frame", intro: "wipe" },
+    { id: "cinema", cat: "prem", n: "Кино", L: "photo", intro: "curtain" },
+    { id: "glass", cat: "prem", n: "Стекло", L: "photo", intro: "blur" },
+    { id: "mono", cat: "prem", n: "Монохром", L: "photo", intro: "ink" },
+    { id: "p-gold", cat: "prem", n: "Золото", base: "graphite", L: "list", intro: "type", v: { "--bg": "#0f0f10", "--card": "#18181a", "--line": "#2c2a25", "--acc": "#c9a45c", "--acc-fg": "#111", "--fg": "#f3ede0", "--mute": "#aaa395", "--wa": "#2a2720", "--gis": "#2a2720", "--ig": "#2a2720", "--tt": "#2a2720", "--ic-fg": "#c9a45c", "--ava": "#1f1d1a", "--ava-fg": "#c9a45c", "--fh": "var(--f-unb)" } },
+    { id: "p-emerald", cat: "prem", n: "Изумруд", base: "step", L: "hero", intro: "nfc", v: { "--bg": "#0b1f1a", "--card": "#11302a", "--line": "#1f4a40", "--fg": "#eaf4ef", "--mute": "#a3c4b8", "--acc": "#1f9e76", "--hero": "linear-gradient(165deg,#0f3d33 0%,#145c4a 60%,#8a6a2c 100%)" } },
+    { id: "p-night", cat: "prem", n: "Полночь", base: "cinema", L: "photo", intro: "counter", v: { "--acc": "#8fb0ff", "--acc-fg": "#0a0a0b", "--ph-big": "#8fb0ff", "--bg": "#0a0c12", "--card": "#131722", "--line": "#232a3a" } },
+    { id: "p-wine", cat: "prem", n: "Бордо", base: "oyu", L: "frame", orn: 1, intro: "ring", v: { "--bg": "#1a0d12", "--card": "radial-gradient(120% 70% at 50% 0%,#3a1824 0%,#1a0d12 70%)", "--line": "rgba(224,177,160,.35)", "--acc": "#e0b1a0", "--acc-fg": "#1a0d12", "--fg": "#f6e9e4", "--mute": "#c2a39b", "--ava": "#2f1720" } },
+    // Яркие
+    { id: "tiles", cat: "bright", n: "Плитки", L: "bento", intro: "stack" },
+    { id: "sunset", cat: "bright", n: "Закат", L: "photo", intro: "wipe" },
+    { id: "duo", cat: "bright", n: "Дуотон", L: "photo", intro: "curtain" },
+    { id: "b-lime", cat: "bright", n: "Лайм", base: "tiles", L: "bento", intro: "ink", v: { "--bg": "#efffd0", "--fg": "#18210a", "--mute": "#4d5a2c", "--tag": "#c6ff3d", "--call-bg": "#18210a", "--call-fg": "#efffd0", "--acc": "#c6ff3d", "--acc-fg": "#18210a" } },
+    { id: "b-candy", cat: "bright", n: "Конфета", base: "tiles", L: "bento", intro: "blur", v: { "--bg": "#ffe3f0", "--fg": "#3a0a22", "--mute": "#8a3d62", "--tag": "#fff", "--call-bg": "#ff3d8b", "--call-fg": "#fff", "--acc": "#3a0a22", "--acc-fg": "#fff" } },
+    { id: "b-ocean", cat: "bright", n: "Океан", base: "step", L: "hero", intro: "nfc", v: { "--hero": "linear-gradient(160deg,#0047c7 0%,#0090d8 60%,#00a88a 100%)", "--acc": "#0062ff", "--bg": "#eef6ff" } },
+    { id: "b-orange", cat: "bright", n: "Апельсин", base: "cover", L: "photo", intro: "type", v: { "--ph-bg": "#ff7a00", "--ph-big": "#fff", "--acc": "#e86a00", "--acc-fg": "#fff", "--bg": "#fff6ee", "--fh": "var(--f-rub)" } },
+    { id: "b-violet", cat: "bright", n: "Виолет", base: "neon", L: "frame", intro: "counter", v: { "--bg": "#1b0b3a", "--card": "#24104d", "--line": "rgba(255,214,10,.4)", "--acc": "#ffd60a", "--acc-fg": "#1b0b3a", "--fg": "#fff", "--mute": "#c9b8f0", "--ava": "#2e1663" } },
+    { id: "b-mint", cat: "bright", n: "Изумрудный", base: "minimal", L: "list", intro: "ring", v: { "--bg": "#00b380", "--fg": "#fff", "--mute": "rgba(255,255,255,.85)", "--card": "#fff", "--line": "rgba(0,0,0,.08)", "--acc": "#00261b", "--acc-fg": "#fff", "--ava": "#fff", "--ava-fg": "#00694b" } },
+    { id: "b-cherry", cat: "bright", n: "Вишня", base: "sunset", L: "photo", intro: "curtain", v: { "--acc": "#e11d48", "--bg": "#fff1f3", "--line": "#f6d3da", "--fg": "#3b0a16", "--mute": "#8f4a5a" } },
+    // Бизнес (логотип и цвета компании)
+  ];
+  BIZ.forEach(function (b, i) {
+    TEMPLATES.push({ id: BIZ_IDS[b.s] || "z-" + b.s, cat: "biz", n: b.n, base: b.base, L: b.L, v: b.v, corp: 1, intro: BIZ_INTRO[i] });
+  });
+  BIZ.forEach(function (b, i) {
+    TEMPLATES.push({ id: "h-" + b.s, cat: "halyk", n: b.n, base: b.base, L: b.L, v: b.v, corp: 1, preset: "halyk", intro: HALYK_INTRO[i] });
+  });
+  var PRESETS = { halyk: { name: "Halyk Bank", logo_full: "/static/brand/halyk-full.png", logo_mark: "/static/brand/halyk-mark.png", c1: "#009772", c2: "#ffd150" } };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -31,7 +76,7 @@
     });
   }
   function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
-  function safeImg(u) { return /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(u || "") || /^https:\/\//i.test(u || "") ? u : ""; }
+  function safeImg(u) { if (/^\/static\/brand\/[a-z0-9-]+\.png$/.test(u || "")) return u; return /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(u || "") || /^https:\/\//i.test(u || "") ? u : ""; }
   function digits(s) { return String(s || "").replace(/\D/g, ""); }
   function handle(s) { s = String(s || "").trim().replace(/^https?:\/\/[^/]+\//i, "").replace(/\/.*$/, "").replace(/^@/, ""); return s; }
   function initials(name) { return String(name || "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }
@@ -90,7 +135,8 @@
     if (ig) p.links.push({ k: "ig", t: "Instagram", s: "@" + esc(ig), sub: "@" + esc(ig), h: "https://instagram.com/" + encodeURIComponent(ig) });
     var tt = handle(d.tiktok);
     if (tt) p.links.push({ k: "tt", t: "TikTok", s: "@" + esc(tt), sub: "@" + esc(tt), h: "https://www.tiktok.com/@" + encodeURIComponent(tt) });
-    var co = d.company || {};
+    var co = d.company || {}, pre = PRESETS[d._preset] || null;
+    if (pre) co = { name: co.name || pre.name, logo_full: co.logo_full || pre.logo_full, logo_mark: co.logo_mark || (co.logo_full ? "" : pre.logo_mark), c1: pre.c1, c2: pre.c2 };
     p.co = {
       name: esc(co.name || ""),
       full: safeImg(co.logo_full), mark: safeImg(co.logo_mark) || safeImg(co.logo_full),
@@ -199,7 +245,8 @@
         (p.waDigits ? '<a class="b2" href="https://wa.me/' + p.waDigits + '" target="_blank" rel="noopener">' + I("wa", 20) + "WhatsApp</a>" : "") + "</nav>" : "";
       return hero + body + bar;
     };
-    return L[t.L]();
+    var top = t.corp && /^(list|frame|bento|hero)$/.test(t.L) ? '<div class="corp-top rise" style="--i:0">' + logoFull(p) + "</div>" : "";
+    return top + L[t.L]();
   }
 
   function drawQR(root) {
@@ -224,33 +271,18 @@
     opts = opts || {};
     ensureSprite();
     var t = TEMPLATES.filter(function (x) { return x.id === data.template; })[0] || TEMPLATES[0];
-    var p = model(data, opts.url || location.href);
-    stage.className = "stage t-" + t.id + " L-" + t.L;
+    var d2 = {}; for (var k in data) d2[k] = data[k]; d2._preset = t.preset;
+    var p = model(d2, opts.url || location.href);
+    stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id;
+    stage.removeAttribute("style");
     corpTokens(stage, p.co.c1, p.co.c2);
+    if (t.v) for (var vk in t.v) stage.style.setProperty(vk, t.v[vk]);
     stage.innerHTML = '<div class="wrap">' + build(t, p) + "</div>";
     bindParallax(stage, t, opts);
     drawQR(stage);
     if (opts.onBg) opts.onBg(getComputedStyle(stage).backgroundColor);
 
-    var old = stage.parentNode.querySelector(":scope > .splash");
-    if (old) old.remove();
-    clearTimeout(stage._t);
-    stage.style.visibility = "";
-    if (t.corp) {
-      var sp = document.createElement("div");
-      sp.className = "splash" + (opts.inBox ? " inbox" : "");
-      sp.setAttribute("aria-hidden", "true");
-      corpTokens(sp, p.co.c1, p.co.c2);
-      sp.innerHTML = '<div class="mk logo-mark">' + (p.co.mark ? '<img src="' + esc(p.co.mark) + '" alt="">' : '<span class="corp-name">' + (p.co.name || "") + "</span>") +
-        '</div><div class="bar"><i></i></div><small>Загрузка визитки</small>';
-      stage.parentNode.insertBefore(sp, stage.nextSibling);
-      stage.style.visibility = "hidden";
-      stage._t = setTimeout(function () {
-        sp.classList.add("gone"); stage.style.visibility = "";
-        stage.querySelectorAll(".rise").forEach(function (e) { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; });
-        setTimeout(function () { sp.remove(); }, 600);
-      }, 1800);
-    }
+    playIntro(stage, t, p, opts);
 
     if (!stage._copyBound) {
       stage._copyBound = true;
@@ -282,7 +314,7 @@
       if (!e || e.type === "resize") fit();
       var y = Math.max(0, sc === window ? window.scrollY : sc.scrollTop);
       if (title) title.style.opacity = String(Math.max(0, 1 - y / (vh() * 0.3)));
-      if (reduce || t.id === "glass" || t.id === "cglass") return;
+      if (reduce || /glass$/.test(t.base || t.id)) return;
       if (img) img.style.transform = "translate3d(0," + (y * 0.35) + "px,0) scale(" + (1 + y * 0.0004) + ")";
       if (big) big.style.transform = "translate3d(0," + (y * 0.15) + "px,0)";
     }
@@ -294,5 +326,60 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   }
 
-  window.NFC = { templates: TEMPLATES, render: render };
+  /* ---------- Loading animations ---------- */
+  var INTRO_MS = { logo: 1800, nfc: 1600, curtain: 1300, ink: 1300, ring: 1500, wipe: 1200, counter: 1500, type: 1500, blur: 0, stack: 0 };
+  function playIntro(stage, t, p, opts) {
+    var host = stage.parentNode;
+    var old = host.querySelector(":scope > .intro"); if (old) old.remove();
+    clearTimeout(stage._t); clearInterval(stage._iv);
+    stage.classList.remove("intro-blur");
+    stage.style.visibility = "";
+    var type = t.intro || "stack";
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function replayRise() { stage.querySelectorAll(".rise").forEach(function (e) { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; }); }
+    if (reduce || type === "stack") { replayRise(); return; }
+    if (type === "blur") { void stage.offsetWidth; stage.classList.add("intro-blur"); replayRise(); return; }
+
+    var cs = getComputedStyle(stage);
+    var g = function (n, f) { var v = cs.getPropertyValue(n).trim(); return v || f; };
+    var bg = t.corp ? p.co.c1 : g("--acc", "#111"), fg = t.corp ? g("--on-c1", "#fff") : g("--acc-fg", "#fff");
+    var acc = t.corp ? g("--c2-on-c1", "#fff") : g("--fg", "#fff"), page = cs.backgroundColor;
+    var ov = document.createElement("div");
+    ov.className = "intro intro-" + type + (opts.inBox ? " inbox" : "");
+    ov.setAttribute("aria-hidden", "true");
+    ov.style.setProperty("--i-bg", bg); ov.style.setProperty("--i-fg", fg); ov.style.setProperty("--i-acc", acc); ov.style.setProperty("--i-page", page);
+    var mark = t.corp && p.co.mark ? '<img class="i-logo" src="' + esc(p.co.mark) + '" alt="">' : '<span class="i-ini">' + p.ini + "</span>";
+    var name = p.name;
+    var html = {
+      logo: '<div class="mk">' + (p.co.mark ? '<img src="' + esc(p.co.mark) + '" alt="">' : '<span class="corp-name">' + p.co.name + "</span>") + '</div><div class="bar"><i></i></div><small>Загрузка визитки</small>',
+      nfc: '<div class="waves"><i></i><i></i><i></i><span class="core">' + mark + '</span></div><small>Визитка открывается</small>',
+      curtain: '<div class="half a"></div><div class="half b"></div><div class="c-name">' + name + "</div>",
+      ink: '<div class="blob">' + mark + "</div>",
+      ring: '<div class="spin"></div><div class="core">' + mark + "</div>",
+      wipe: '<div class="panel"><div class="w-name">' + name + "</div></div>",
+      counter: '<div class="cnt"><b>0</b><span>%</span></div><div class="bar"><i></i></div><small>' + name + "</small>",
+      type: '<div class="tw"><span class="tx"></span><span class="caret"></span></div>' + (t.corp && p.co.mark ? '<img class="i-logo sm" src="' + esc(p.co.mark) + '" alt="">' : "")
+    }[type] || "";
+    ov.innerHTML = html;
+    host.insertBefore(ov, stage.nextSibling);
+    var ms = INTRO_MS[type] || 1400;
+    if (type === "counter") {
+      var b = ov.querySelector(".cnt b"), t0 = Date.now();
+      stage._iv = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / (ms - 200)); b.textContent = Math.round(100 * (1 - Math.pow(1 - k, 3))); if (k >= 1) clearInterval(stage._iv); }, 30);
+    }
+    if (type === "type") {
+      var txt = (stage.querySelector("h1") || {}).textContent || "", tx = ov.querySelector(".tx"), i = 0;
+      var step = Math.max(35, Math.min(90, Math.floor((ms - 500) / Math.max(txt.length, 1))));
+      stage._iv = setInterval(function () { tx.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(stage._iv); }, step);
+    }
+    function finish() {
+      clearTimeout(stage._t); clearInterval(stage._iv);
+      ov.classList.add("out"); replayRise();
+      setTimeout(function () { ov.remove(); }, 650);
+    }
+    ov.addEventListener("click", finish);
+    stage._t = setTimeout(finish, ms);
+  }
+
+  window.NFC = { templates: TEMPLATES, cats: CATS, render: render };
 })();
