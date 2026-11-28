@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Конструктор визиток</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/card.css">
+<script src="/static/qrcode.js"></script>
+<style>
+:root{--a-bg:#eef1f5;--a-panel:#fff;--a-fg:#151a24;--a-mute:#677084;--a-line:#dde2ea;--a-acc:#2f5bea;--a-bad:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--a-bg);color:var(--a-fg);font:14px/1.45 "Manrope",system-ui,sans-serif}
+header.top{display:flex;align-items:center;gap:12px;padding:14px max(16px,env(safe-area-inset-left));background:var(--a-panel);border-bottom:1px solid var(--a-line);position:sticky;top:0;z-index:60}
+header.top b{font-size:16px}
+header.top .sp{flex:1}
+button,.btnl{font:600 14px "Manrope",sans-serif;border-radius:10px;border:1px solid var(--a-line);background:var(--a-panel);color:var(--a-fg);padding:9px 14px;cursor:pointer}
+button.pri{background:var(--a-acc);border-color:var(--a-acc);color:#fff}
+button.bad{color:var(--a-bad)}
+button:disabled{opacity:.5;cursor:default}
+.page{max-width:1180px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 60px}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr) 400px;gap:18px;align-items:start}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) 400px}.cards{grid-column:1/-1}}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--a-panel);border:1px solid var(--a-line);border-radius:16px;padding:16px}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--a-mute);margin:0 0 12px}
+.cards ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
+.cards li button{width:100%;text-align:left;border:0;padding:9px 10px;display:flex;flex-direction:column;gap:1px}
+.cards li button:hover,.cards li button.on{background:var(--a-bg)}
+.cards li small{color:var(--a-mute);font-weight:500}
+.cards .empty{color:var(--a-mute)}
+form{display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+fieldset legend{grid-column:1/-1;font-weight:800;font-size:15px;margin-bottom:6px;padding:0}
+label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;min-width:0}
+label.full{grid-column:1/-1}
+label small{font-weight:500;color:var(--a-mute)}
+input[type=text],input[type=tel],input[type=url],input[type=password]{font:15px "Manrope",sans-serif;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;background:#fff;color:var(--a-fg);width:100%}
+input:focus{outline:2px solid var(--a-acc);outline-offset:0;border-color:transparent}
+.slug{display:flex;align-items:center;border:1px solid var(--a-line);border-radius:10px;overflow:hidden;background:#fff}
+.slug span{padding:10px 0 10px 12px;color:var(--a-mute);white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.slug input{border:0!important;padding-left:2px!important}
+.tpls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.tpls button{padding:8px 12px;border-radius:999px}
+.tpls button.on{background:var(--a-fg);color:#fff;border-color:var(--a-fg)}
+.tpls button.corp{border-style:dashed}
+.corpbox[hidden]{display:none}
+.file{display:flex;gap:10px;align-items:center;min-width:0}
+.file input[type=file]{min-width:0;width:100%;font-size:12px}
+.file .th{width:64px;height:44px;border:1px dashed var(--a-line);border-radius:8px;background:#1d3fa8 center/contain no-repeat;flex:none}
+.file .th.ph{background-color:#e9edf3;border-radius:50%;width:48px;height:48px;background-size:cover}
+input[type=color]{width:100%;height:42px;border:1px solid var(--a-line);border-radius:10px;background:#fff;padding:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--a-panel);padding-top:10px;border-top:1px solid var(--a-line)}
+.msg{font-weight:600}
+.msg.err{color:var(--a-bad)}
+.result{display:flex;gap:14px;align-items:center;background:var(--a-bg);border-radius:12px;padding:12px}
+.result .qrbig{width:110px;height:110px;background:#fff;padding:6px;border-radius:8px;flex:none}
+.result .qrbig svg{width:100%;height:100%}
+.result a{color:var(--a-acc);font-weight:700;word-break:break-all}
+.result .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.phone{position:sticky;top:76px;width:100%;max-width:400px;height:min(780px,calc(100vh - 100px));border-radius:36px;border:10px solid #151a24;overflow:hidden;background:#fff;transform:translateZ(0)}
+.phone .scroll{height:100%;overflow:auto;position:relative}
+.phone .stage{min-height:100%}
+@media (max-width:760px){.phone{position:relative;top:0;height:720px;margin:0 auto}}
+@media (max-width:520px){header.top{gap:8px}header.top b{font-size:14px}header.top button{padding:8px 10px;font-size:13px}}
+.login{max-width:360px;margin:12vh auto;display:flex;flex-direction:column;gap:12px}
+</style>
+</head>
+<body>
+
+<div id="login" class="page" hidden>
+  <form class="panel login" id="loginForm">
+    <h2>Вход в конструктор</h2>
+    <label>Пароль<input type="password" id="pw" autocomplete="current-password" required></label>
+    <button class="pri" type="submit">Войти</button>
+    <p class="msg err" id="loginErr"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top"><b>Конструктор визиток</b><span class="sp"></span><button type="button" id="newBtn">+ Новая визитка</button><button type="button" id="logout">Выйти</button></header>
+  <div class="page">
+    <div class="grid">
+      <section class="panel cards">
+        <h2>Визитки</h2>
+        <ul id="cardList"></ul>
+      </section>
+
+      <section class="panel">
+        <form id="f" autocomplete="off">
+          <fieldset>
+            <legend>Шаблон</legend>
+            <div class="tpls" id="tpls"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Человек</legend>
+            <label class="full">Имя и фамилия<input type="text" id="name" required placeholder="Айгерим Сапарова"></label>
+            <label>Должность<input type="text" id="role" placeholder="Дизайнер интерьеров"></label>
+            <label>Город<input type="text" id="city" placeholder="Алматы"></label>
+            <label class="full">Отдел или компания <small>видно в корпоративных шаблонах</small><input type="text" id="dept" placeholder="Отделение на Абая, Алматы"></label>
+            <label>Подпись-ярлык <small>для шаблонов «Плитки» и «Пастель»</small><input type="text" id="tag" placeholder="Работаю с 2016"></label>
+            <label>Фото <small>необязательно</small>
+              <span class="file"><span class="th ph" id="photoTh"></span><input type="file" id="photo" accept="image/*"><button type="button" id="photoClear">Убрать</button></span></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Контакты</legend>
+            <label>Телефон<input type="tel" id="phone" placeholder="+7 701 234 56 78"></label>
+            <label>WhatsApp <small>если отличается от телефона</small><input type="tel" id="whatsapp" placeholder="+7 701 234 56 78"></label>
+            <label class="full">Ссылка 2GIS<input type="url" id="gis" placeholder="https://2gis.kz/almaty/firm/..."></label>
+            <label class="full">Адрес <small>подпись под 2GIS</small><input type="text" id="addr" placeholder="пр. Абая, 150, офис 12"></label>
+            <label>Instagram<input type="text" id="instagram" placeholder="@aigerim.interior"></label>
+            <label>TikTok<input type="text" id="tiktok" placeholder="@aigerim.design"></label>
+          </fieldset>
+
+          <fieldset class="corpbox" id="corpbox">
+            <legend>Компания (логотип и цвета)</legend>
+            <label class="full">Название компании<input type="text" id="coName" placeholder="Halyk Bank"></label>
+            <label>Логотип целиком <small>PNG с прозрачным фоном</small>
+              <span class="file"><span class="th" id="fullTh"></span><input type="file" id="logoFull" accept="image/*"></span></label>
+            <label>Знак для заставки <small>необязательно</small>
+              <span class="file"><span class="th" id="markTh"></span><input type="file" id="logoMark" accept="image/*"></span></label>
+            <label>Основной цвет<input type="color" id="c1" value="#009772"></label>
+            <label>Акцент<input type="color" id="c2" value="#ffd150"></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Ссылка</legend>
+            <label class="full">Адрес визитки
+              <span class="slug"><span id="base"></span><input type="text" id="slug" required placeholder="aigerim" pattern="[a-z0-9][a-z0-9-]{0,38}[a-z0-9]?"></span>
+              <small>Латиница, цифры и дефис. Эту ссылку записываем в NFC-метку.</small></label>
+          </fieldset>
+
+          <div class="result" id="result" hidden>
+            <div class="qrbig" id="qr"></div>
+            <div class="col"><a id="link" target="_blank" rel="noopener"></a><div><button type="button" id="dlQr">Скачать QR (PNG)</button></div></div>
+          </div>
+
+          <div class="actions">
+            <button class="pri" type="submit" id="save">Сохранить</button>
+            <button type="button" id="replay">▶ Анимация</button>
+            <span class="sp" style="flex:1"></span>
+            <button type="button" class="bad" id="del" hidden>Удалить</button>
+            <p class="msg" id="msg"></p>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <div class="phone"><div class="scroll" id="scroll"><main id="stage" class="stage"></main></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="/static/card.js"></script>
+<script src="/static/admin.js"></script>
+</body>
+</html>
