@@ -441,3 +441,15 @@ p{margin:0}
 /* fixes found in the 50-template check */
 .L-hero .hero .call{color:#14202e}
 .tpl-b-mint .list{--fg:#00261b;--mute:#3d6b5c;color:var(--fg)}
+
+/* ===================== Email + constructor ===================== */
+.stage{--mail:#4f46e5;position:relative;isolation:isolate}
+.ic.mail{background:var(--mail)}
+.L-bento .t.mail{background:var(--mail)}
+.L-bento .bento > .t.call ~ .t:last-child:nth-child(even){grid-column:1/-1;min-height:96px}
+.bg-blur{position:fixed;inset:-40px;z-index:-1;background-size:cover;background-position:center;filter:blur(28px) saturate(1.2);transform:scale(1.1)}
+.bg-blur::after{content:"";position:absolute;inset:0;background:rgba(10,12,16,.55)}
+.has-bg-blur{background:transparent!important}
+.has-bg-blur .ph-body{background:transparent}
+.L-bento .tag{color:var(--tag-fg,inherit)}
+.L-bento .num,.ph-call b,.L-frame .phone,.L-chead .call .n,.L-hero .hero .call{font-variant-numeric:lining-nums tabular-nums}

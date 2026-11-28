@@ -7,7 +7,7 @@
   var current = null; // slug being edited (null = new)
   var template = "minimal";
   var img = { photo: "", logo_full: "", logo_mark: "" }, photoCut = false;
-  var FIELDS = ["name", "role", "city", "dept", "tag", "phone", "whatsapp", "gis", "addr", "instagram", "tiktok"];
+  var FIELDS = ["name", "role", "city", "dept", "tag", "phone", "whatsapp", "gis", "addr", "instagram", "tiktok", "email"];
 
   function api(method, url, body) {
     return fetch(url, {
@@ -94,6 +94,10 @@
     FIELDS.forEach(function (f) { d[f] = $(f).value.trim(); });
     d.photo = img.photo; d.photo_cut = photoCut;
     d.company = { name: $("coName").value.trim(), logo_full: img.logo_full, logo_mark: img.logo_mark, c1: $("c1").value, c2: $("c2").value };
+    d.custom = {
+      intro: $("cuIntro").value, layout: $("cuLayout").value, bg: $("cuBg").value, bg1: $("cuBg1").value, bg2: $("cuBg2").value,
+      accent: $("cuAccOn").checked ? $("cuAcc").value : "", font: $("cuFont").value, icons: $("cuIcons").value
+    };
     return d;
   }
   function fill(card) {
@@ -104,6 +108,12 @@
     $("c1").value = co.c1 || "#009772"; $("c2").value = co.c2 || "#ffd150";
     img = { photo: d.photo || "", logo_full: co.logo_full || "", logo_mark: co.logo_mark || "" }; photoCut = !!d.photo_cut;
     $("slug").value = card.slug || "";
+    var cu = d.custom || {};
+    $("cuIntro").value = cu.intro || ""; $("cuLayout").value = cu.layout || ""; $("cuBg").value = cu.bg || "";
+    $("cuBg1").value = cu.bg1 || "#f3f5f8"; $("cuBg2").value = cu.bg2 || "#c9d6ff";
+    $("cuAccOn").checked = !!cu.accent; $("cuAcc").value = cu.accent || "#2f5bea";
+    $("cuFont").value = cu.font || ""; $("cuIcons").value = cu.icons || "";
+    syncCu();
     template = card.template || "minimal";
     thumbs(); syncTpl(); preview(); showResult(card.slug);
   }
@@ -123,6 +133,20 @@
     }).catch(function (e) { msg(e.message, true); });
   }
   $("newBtn").onclick = blank;
+
+  /* ---------- constructor ---------- */
+  $("cuLayout").innerHTML += Object.keys(NFC.layouts).map(function (k) { return '<option value="' + k + '">' + NFC.layouts[k] + "</option>"; }).join("");
+  function syncCu() {
+    var bg = $("cuBg").value;
+    $("bgColors").hidden = !bg || bg === "photo";
+    $("bg2Row").hidden = bg !== "gradient";
+  }
+  $("cuBg").addEventListener("change", syncCu);
+  $("cuAcc").addEventListener("input", function () { $("cuAccOn").checked = true; });
+  $("cuReset").onclick = function () {
+    ["cuIntro", "cuLayout", "cuBg", "cuFont", "cuIcons"].forEach(function (id) { $(id).value = ""; });
+    $("cuAccOn").checked = false; syncCu(); preview();
+  };
 
   function thumbs() {
     $("photoTh").style.backgroundImage = img.photo ? "url(" + img.photo + ")" : "";

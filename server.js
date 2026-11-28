@@ -48,9 +48,19 @@ function cleanCard(body) {
     name: str(d.name, 80), role: str(d.role, 120), dept: str(d.dept, 160), city: str(d.city, 60),
     addr: str(d.addr, 160), tag: str(d.tag, 60), phone: str(d.phone, 30), whatsapp: str(d.whatsapp, 30),
     gis: /^https?:\/\//i.test(str(d.gis, 400)) ? str(d.gis, 400) : "",
-    instagram: str(d.instagram, 120), tiktok: str(d.tiktok, 120), photo: img(d.photo), photo_cut: !!d.photo_cut && !!img(d.photo),
+    instagram: str(d.instagram, 120), tiktok: str(d.tiktok, 120), email: /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(str(d.email, 120)) ? str(d.email, 120) : "", photo: img(d.photo), photo_cut: !!d.photo_cut && !!img(d.photo),
     company: { name: str(co.name, 80), logo_full: img(co.logo_full), logo_mark: img(co.logo_mark), c1: hex(co.c1), c2: hex(co.c2) }
   };
+  // Constructor settings (all optional; unknown values are dropped).
+  const cu = d.custom || {}, pick = (v, list) => (list.includes(v) ? v : "");
+  data.custom = {
+    intro: pick(cu.intro, ["none", "stack", "blur", "nfc", "curtain", "ink", "ring", "wipe", "counter", "type", "logo"]),
+    layout: pick(cu.layout, ["list", "frame", "bento", "hero", "photo", "cwave", "chead", "cbadge"]),
+    bg: pick(cu.bg, ["solid", "gradient", "pattern", "photo"]), bg1: hex(cu.bg1), bg2: hex(cu.bg2),
+    accent: hex(cu.accent), font: pick(cu.font, ["manrope", "unbounded", "rubik", "playfair", "mono"]),
+    icons: pick(cu.icons, ["accent", "mono"])
+  };
+  if (data.email && !data.email.includes("@")) data.email = "";
   if (!data.name) throw new Error("Укажите имя");
   return { slug, template, data };
 }
@@ -100,6 +110,7 @@ app.get("/:slug.vcf", async (req, res, next) => {
     const org = (d.company && d.company.name) || "";
     if (org) lines.push("ORG:" + v(org));
     if (tel) lines.push("TEL;TYPE=CELL:" + tel);
+    if (d.email) lines.push("EMAIL;TYPE=WORK:" + v(d.email));
     if (d.addr || d.city) lines.push("ADR;TYPE=WORK:;;" + v(d.addr) + ";" + v(d.city) + ";;;");
     lines.push("URL:" + baseUrl(req) + "/" + slug);
     const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(d.photo || "");
@@ -128,11 +139,11 @@ app.get("/:slug", async (req, res, next) => {
 <meta name="description" content="${esc([d.role, d.city].filter(Boolean).join(", "))}">
 <meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(d.role)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="/static/card.css?v=9">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=8"></script>
+<script src="/static/card.js?v=9"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

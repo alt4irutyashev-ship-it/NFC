@@ -1,6 +1,6 @@
 /* NFC card renderer: shared by the public card page and the admin preview. */
 (function () {
-  var SPRITE = "<svg aria-hidden=\"true\" width=\"0\" height=\"0\">\n  <symbol id=\"i-phone\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.570a1 1 0 0 1-.25 1z\"/></symbol>\n  <symbol id=\"i-wa\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .78.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.25-.12-1.47-.72-1.7-.8s-.39-.12-.56.12-.64.8-.78.97-.29.18-.54.06a6.7 6.7 0 0 1-3.3-2.9c-.25-.43.25-.4.71-1.330a.45.45 0 0 0-.02-.42c-.06-.12-.56-1.34-.76-1.84s-.4-.42-.56-.43h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.07 4.86 4.86 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.990.62a2.55 2.55 0 0 0 1.68-1.18 2.08 2.08 0 0 0 .14-1.18c-.06-.1-.23-.16-.48-.28z\"/></symbol>\n  <symbol id=\"i-pin\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z\"/></symbol>\n  <symbol id=\"i-ig\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.2\" fill=\"currentColor\"/></symbol>\n  <symbol id=\"i-tt\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1a7.4 7.4 0 0 1-4.1-1.3v6.4A5.8 5.8 0 1 1 11 9.4v3.2a2.7 2.7 0 1 0 2.5 2.7V3z\"/></symbol>\n  <symbol id=\"i-user\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0M19 3v4m-2-2h4\"/></symbol><symbol id=\"i-chev\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"m9 6 6 6-6 6\"/></symbol>\n  <symbol id=\"i-orn\" viewBox=\"0 0 120 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M0 12h38M82 12h38\"/><path d=\"M60 4c-4 0-7 3-7 6 0 2 1.5 3.5 3.5 3.5S60 12 60 10c0 2 1.5 3.5 3.5 3.5S67 12 67 10c0-3-3-6-7-6z\"/><path d=\"M53 10c-3 0-6 1.5-8 4 2 .5 4 0 5.5-1.5M67 10c3 0 6 1.5 8 4-2 .5-4 0-5.5-1.5\"/><path d=\"M60 13.5V20m-3 0h6\"/></g></symbol>\n</svg>";
+  var SPRITE = "<svg aria-hidden=\"true\" width=\"0\" height=\"0\">\n  <symbol id=\"i-phone\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.570a1 1 0 0 1-.25 1z\"/></symbol>\n  <symbol id=\"i-wa\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .78.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.25-.12-1.47-.72-1.7-.8s-.39-.12-.56.12-.64.8-.78.97-.29.18-.54.06a6.7 6.7 0 0 1-3.3-2.9c-.25-.43.25-.4.71-1.330a.45.45 0 0 0-.02-.42c-.06-.12-.56-1.34-.76-1.84s-.4-.42-.56-.43h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.07 4.86 4.86 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.990.62a2.55 2.55 0 0 0 1.68-1.18 2.08 2.08 0 0 0 .14-1.18c-.06-.1-.23-.16-.48-.28z\"/></symbol>\n  <symbol id=\"i-pin\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z\"/></symbol>\n  <symbol id=\"i-ig\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.2\" fill=\"currentColor\"/></symbol>\n  <symbol id=\"i-tt\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1a7.4 7.4 0 0 1-4.1-1.3v6.4A5.8 5.8 0 1 1 11 9.4v3.2a2.7 2.7 0 1 0 2.5 2.7V3z\"/></symbol>\n  <symbol id=\"i-user\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0M19 3v4m-2-2h4\"/></symbol><symbol id=\"i-mail\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" d=\"m3.5 6.5 8.5 6.5 8.5-6.5\"/></symbol><symbol id=\"i-chev\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"m9 6 6 6-6 6\"/></symbol>\n  <symbol id=\"i-orn\" viewBox=\"0 0 120 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M0 12h38M82 12h38\"/><path d=\"M60 4c-4 0-7 3-7 6 0 2 1.5 3.5 3.5 3.5S60 12 60 10c0 2 1.5 3.5 3.5 3.5S67 12 67 10c0-3-3-6-7-6z\"/><path d=\"M53 10c-3 0-6 1.5-8 4 2 .5 4 0 5.5-1.5M67 10c3 0 6 1.5 8 4-2 .5-4 0-5.5-1.5\"/><path d=\"M60 13.5V20m-3 0h6\"/></g></symbol>\n</svg>";
 
   /* 5 categories x 10 templates. base = CSS theme class, L = layout, v = extra CSS variables,
      intro = loading animation, preset = brand data filled in automatically. Old ids stay valid. */
@@ -135,6 +135,8 @@
     if (ig) p.links.push({ k: "ig", t: "Instagram", s: "@" + esc(ig), sub: "@" + esc(ig), h: "https://instagram.com/" + encodeURIComponent(ig) });
     var tt = handle(d.tiktok);
     if (tt) p.links.push({ k: "tt", t: "TikTok", s: "@" + esc(tt), sub: "@" + esc(tt), h: "https://www.tiktok.com/@" + encodeURIComponent(tt) });
+    var mail = String(d.email || "").trim();
+    if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(mail)) p.links.push({ k: "mail", t: "Почта", s: "Написать", sub: esc(mail), h: "mailto:" + mail });
     var co = d.company || {}, pre = PRESETS[d._preset] || null;
     if (pre) co = { name: co.name || pre.name, logo_full: co.logo_full || pre.logo_full, logo_mark: co.logo_mark || (co.logo_full ? "" : pre.logo_mark), c1: pre.c1, c2: pre.c2 };
     p.co = {
@@ -270,14 +272,20 @@
   function render(stage, data, opts) {
     opts = opts || {};
     ensureSprite();
-    var t = TEMPLATES.filter(function (x) { return x.id === data.template; })[0] || TEMPLATES[0];
+    var t0 = TEMPLATES.filter(function (x) { return x.id === data.template; })[0] || TEMPLATES[0];
+    var cu = data.custom || {};
+    // Constructor overrides on top of the template: layout and loading animation.
+    var t = {}; for (var tk in t0) t[tk] = t0[tk];
+    if (LAYOUTS[cu.layout]) t.L = cu.layout;
+    if (INTRO_MS.hasOwnProperty(cu.intro) || cu.intro === "none") t.intro = cu.intro === "none" ? "stack" : cu.intro;
     var d2 = {}; for (var k in data) d2[k] = data[k]; d2._preset = t.preset;
     var p = model(d2, opts.url || location.href);
     stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id;
     stage.removeAttribute("style");
     corpTokens(stage, p.co.c1, p.co.c2);
     if (t.v) for (var vk in t.v) stage.style.setProperty(vk, t.v[vk]);
-    stage.innerHTML = '<div class="wrap">' + build(t, p) + "</div>";
+    var bgLayer = applyCustom(stage, cu, p);
+    stage.innerHTML = bgLayer + '<div class="wrap">' + build(t, p) + "</div>";
     bindParallax(stage, t, opts);
     drawQR(stage);
     if (opts.onBg) opts.onBg(getComputedStyle(stage).backgroundColor);
@@ -324,6 +332,47 @@
     stage._px = { sc: sc, fn: fn };
     fn();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  }
+
+  /* ---------- Constructor ---------- */
+  var LAYOUTS = { list: "Список", frame: "Рамка", bento: "Плитки", hero: "Шапка с цветом", photo: "Большое фото", cwave: "Волна (с логотипом)", chead: "Шапка (с логотипом)", cbadge: "Бейдж (с логотипом)" };
+  var FONTS = { manrope: '"Manrope",system-ui,sans-serif', unbounded: '"Unbounded","Manrope",sans-serif', rubik: '"Rubik",system-ui,sans-serif', playfair: '"Playfair Display",Georgia,serif', mono: '"JetBrains Mono",ui-monospace,monospace' };
+  var LIGHT_SET = { "--fg": "#151a24", "--mute": "#5b6474", "--card": "#ffffff", "--line": "rgba(0,0,0,.09)", "--btn": "#ffffff", "--btn-bg": "#ffffff", "--btn-fg": "#151a24", "--ph-title": "#151a24", "--ava": "#eef1f5", "--ava-fg": "#151a24" };
+  var DARK_SET = { "--fg": "#f4f6f9", "--mute": "rgba(255,255,255,.74)", "--card": "rgba(255,255,255,.09)", "--line": "rgba(255,255,255,.16)", "--btn": "rgba(255,255,255,.06)", "--btn-bg": "rgba(255,255,255,.1)", "--btn-fg": "#f4f6f9", "--ph-title": "#ffffff", "--ava": "rgba(255,255,255,.12)", "--ava-fg": "#ffffff" };
+  function setVars(el, o) { for (var k in o) el.style.setProperty(k, o[k]); }
+  function applyCustom(stage, cu, p) {
+    var layer = "";
+    var c1 = hexOk(cu.bg1), c2 = hexOk(cu.bg2) || c1;
+    var dark = null;
+    if (cu.bg === "solid" && c1) { setVars(stage, { "--bg": c1, "--ph-fade": c1, "--bar-bg": c1 }); dark = lum(c1) < 0.3; }
+    else if (cu.bg === "gradient" && c1) {
+      stage.style.backgroundImage = "linear-gradient(160deg," + c1 + "," + c2 + ")";
+      setVars(stage, { "--bg": c1, "--ph-fade": c2, "--bar-bg": c2 }); dark = (lum(c1) + lum(c2)) / 2 < 0.3;
+    } else if (cu.bg === "pattern" && c1) {
+      dark = lum(c1) < 0.3;
+      stage.style.backgroundImage = "radial-gradient(" + (dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.09)") + " 1.2px,transparent 1.6px)";
+      stage.style.backgroundSize = "18px 18px";
+      setVars(stage, { "--bg": c1, "--ph-fade": c1, "--bar-bg": c1 });
+    } else if (cu.bg === "photo" && p.photo) {
+      layer = '<div class="bg-blur" style="background-image:url(' + esc(p.photo) + ')"></div>';
+      setVars(stage, { "--bg": "#14161b", "--ph-fade": "rgba(20,22,27,.9)", "--bar-bg": "#14161b" }); dark = true;
+      stage.classList.add("has-bg-blur");
+    }
+    if (dark === true) setVars(stage, DARK_SET);
+    if (dark === false) setVars(stage, LIGHT_SET);
+    var acc = hexOk(cu.accent);
+    if (acc) {
+      var af = onColor(acc);
+      setVars(stage, { "--acc": acc, "--acc-fg": af, "--call-bg": acc, "--call-fg": af, "--tag": "color-mix(in srgb," + acc + " 30%,#fff)", "--tag-fg": "#151a24", "--ph-big": acc, "--hero": "linear-gradient(160deg," + darken(acc, 0.25) + "," + acc + ")" });
+    }
+    if (FONTS[cu.font]) stage.style.setProperty("--fh", FONTS[cu.font]);
+    if (cu.icons === "accent") {
+      var ic = acc ? ink(acc, acc) : "var(--acc)";
+      setVars(stage, { "--wa": ic, "--gis": ic, "--ig": ic, "--tt": ic, "--mail": ic, "--ic-fg": "#fff" });
+    } else if (cu.icons === "mono") {
+      setVars(stage, { "--wa": "var(--fg)", "--gis": "var(--fg)", "--ig": "var(--fg)", "--tt": "var(--fg)", "--mail": "var(--fg)", "--ic-fg": "var(--bg)" });
+    }
+    return layer;
   }
 
   /* ---------- Loading animations ---------- */
@@ -381,5 +430,5 @@
     stage._t = setTimeout(finish, ms);
   }
 
-  window.NFC = { templates: TEMPLATES, cats: CATS, render: render };
+  window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "nfc", "curtain", "ink", "ring", "wipe", "counter", "type", "logo"], render: render };
 })();

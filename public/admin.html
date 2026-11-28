@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <title>Конструктор визиток</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="/static/card.css?v=9">
 <script src="/static/qrcode.js"></script>
 <style>
 :root{--a-bg:#eef1f5;--a-panel:#fff;--a-fg:#151a24;--a-mute:#677084;--a-line:#dde2ea;--a-acc:#2f5bea;--a-bad:#c0392b}
@@ -52,6 +52,11 @@ input:focus{outline:2px solid var(--a-acc);outline-offset:0;border-color:transpa
 .cats button{flex:none;border:0;background:transparent;padding:9px 14px;border-radius:9px;color:var(--a-mute)}
 .cats button.on{background:var(--a-panel);color:var(--a-fg);box-shadow:0 1px 4px rgba(0,0,0,.08)}
 .hint{grid-column:1/-1;margin:0;font-size:13px;color:var(--a-mute);background:var(--a-bg);padding:10px 12px;border-radius:10px}
+select{font:15px "Manrope",sans-serif;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;background:#fff;color:var(--a-fg);width:100%}
+input[type=email]{font:15px "Manrope",sans-serif;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;background:#fff;color:var(--a-fg);width:100%}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--a-acc);flex:none}
+.pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.lg-note{font-weight:500;font-size:12px;color:var(--a-mute);margin-left:6px}
 .tpls .sep{flex-basis:100%;font-size:12px;color:var(--a-mute);font-weight:600;margin-top:4px}
 .corpbox[hidden]{display:none}
 .file{display:flex;gap:10px;align-items:center;min-width:0}
@@ -103,6 +108,26 @@ input[type=color]{width:100%;height:42px;border:1px solid var(--a-line);border-r
             <div class="tpls" id="tpls"></div>
           </fieldset>
 
+          <fieldset id="cu">
+            <legend>Конструктор <small class="lg-note">шаблон это основа, здесь можно поменять любую часть</small></legend>
+            <label>Анимация загрузки<select id="cuIntro">
+              <option value="">Как в шаблоне</option><option value="none">Без анимации</option><option value="stack">Плавное появление</option>
+              <option value="blur">Фокус из размытия</option><option value="nfc">Волны NFC</option><option value="curtain">Шторка</option>
+              <option value="ink">Капля</option><option value="ring">Кольцо</option><option value="wipe">Косая шторка</option>
+              <option value="counter">Счётчик %</option><option value="type">Печать имени</option><option value="logo">Логотип компании</option></select></label>
+            <label>Раскладка<select id="cuLayout"><option value="">Как в шаблоне</option></select></label>
+            <label>Фон<select id="cuBg">
+              <option value="">Как в шаблоне</option><option value="solid">Сплошной цвет</option><option value="gradient">Градиент</option>
+              <option value="pattern">Цвет с узором</option><option value="photo">Размытое фото</option></select></label>
+            <span class="pair" id="bgColors" hidden><label>Цвет фона<input type="color" id="cuBg1" value="#f3f5f8"></label><label id="bg2Row">Второй цвет<input type="color" id="cuBg2" value="#c9d6ff"></label></span>
+            <label>Цвет акцента <small>кнопка звонка и выделения</small>
+              <span class="file"><input type="checkbox" id="cuAccOn" aria-label="Свой цвет акцента"><input type="color" id="cuAcc" value="#2f5bea"></span></label>
+            <label>Шрифт заголовков<select id="cuFont"><option value="">Как в шаблоне</option><option value="manrope">Manrope, спокойный</option>
+              <option value="unbounded">Unbounded, широкий</option><option value="rubik">Rubik, мягкий</option><option value="playfair">Playfair, с засечками</option><option value="mono">JetBrains Mono, моноширинный</option></select></label>
+            <label>Иконки соцсетей<select id="cuIcons"><option value="">Фирменные цвета</option><option value="accent">В цвет акцента</option><option value="mono">Одним цветом</option></select></label>
+            <div class="full"><button type="button" id="cuReset">Сбросить к шаблону</button></div>
+          </fieldset>
+
           <fieldset>
             <legend>Человек</legend>
             <label class="full">Имя и фамилия<input type="text" id="name" required placeholder="Айгерим Сапарова"></label>
@@ -123,6 +148,8 @@ input[type=color]{width:100%;height:42px;border:1px solid var(--a-line);border-r
             <label class="full">Адрес <small>подпись под 2GIS</small><input type="text" id="addr" placeholder="пр. Абая, 150, офис 12"></label>
             <label>Instagram<input type="text" id="instagram" placeholder="@aigerim.interior"></label>
             <label>TikTok<input type="text" id="tiktok" placeholder="@aigerim.design"></label>
+            <label class="full">Почта<input type="email" id="email" placeholder="aigerim@mail.kz"></label>
+            <p class="full hint">Пустые поля на визитке не показываются: заполните только то, что нужно.</p>
           </fieldset>
 
           <fieldset class="corpbox" id="corpbox">
@@ -166,7 +193,7 @@ input[type=color]{width:100%;height:42px;border:1px solid var(--a-line);border-r
   </div>
 </div>
 
-<script src="/static/card.js?v=8"></script>
-<script src="/static/admin.js?v=8"></script>
+<script src="/static/card.js?v=9"></script>
+<script src="/static/admin.js?v=9"></script>
 </body>
 </html>
