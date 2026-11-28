@@ -1,7 +1,7 @@
 /* Service worker for the admin app. Network first, so updates show up at once;
    the cached copy is only used when there is no connection. The API is never cached. */
-var CACHE = "nfc-admin-v12";
-var SHELL = ["/admin", "/static/admin.js?v=12", "/static/card.js?v=12", "/static/card.css?v=12", "/static/qrcode.js", "/static/icons/icon-192.png"];
+var CACHE = "nfc-admin-v13";
+var SHELL = ["/admin", "/static/admin.js?v=13", "/static/card.js?v=13", "/static/card.css?v=13", "/static/qrcode.js", "/static/icons/icon-192.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}));
   self.skipWaiting();

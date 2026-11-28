@@ -14,7 +14,7 @@
 <title>Конструктор визиток</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&family=Playfair:wght@600;700&family=Onest:wght@400;500;700;800&family=Montserrat:wght@400;500;700;800&family=Inter:wght@400;500;700;800&family=Golos+Text:wght@400;500;700;800&family=Raleway:wght@400;500;700;800&family=Nunito:wght@400;600;800&family=Oswald:wght@400;500;600&family=Exo+2:wght@400;600;800&family=Tektur:wght@400;600;800&family=Lora:wght@500;700&family=PT+Serif:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Prata&family=Yeseva+One&family=Philosopher:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=12">
+<link rel="stylesheet" href="/static/card.css?v=13">
 <script src="/static/qrcode.js"></script>
 <style>
 /* Admin classes are prefixed (abtn, apanel, clist...) because card.css styles .list/.btn/.phone/.row globally. */
@@ -164,6 +164,40 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
 .order .ud{display:flex;gap:2px}
 .order .ud button{width:38px;height:40px;border:0;background:var(--a-bg);border-radius:10px;display:grid;place-items:center}
 .order .ud svg{width:16px;height:16px}
+
+/* own buttons, blocks, gallery, reviews */
+.inp textarea{border:0;outline:0;background:transparent;padding:12px;width:100%;min-width:0;font:inherit;font-size:16px;color:var(--a-fg);resize:vertical;min-height:96px;line-height:1.45}
+.inp select{border:0;outline:0;background:transparent;padding:12px 8px 12px 12px;font-size:15px;font-weight:700;color:var(--a-fg);flex:none;max-width:46%}
+.ulinks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ulinks li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px 10px;align-items:center;background:#fff;border:1.5px solid var(--a-line);border-radius:14px;padding:10px}
+.ulinks .oi{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff}
+.ulinks .oi svg{width:21px;height:21px}
+.ulinks .lf{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ulinks .lf .inp{min-height:42px}
+.ulinks .lf input{padding:9px 10px;font-size:15px}
+.ulinks .rm{width:40px;height:40px;border:0;background:var(--a-bg);border-radius:10px;display:grid;place-items:center;color:var(--a-mute)}
+.ulinks .rm svg{width:16px;height:16px}
+.ulinks .pdf{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--a-mute)}
+.addl{display:flex;flex-wrap:wrap;gap:6px}
+.addl button{border:1.5px solid var(--a-line);background:#fff;border-radius:999px;padding:7px 12px 7px 7px;display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:13px;min-height:40px}
+.addl button i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff}
+.addl button svg{width:15px;height:15px}
+.galup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.galup .gi{position:relative;aspect-ratio:1;border-radius:12px;background:var(--a-bg) center/cover;overflow:hidden}
+.galup .gi button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.galup .gi button svg{width:14px;height:14px}
+.galup label.add{aspect-ratio:1;border-radius:12px;border:2px dashed #c5ccd8;display:grid;place-items:center;color:var(--a-mute);cursor:pointer;position:relative;font-weight:700;font-size:13px;text-align:center}
+.rvs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rvs li{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1.5px solid var(--a-line);border-radius:14px;padding:10px}
+.rvs li .lf{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.rvs li .inp{min-height:42px}.rvs li input{padding:9px 10px;font-size:15px}.rvs li textarea{min-height:70px;padding:9px 10px;font-size:15px}
+.rvs .rm{width:40px;height:40px;border:0;background:var(--a-bg);border-radius:10px;display:grid;place-items:center;color:var(--a-mute);flex:none}
+.rvs .rm svg{width:16px;height:16px}
+details.trs{border:1.5px solid var(--a-line);border-radius:14px;background:#fff;padding:0 12px}
+details.trs summary{font-weight:700;padding:12px 0;cursor:pointer;font-size:14px}
+details.trs .fields{padding-bottom:12px}
+.vidrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vidrow video{width:72px;height:96px;object-fit:cover;border-radius:12px;background:#000}
 
 /* link step */
 .result{display:flex;gap:16px;align-items:center;background:var(--a-bg);border-radius:16px;padding:14px;flex-wrap:wrap}
@@ -342,6 +376,12 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
             <label class="f full">Адрес <small>подпись под 2GIS</small><span class="inp noico"><input type="text" id="addr" placeholder="пр. Абая, 150, офис 12"></span></label>
           </div>
         </div>
+        <div class="grp">
+          <h3>Свои кнопки <small>Kaspi, сайт, Telegram, прайс, меню. До 6 штук.</small></h3>
+          <ul class="ulinks" id="ulinks"></ul>
+          <div class="addl" id="addLink"></div>
+          <input class="vis" type="file" id="pdfFile" accept="application/pdf">
+        </div>
       </section>
 
       <section class="step" data-step="4" data-name="Фото" hidden>
@@ -355,6 +395,11 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
             </div>
           </div>
         </div>
+        <div class="grp"><h3>Видео или GIF вместо фото <small>MP4 до 4 МБ, 3–10 секунд, без звука</small></h3>
+          <div class="vidrow"><video id="vidTh" muted loop playsinline autoplay hidden></video>
+            <button type="button" class="abtn" id="vidPick">Загрузить видео или GIF</button><button type="button" class="abtn ghost" id="vidClear" hidden>Убрать видео</button>
+            <input class="vis" type="file" id="vidFile" accept="video/mp4,video/webm,video/quicktime,image/gif"></div>
+          <small class="hint" id="vidNote">Видео играет по кругу там, где обычно фото. Первый кадр станет обложкой.</small></div>
         <div class="grp"><h3>Где фото</h3><div class="tiles" id="tPhoto"></div></div>
         <div class="grp"><h3>Обводка фото</h3><div class="tiles" id="tFrame"></div></div>
       </section>
@@ -385,6 +430,7 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
         <div class="grp"><h3>Шрифт имени и заголовков <small>все с казахскими буквами</small></h3><div class="tiles" id="tFont"></div></div>
         <div class="grp"><h3>Шрифт текста</h3><div class="tiles" id="tFontB"></div></div>
         <div class="grp"><h3>Выравнивание</h3><div class="tiles" id="tAlign"></div></div>
+        <div class="grp"><h3>Тёмная тема <small>когда на телефоне включена тёмная тема</small></h3><div class="tiles" id="tDark"></div></div>
       </section>
 
       <section class="step" data-step="7" data-name="Кнопки" hidden>
@@ -400,7 +446,40 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
           <div><button type="button" class="abtn" id="cuReset">Сбросить дизайн к шаблону</button></div></div>
       </section>
 
-      <section class="step" data-step="8" data-name="Ссылка" hidden>
+      <section class="step" data-step="8" data-name="Блоки" hidden>
+        <h2>Блоки и язык<small>Всё необязательно. Пустые блоки на визитке не видны.</small></h2>
+        <div class="grp">
+          <label class="f">О себе <small>до 600 знаков</small><span class="inp noico"><textarea id="about" maxlength="600" placeholder="Помогаю с ремонтом под ключ. 8 лет опыта, 120 проектов."></textarea></span></label>
+          <label class="f">Часы работы <small>каждый день с новой строки</small><span class="inp noico"><textarea id="hours" maxlength="300" placeholder="Пн–Пт 9:00–18:00&#10;Сб 10:00–15:00&#10;Вс выходной"></textarea></span></label>
+        </div>
+        <div class="grp"><h3>Галерея <small>до 6 фото работ, нажатие открывает на весь экран</small></h3>
+          <div class="galup" id="galup"></div><input class="vis" type="file" id="galFile" accept="image/*" multiple></div>
+        <div class="grp"><h3>Отзывы <small>до 5</small></h3>
+          <ul class="rvs" id="rvs"></ul>
+          <div><button type="button" class="abtn" id="addRv"><svg><use href="#a-plus"/></svg>Добавить отзыв</button></div></div>
+        <div class="grp"><h3>Язык визитки</h3>
+          <div class="tiles" id="tLang"></div>
+          <h3>Переключатель ҚАЗ / РУС / ENG <small>все подписи кнопок переводятся сами</small></h3>
+          <div class="tiles" id="tLangSw"></div>
+          <details class="trs" id="trBox"><summary>Перевод должности и текстов</summary>
+            <div class="fields">
+              <label class="f">Должность на казахском<span class="inp noico"><input type="text" id="tr_kz_role" placeholder="Интерьер дизайнері"></span></label>
+              <label class="f">Должность на английском<span class="inp noico"><input type="text" id="tr_en_role" placeholder="Interior designer"></span></label>
+              <label class="f">Отдел на казахском<span class="inp noico"><input type="text" id="tr_kz_dept"></span></label>
+              <label class="f">Отдел на английском<span class="inp noico"><input type="text" id="tr_en_dept"></span></label>
+              <label class="f">Город на казахском<span class="inp noico"><input type="text" id="tr_kz_city" placeholder="Алматы"></span></label>
+              <label class="f">Город на английском<span class="inp noico"><input type="text" id="tr_en_city" placeholder="Almaty"></span></label>
+              <label class="f full">«О себе» на казахском<span class="inp noico"><textarea id="tr_kz_about" maxlength="600"></textarea></span></label>
+              <label class="f full">«О себе» на английском<span class="inp noico"><textarea id="tr_en_about" maxlength="600"></textarea></span></label>
+              <label class="f full">Часы на казахском<span class="inp noico"><textarea id="tr_kz_hours" maxlength="300" placeholder="Дс–Жм 9:00–18:00"></textarea></span></label>
+              <label class="f full">Часы на английском<span class="inp noico"><textarea id="tr_en_hours" maxlength="300" placeholder="Mon–Fri 9:00–18:00"></textarea></span></label>
+            </div>
+            <p class="hint" style="padding-bottom:12px">Если язык визитки казахский или английский, здесь впишите русский вариант в основные поля, а перевод в эти.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="step" data-step="9" data-name="Ссылка" hidden>
         <h2>Ссылка и QR<small>Эту ссылку записываете в NFC-метку.</small></h2>
         <div class="grp">
           <label class="f">Адрес визитки
@@ -446,7 +525,7 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
   </div>
 </div>
 
-<script src="/static/card.js?v=12"></script>
-<script src="/static/admin.js?v=12"></script>
+<script src="/static/card.js?v=13"></script>
+<script src="/static/admin.js?v=13"></script>
 </body>
 </html>

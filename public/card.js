@@ -2,6 +2,38 @@
 (function () {
   var SPRITE = "<svg aria-hidden=\"true\" width=\"0\" height=\"0\">\n  <symbol id=\"i-phone\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.570a1 1 0 0 1-.25 1z\"/></symbol>\n  <symbol id=\"i-wa\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3 .78.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.25-.12-1.47-.72-1.7-.8s-.39-.12-.56.12-.64.8-.78.97-.29.18-.54.06a6.7 6.7 0 0 1-3.3-2.9c-.25-.43.25-.4.71-1.330a.45.45 0 0 0-.02-.42c-.06-.12-.56-1.34-.76-1.84s-.4-.42-.56-.43h-.48a.92.92 0 0 0-.66.31 2.8 2.8 0 0 0-.87 2.07 4.86 4.86 0 0 0 1.02 2.58 11.1 11.1 0 0 0 4.25 3.75c1.58.68 2.2.74 2.990.62a2.55 2.55 0 0 0 1.68-1.18 2.08 2.08 0 0 0 .14-1.18c-.06-.1-.23-.16-.48-.28z\"/></symbol>\n  <symbol id=\"i-pin\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z\"/></symbol>\n  <symbol id=\"i-ig\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.2\" fill=\"currentColor\"/></symbol>\n  <symbol id=\"i-tt\" viewBox=\"0 0 24 24\"><path fill=\"currentColor\" d=\"M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1a7.4 7.4 0 0 1-4.1-1.3v6.4A5.8 5.8 0 1 1 11 9.4v3.2a2.7 2.7 0 1 0 2.5 2.7V3z\"/></symbol>\n  <symbol id=\"i-user\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0M19 3v4m-2-2h4\"/></symbol><symbol id=\"i-mail\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" d=\"M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z\"/><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" d=\"m3.5 6.5 8.5 6.5 8.5-6.5\"/></symbol><symbol id=\"i-chev\" viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" d=\"m9 6 6 6-6 6\"/></symbol>\n  <symbol id=\"i-orn\" viewBox=\"0 0 120 24\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\"><path d=\"M0 12h38M82 12h38\"/><path d=\"M60 4c-4 0-7 3-7 6 0 2 1.5 3.5 3.5 3.5S60 12 60 10c0 2 1.5 3.5 3.5 3.5S67 12 67 10c0-3-3-6-7-6z\"/><path d=\"M53 10c-3 0-6 1.5-8 4 2 .5 4 0 5.5-1.5M67 10c3 0 6 1.5 8 4-2 .5-4 0-5.5-1.5\"/><path d=\"M60 13.5V20m-3 0h6\"/></g></symbol>\n</svg>";
 
+  // Icons for the own link buttons (site, Telegram, payment, price list, menu, YouTube, any link).
+  var ST = ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  SPRITE = SPRITE.replace("</svg>",
+    '<symbol id="i-x-site"' + ST + '><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9M12 3C9.5 5.7 8.2 8.7 8.2 12s1.3 6.3 3.8 9"/></symbol>' +
+    '<symbol id="i-x-telegram" viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 3.6 2.9 10.8c-1.2.5-1.2 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.3 4.8 3.6c.9.5 1.5.2 1.7-.8l3.2-15c.3-1.3-.5-1.9-1.4-1.5ZM8.9 13.4l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4-1.6-4.9Z"/></symbol>' +
+    '<symbol id="i-x-pay"' + ST + '><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></symbol>' +
+    '<symbol id="i-x-doc"' + ST + '><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>' +
+    '<symbol id="i-x-menu"' + ST + '><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17.5 21V3c-2.2 1.2-3.2 4-3.2 7v3.5h3.2"/></symbol>' +
+    '<symbol id="i-x-youtube" viewBox="0 0 24 24"><path fill="currentColor" d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8ZM10 15V9l5.2 3Z"/></symbol>' +
+    '<symbol id="i-x-link"' + ST + '><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>' +
+    "</svg>");
+  var LINK_TYPES = ["site", "telegram", "pay", "doc", "menu", "youtube", "link"];
+  var LINK_COLORS = { site: "#2563eb", telegram: "#229ed9", pay: "#f14635", doc: "#475569", menu: "#ea580c", youtube: "#e62117", link: "#0f766e" };
+
+  /* Card texts in three languages. User texts (role, about, hours...) get their translation from data.tr. */
+  var I18N = {
+    ru: { call: "Позвонить", write: "Написать", mail: "Почта", route: "Как доехать", map: "Открыть на карте", logo: "Логотип", save: "Сохранить в контакты",
+      callShort: "Звонок", staff: "СОТРУДНИК", loading: "Загрузка визитки", opening: "Визитка открывается", about: "О себе", hours: "Часы работы",
+      gallery: "Галерея", reviews: "Отзывы", open: "Открыть", copy: "Скопировать", copied: "Скопировано", personal: "Личная ссылка",
+      site: "Сайт", telegram: "Telegram", pay: "Оплата", doc: "Прайс", menu: "Меню", youtube: "YouTube", link: "Ссылка" },
+    kz: { call: "Қоңырау шалу", write: "Жазу", mail: "Пошта", route: "Маршрут", map: "Картадан ашу", logo: "Логотип", save: "Контактілерге сақтау",
+      callShort: "Қоңырау", staff: "ҚЫЗМЕТКЕР", loading: "Визитка жүктелуде", opening: "Визитка ашылуда", about: "Өзім туралы", hours: "Жұмыс уақыты",
+      gallery: "Галерея", reviews: "Пікірлер", open: "Ашу", copy: "Көшіру", copied: "Көшірілді", personal: "Жеке сілтеме",
+      site: "Сайт", telegram: "Telegram", pay: "Төлем", doc: "Баға тізімі", menu: "Мәзір", youtube: "YouTube", link: "Сілтеме" },
+    en: { call: "Call", write: "Message", mail: "Email", route: "Directions", map: "Open in maps", logo: "Logo", save: "Save contact",
+      callShort: "Call", staff: "STAFF", loading: "Loading card", opening: "Opening card", about: "About", hours: "Working hours",
+      gallery: "Gallery", reviews: "Reviews", open: "Open", copy: "Copy", copied: "Copied", personal: "Personal link",
+      site: "Website", telegram: "Telegram", pay: "Pay", doc: "Price list", menu: "Menu", youtube: "YouTube", link: "Link" }
+  };
+  var LANG_N = { kz: "ҚАЗ", ru: "РУС", en: "ENG" };
+  var TX = I18N.ru;   // texts of the card being drawn now
+
   /* 5 categories x 10 templates. base = CSS theme class, L = layout, v = extra CSS variables,
      intro = loading animation, preset = brand data filled in automatically. Old ids stay valid. */
   var CATS = [
@@ -75,8 +107,10 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
   }
-  function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
-  function safeImg(u) { if (/^\/static\/brand\/[a-z0-9-]+\.png$/.test(u || "")) return u; return /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(u || "") || /^https:\/\//i.test(u || "") ? u : ""; }
+  var MEDIA_RE = /^\/m\/[a-z0-9-]+\/[a-z0-9_]+(\?h=[0-9a-f]+)?$/;
+  function safeUrl(u) { return /^https?:\/\//i.test(u || "") || MEDIA_RE.test(u || "") || /^data:application\/pdf;base64,/.test(u || "") ? u : ""; }
+  function safeVid(u) { return /^data:video\/(mp4|webm|quicktime);base64,/i.test(u || "") || MEDIA_RE.test(u || "") ? u : ""; }
+  function safeImg(u) { if (/^\/static\/brand\/[a-z0-9-]+\.png$/.test(u || "") || MEDIA_RE.test(u || "")) return u; return /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(u || "") || /^https:\/\//i.test(u || "") ? u : ""; }
   function digits(s) { return String(s || "").replace(/\D/g, ""); }
   function handle(s) { s = String(s || "").trim().replace(/^https?:\/\/[^/]+\//i, "").replace(/\/.*$/, "").replace(/^@/, ""); return s; }
   function initials(name) { return String(name || "").trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase(); }
@@ -116,29 +150,46 @@
   function I(id, s) { s = s || 22; return '<svg width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
 
   /* Normalise raw card data into what templates use. */
-  function model(d, url) {
-    var phoneDigits = digits(d.phone);
+  function hostOf(u) { var m = /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(u || ""); return m ? m[1] : ""; }
+  function model(d, url, lang) {
+    var phoneDigits = digits(d.phone), T = TX, tr = (d.tr && d.tr[lang]) || {};
+    var loc = function (f) { return lang !== "ru" && tr[f] ? tr[f] : d[f]; };
     var p = {
-      name: esc(d.name), role: esc(d.role), dept: esc(d.dept || ""), city: esc(d.city || ""),
+      name: esc(d.name), role: esc(loc("role")), dept: esc(loc("dept") || ""), city: esc(loc("city") || ""),
       addr: esc(d.addr || ""), tag: esc(d.tag || ""), phone: esc(d.phone || ""),
       tel: phoneDigits ? "+" + phoneDigits : "",
-      ini: esc(initials(d.name)), photo: safeImg(d.photo), cut: !!d.photo_cut,
+      ini: esc(initials(d.name)), photo: safeImg(d.photo), cut: !!d.photo_cut, video: safeVid(d.video),
+      about: esc(loc("about") || ""), hours: esc(loc("hours") || ""),
       first: esc(String(d.name || "").trim().split(/\s+/)[0] || ""), waDigits: digits(d.whatsapp || d.phone),
       url: url, short: esc(url.replace(/^https?:\/\//, ""))
     };
     p.links = [];
     var wa = digits(d.whatsapp || d.phone);
-    if (wa) p.links.push({ k: "wa", t: "WhatsApp", s: "Написать", sub: esc(d.whatsapp || d.phone), h: "https://wa.me/" + wa });
+    if (wa) p.links.push({ k: "wa", t: "WhatsApp", s: T.write, sub: esc(d.whatsapp || d.phone), h: "https://wa.me/" + wa });
     var gis = safeUrl(d.gis);
-    if (gis) p.links.push({ k: "gis", icon: "pin", t: "2GIS", s: "Как доехать", sub: p.addr || "Открыть на карте", h: gis });
+    if (gis) p.links.push({ k: "gis", icon: "pin", t: "2GIS", s: T.route, sub: p.addr || T.map, h: gis });
     var ig = handle(d.instagram);
     if (ig) p.links.push({ k: "ig", t: "Instagram", s: "@" + esc(ig), sub: "@" + esc(ig), h: "https://instagram.com/" + encodeURIComponent(ig) });
     var tt = handle(d.tiktok);
     if (tt) p.links.push({ k: "tt", t: "TikTok", s: "@" + esc(tt), sub: "@" + esc(tt), h: "https://www.tiktok.com/@" + encodeURIComponent(tt) });
     var mail = String(d.email || "").trim();
-    if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(mail)) p.links.push({ k: "mail", t: "Почта", s: "Написать", sub: esc(mail), h: "mailto:" + mail });
+    if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(mail)) p.links.push({ k: "mail", t: T.mail, s: T.write, sub: esc(mail), h: "mailto:" + mail });
+    // Own buttons: Kaspi, website, Telegram, price list, menu...
+    (Array.isArray(d.links) ? d.links : []).slice(0, 6).forEach(function (l, i) {
+      if (!l) return;
+      var type = LINK_TYPES.indexOf(l.type) >= 0 ? l.type : "link", h = safeUrl(l.url);
+      if (type === "telegram" && !h && handle(l.url)) h = "https://t.me/" + encodeURIComponent(handle(l.url));
+      if (!h) return;
+      var id = /^c[0-5]$/.test(l.id || "") ? l.id : "c" + i;
+      var title = esc(String(l.title || "").trim()) || T[type];
+      var sub = type === "telegram" ? "@" + esc(handle(h)) : /^(data:|\/m\/)/.test(h) ? (type === "doc" ? "PDF" : T.open) : esc(hostOf(h)) || T.open;
+      p.links.push({ k: id, c: "x-" + type, icon: "x-" + type, t: title, s: T.open, sub: sub, h: h });
+    });
     var co = d.company || {}, pre = PRESETS[d._preset] || null;
     if (pre) co = { name: co.name || pre.name, logo_full: co.logo_full || pre.logo_full, logo_mark: co.logo_mark || (co.logo_full ? "" : pre.logo_mark), c1: pre.c1, c2: pre.c2 };
+    p.gallery = (Array.isArray(d.gallery) ? d.gallery : []).map(safeImg).filter(Boolean).slice(0, 6);
+    p.reviews = (Array.isArray(d.reviews) ? d.reviews : []).filter(function (r) { return r && String(r.text || "").trim(); }).slice(0, 5)
+      .map(function (r) { return { name: esc(r.name || ""), text: esc(r.text) }; });
     p.co = {
       name: esc(co.name || ""),
       full: safeImg(co.logo_full), mark: safeImg(co.logo_mark) || safeImg(co.logo_full),
@@ -147,10 +198,13 @@
     return p;
   }
 
-  function ava(p) { return p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : p.ini; }
+  function vid(p, cls) {
+    return '<video' + (cls ? ' class="' + cls + '"' : "") + ' src="' + esc(p.video) + '"' + (p.photo ? ' poster="' + esc(p.photo) + '"' : "") + ' autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>';
+  }
+  function ava(p) { return p.video ? vid(p) : p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : p.ini; }
   function logoFull(p) {
     if (p.co.full) return '<img src="' + esc(p.co.full) + '" alt="' + p.co.name + '">';
-    return '<span class="corp-name">' + (p.co.name || "Логотип") + "</span>";
+    return '<span class="corp-name">' + (p.co.name || TX.logo) + "</span>";
   }
 
   function build(t, p) {
@@ -160,28 +214,44 @@
     // QR and personal link live in the admin only; the public card shows contacts.
     function share() { return ""; }
     function shareOld(plain) {
-      return '<div class="share' + (plain ? '"' : R()) + '><div class="qr" data-qr="' + esc(p.url) + '"></div><div class="info"><small>Личная ссылка</small><b>' + p.short +
-        '</b><button class="copy" type="button" data-c="' + esc(p.url) + '">Скопировать</button></div></div>';
+      return '<div class="share' + (plain ? '"' : R()) + '><div class="qr" data-qr="' + esc(p.url) + '"></div><div class="info"><small>' + TX.personal + '</small><b>' + p.short +
+        '</b><button class="copy" type="button" data-c="' + esc(p.url) + '">' + TX.copy + '</button></div></div>';
     }
     function rows() {
       return p.links.map(function (l) {
-        return '<a class="row" href="' + esc(l.h) + '" target="_blank" rel="noopener"><span class="ic ' + l.k + '">' + I(l.icon || l.k) + '</span><span class="txt"><b>' + l.t + "</b><span>" + l.sub +
+        return '<a class="row" href="' + esc(l.h) + '" target="_blank" rel="noopener"><span class="ic ' + (l.c || l.k) + '">' + I(l.icon || l.k) + '</span><span class="txt"><b>' + l.t + "</b><span>" + l.sub +
           '</span></span><svg class="chev" width="18" height="18"><use href="#i-chev"/></svg></a>';
       }).join("");
     }
     var list = p.links.length ? '<div class="list' + R() + ">" + rows() + "</div>" : "";
+    // Optional blocks under the buttons: about, working hours, gallery, reviews (empty ones are not shown).
+    function blocks() {
+      var h = "";
+      if (p.about) h += '<section class="blk' + R() + '><h3>' + TX.about + "</h3><p>" + p.about.replace(/\n/g, "<br>") + "</p></section>";
+      if (p.hours) h += '<section class="blk' + R() + '><h3>' + TX.hours + '</h3><ul class="hrs">' + p.hours.split(/\n+/).filter(function (x) { return x.trim(); }).map(function (x) {
+        var m = /^(.*?\S)\s+(\d.*)$/.exec(x.trim());
+        return m ? "<li><span>" + m[1] + "</span><b>" + m[2] + "</b></li>" : '<li class="one">' + x + "</li>";
+      }).join("") + "</ul></section>";
+      if (p.gallery.length) h += '<section class="blk' + R() + '><h3>' + TX.gallery + '</h3><div class="gal n' + p.gallery.length + '">' + p.gallery.map(function (g, i) {
+        return '<button type="button" data-g="' + i + '"><img src="' + esc(g) + '" alt="" loading="lazy"></button>';
+      }).join("") + "</div></section>";
+      if (p.reviews.length) h += '<section class="blk' + R() + '><h3>' + TX.reviews + '</h3><div class="rv">' + p.reviews.map(function (r) {
+        return "<figure><blockquote>" + r.text.replace(/\n/g, "<br>") + "</blockquote>" + (r.name ? "<figcaption>" + r.name + "</figcaption>" : "") + "</figure>";
+      }).join("") + "</div></section>";
+      return h;
+    }
     var L = {
       list: function () {
         return '<div class="head' + R() + '><div class="ava">' + ava(p) + "</div><h1>" + p.name + '</h1><p class="mute">' + p.role + "</p>" +
           (p.city ? '<span class="city">' + I("pin", 14) + p.city + "</span>" : "") + "</div>" +
-          (p.tel ? '<a class="primary' + R() + " " + telA() + ">" + I("phone", 20) + "Позвонить</a>" : "") +
+          (p.tel ? '<a class="primary' + R() + " " + telA() + ">" + I("phone", 20) + TX.call + "</a>" : "") +
           (p.links.length ? '<div class="list' + R() + ">" + rows() + "</div>" : "") + share();
       },
       frame: function () {
         var o = t.orn ? '<div class="orn"><svg width="120" height="24" aria-hidden="true"><use href="#i-orn"/></svg></div>' : "";
         return '<div class="frame' + R() + ">" + o + '<div class="ava"><div>' + ava(p) + '</div></div><p class="role">' + p.role + "</p><h1>" + p.name + '</h1><p class="city">' +
           [p.city, p.addr].filter(Boolean).join(" · ") + "</p>" +
-          (p.tel ? '<a class="phone" ' + telA() + "><small>Позвонить</small>" + p.phone + "</a>" : "") +
+          (p.tel ? '<a class="phone" ' + telA() + "><small>" + TX.call + "</small>" + p.phone + "</a>" : "") +
           '<div class="grid">' + p.links.map(function (l) { return '<a class="btn" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(l.icon || l.k) + l.t + "</a>"; }).join("") + "</div>" +
           share(true) + "</div>";
       },
@@ -190,10 +260,10 @@
         return '<div class="top' + R() + '><div class="ava">' + ava(p) + "</div><div><h1>" + p.name + '</h1><p class="role">' + p.role + "</p></div></div>" +
           (tags.length ? '<div class="tags' + R() + ">" + tags.map(function (x) { return '<span class="tag">' + x + "</span>"; }).join("") + "</div>" : "") +
           '<div class="bento' + R() + ">" +
-          (p.tel ? '<a class="t call" ' + telA() + '><div><span>Позвонить</span><div class="num">' + p.phone + '</div></div><span class="go">' + I("phone", 24) + "</span></a>" : "") +
+          (p.tel ? '<a class="t call" ' + telA() + '><div><span>' + TX.call + '</span><div class="num">' + p.phone + '</div></div><span class="go">' + I("phone", 24) + "</span></a>" : "") +
           p.links.map(function (l) {
             var ic = l.icon || l.k;
-            return '<a class="t ' + l.k + '" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(ic, 28) + "<div><b>" + l.t + "</b><br><span>" + l.s + '</span></div><svg class="big" width="90" height="90" aria-hidden="true"><use href="#i-' + ic + '"/></svg></a>';
+            return '<a class="t ' + (l.c || l.k) + '" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(ic, 28) + "<div><b>" + l.t + "</b><br><span>" + l.s + '</span></div><svg class="big" width="90" height="90" aria-hidden="true"><use href="#i-' + ic + '"/></svg></a>';
           }).join("") + "</div>" + share();
       },
       hero: function () {
@@ -202,23 +272,23 @@
       },
       cwave: function () {
         return '<div class="rise" style="--i:' + (n++) + '"><div class="cover"><div class="logo-full">' + logoFull(p) + "</div>" +
-          '<svg class="wave" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C90 70 150 10 250 30 S360 60 400 20 V80 H0Z" fill="var(--c2)"/><path d="M0 58 C100 80 170 34 260 50 S360 76 400 44 V80 H0Z" fill="#fff"/></svg></div>' +
+          '<svg class="wave" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C90 70 150 10 250 30 S360 60 400 20 V80 H0Z" fill="var(--c2)"/><path d="M0 58 C100 80 170 34 260 50 S360 76 400 44 V80 H0Z" fill="var(--sheet,#fff)"/></svg></div>' +
           '<div class="card"><div class="ava">' + ava(p) + "</div><h1>" + p.name + '</h1><p class="mute">' + p.role + '</p><p class="dept">' + p.dept + "</p></div></div>" +
-          (p.tel ? '<a class="primary' + R() + " " + telA() + ">" + I("phone", 20) + "Позвонить · " + p.phone + "</a>" : "") + list + share();
+          (p.tel ? '<a class="primary' + R() + " " + telA() + ">" + I("phone", 20) + TX.call + " · " + p.phone + "</a>" : "") + list + share();
       },
       chead: function () {
         return '<div class="logo-full' + R() + ">" + logoFull(p) + '</div><div class="who' + R() + "><h1>" + p.name + '</h1><p class="r">' + p.role + '</p><p class="d">' + p.dept + "</p></div>" +
           '<div class="sheet' + R() + ">" +
-          (p.tel ? '<a class="call" ' + telA() + '><div><small>Позвонить</small><div class="n">' + p.phone + '</div></div><span class="ph">' + I("phone", 22) + "</span></a>" : "") +
+          (p.tel ? '<a class="call" ' + telA() + '><div><small>' + TX.call + '</small><div class="n">' + p.phone + '</div></div><span class="ph">' + I("phone", 22) + "</span></a>" : "") +
           '<div class="grid">' + p.links.map(function (l) { return '<a class="btn" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(l.icon || l.k, 24) + "<div>" + l.t + "<span>" + l.s + "</span></div></a>"; }).join("") +
           "</div>" + share(true) + "</div>";
       },
       cbadge: function () {
-        var items = (p.tel ? ['<a ' + telA() + '><span class="c">' + I("phone") + "</span>Звонок</a>"] : []).concat(p.links.map(function (l) {
+        var items = (p.tel ? ['<a ' + telA() + '><span class="c">' + I("phone") + "</span>" + TX.callShort + "</a>"] : []).concat(p.links.map(function (l) {
           return '<a href="' + esc(l.h) + '" target="_blank" rel="noopener"><span class="c">' + I(l.icon || l.k) + "</span>" + l.t.replace("Instagram", "Insta") + "</a>";
         }));
         return '<div class="badge' + R() + '><div class="strap"><div class="slot"></div><div class="logo-full">' + logoFull(p) + '</div></div><div class="photo">' + ava(p) + "</div><h1>" + p.name +
-          '</h1><p class="r">' + p.role + '</p><p class="d">' + p.dept + '</p><div class="idrow"><span>СОТРУДНИК</span><span>' + (p.co.name || "") + "</span></div></div>" +
+          '</h1><p class="r">' + p.role + '</p><p class="d">' + p.dept + '</p><div class="idrow"><span>' + TX.staff + '</span><span>' + (p.co.name || "") + "</span></div></div>" +
           '<div class="round' + R() + '>' + items.join("") + "</div>" + share();
       }
     };
@@ -226,32 +296,32 @@
       var big = p.first.toUpperCase();
       var fs = Math.max(46, Math.min(120, Math.round(560 / Math.max(big.length, 3))));
       var sub = [p.dept || "", p.city].filter(Boolean).join(" · ");
-      var hero = '<header class="ph-hero' + (p.photo && p.cut ? " cut" : "") + (p.photo ? "" : " nophoto") + '">' +
+      var hero = '<header class="ph-hero' + (p.photo && p.cut && !p.video ? " cut" : "") + (p.photo || p.video ? "" : " nophoto") + '">' +
         '<div class="ph-bg"></div>' +
         (t.logo ? '<div class="ph-logo">' + logoFull(p) + "</div>" : "") +
         '<div class="ph-big" aria-hidden="true" style="font-size:' + fs + 'px">' + big + "</div>" +
-        (p.photo ? '<img class="ph-img" src="' + esc(p.photo) + '" alt="' + p.name + '">' : '<div class="ph-ini">' + p.ini + "</div>") +
+        (p.video ? vid(p, "ph-img") : p.photo ? '<img class="ph-img" src="' + esc(p.photo) + '" alt="' + p.name + '">' : '<div class="ph-ini">' + p.ini + "</div>") +
         '<div class="ph-fade"></div>' +
         '<div class="ph-title"><p class="ph-role">' + p.role + "</p><h1>" + p.name + "</h1>" + (sub ? '<p class="ph-sub">' + sub + "</p>" : "") + "</div></header>";
       var btns = p.links.map(function (l) {
-        return '<a class="ph-btn" href="' + esc(l.h) + '" target="_blank" rel="noopener"><span class="ic ' + l.k + '">' + I(l.icon || l.k) + '</span><span class="txt"><b>' + l.t + "</b><span>" + l.sub +
+        return '<a class="ph-btn" href="' + esc(l.h) + '" target="_blank" rel="noopener"><span class="ic ' + (l.c || l.k) + '">' + I(l.icon || l.k) + '</span><span class="txt"><b>' + l.t + "</b><span>" + l.sub +
           '</span></span><svg class="chev" width="18" height="18" aria-hidden="true"><use href="#i-chev"/></svg></a>';
       }).join("");
       var body = '<section class="ph-body"><div class="ph-handle"></div>' +
-        (p.tel ? '<a class="ph-call' + R() + " " + telA() + '><span class="l"><small>Позвонить</small><b>' + p.phone + '</b></span><span class="r">' + I("phone", 24) + "</span></a>" : "") +
-        (btns ? '<div class="ph-list' + R() + ">" + btns + "</div>" : "") +
-        (t.save !== false ? '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + "Сохранить в контакты</a>" : "") +
+        (p.tel ? '<a class="ph-call' + R() + " " + telA() + '><span class="l"><small>' + TX.call + '</small><b>' + p.phone + '</b></span><span class="r">' + I("phone", 24) + "</span></a>" : "") +
+        (btns ? '<div class="ph-list' + R() + ">" + btns + "</div>" : "") + blocks() +
+        (t.save !== false ? '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + TX.save + "</a>" : "") +
         share() + "</section>";
       return hero + body;
     };
     var top = t.logo && /^(list|frame|bento|hero)$/.test(t.L) ? '<div class="corp-top rise" style="--i:0">' + logoFull(p) + "</div>" : "";
     var foot = t.logo && t.logoPos === "bottom" ? '<div class="corp-foot">' + logoFull(p) + "</div>" : "";
-    var save = t.save === true && t.L !== "photo" ? '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + "Сохранить в контакты</a>" : "";
+    var save = t.save === true && t.L !== "photo" ? '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + TX.save + "</a>" : "";
     // Sticky bottom bar: call and/or WhatsApp. Whatever is in the bar is left out of the card body (no duplicates).
     var bar = p.barTel || p.barWa ? '<nav class="ph-bar">' +
-      (p.barTel ? '<a class="b1" href="tel:' + p.barTel + '">' + I("phone", 20) + "Позвонить</a>" : "") +
+      (p.barTel ? '<a class="b1" href="tel:' + p.barTel + '">' + I("phone", 20) + TX.call + "</a>" : "") +
       (p.barWa ? '<a class="b2" href="https://wa.me/' + p.barWa + '" target="_blank" rel="noopener">' + I("wa", 20) + "WhatsApp</a>" : "") + "</nav>" : "";
-    var out = top + L[t.L]() + save;
+    var out = top + L[t.L]() + (t.L === "photo" ? "" : blocks()) + save;
     if (t.L === "photo") return (foot ? out.replace("</section>", foot + "</section>") : out) + bar;
     return out + foot + bar;
 
@@ -289,8 +359,13 @@
     if (ph === "big") t.L = "photo";
     else if (/^(circle|square|left|xl)$/.test(ph) && t.L === "photo" && !LAYOUTS[cu.layout]) t.L = t.corp ? "cwave" : "list";
     var d2 = {}; for (var k in data) d2[k] = data[k]; d2._preset = t.preset;
-    if (ph === "none") d2.photo = "";
-    var p = model(d2, opts.url || location.href);
+    if (ph === "none") { d2.photo = ""; d2.video = ""; }
+    // Language: the viewer's pick (switch), else the card's main language.
+    var langSw = cu.langsw === "on";
+    var saved = ""; try { saved = !opts.inBox && localStorage.getItem("nfc-lang") || ""; } catch (e) {}
+    var lang = [opts.lang, langSw && stage._lang, langSw && saved, cu.lang, "ru"].filter(function (x) { return I18N[x]; })[0];
+    TX = I18N[lang];
+    var p = model(d2, opts.url || location.href, lang);
     // Button order chosen in the constructor; unknown keys keep their place at the end.
     if (cu.order && cu.order.length) {
       var pos = function (l, i) { var j = cu.order.indexOf(l.k); return j < 0 ? 100 + i : j; };
@@ -314,27 +389,101 @@
       (ph ? " pp-" + ph : "") + (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "") +
       (cu.labels === "short" ? " lb-short" : "") + (cu.align === "left" || cu.align === "center" ? " al-" + cu.align : "") +
       (cu.frame === "ring" || cu.frame === "shadow" ? " fr-" + cu.frame : "") + (barMode === "bottom" && (p.barTel || p.barWa) ? " has-bar" : "") +
-      (KZ_RE.test([data.name, data.role, data.dept, data.city, data.addr, data.tag, (data.company || {}).name].join(" ")) ? " kz" : "");
+      (lang === "kz" || KZ_RE.test([data.name, data.role, data.dept, data.city, data.addr, data.tag, data.about, (data.company || {}).name].join(" ")) ? " kz" : "");
     stage.removeAttribute("style");
     corpTokens(stage, p.co.c1, p.co.c2);
     if (t.v) for (var vk in t.v) stage.style.setProperty(vk, t.v[vk]);
+    // Own buttons follow the template's icon colours when the template recolours them.
+    if (t.v && t.v["--wa"]) LINK_TYPES.forEach(function (x) { stage.style.setProperty("--x-" + x, t.v["--wa"]); });
     var bgLayer = applyCustom(stage, cuBg, p);
-    stage.innerHTML = bgLayer + '<div class="wrap">' + build(t, p) + "</div>";
+    // Dark theme: "auto" follows the phone setting, "on" is always dark. Already dark designs stay as they are.
+    var wantDark = cu.dark === "on" || (cu.dark === "auto" && (opts.dark || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)));
+    if (wantDark) applyDark(stage);
+    var sw = langSw ? '<div class="lang-sw" role="group" aria-label="Language">' + ["kz", "ru", "en"].map(function (x) {
+      return '<button type="button" data-lang="' + x + '"' + (x === lang ? ' class="on" aria-pressed="true"' : "") + ">" + LANG_N[x] + "</button>";
+    }).join("") + "</div>" : "";
+    stage.innerHTML = bgLayer + sw + '<div class="wrap">' + build(t, p) + "</div>";
+    if (!opts.inBox) document.documentElement.lang = lang === "kz" ? "kk" : lang;
+    stage._nfc = { data: data, opts: opts };
     bindParallax(stage, t, opts);
     drawQR(stage);
     if (opts.onBg) opts.onBg(getComputedStyle(stage).backgroundColor);
 
-    playIntro(stage, t, p, opts);
+    if (opts.quiet) { stage.querySelectorAll(".rise").forEach(function (e) { e.style.animation = "none"; }); }
+    else playIntro(stage, t, p, opts);
 
     if (!stage._copyBound) {
       stage._copyBound = true;
       stage.addEventListener("click", function (e) {
+        var ls = e.target.closest(".lang-sw button");
+        if (ls) {
+          // Switch language in place: no loading animation, same scroll position.
+          var nl = ls.getAttribute("data-lang"), st = stage._nfc, o = {}, k2;
+          for (k2 in st.opts) o[k2] = st.opts[k2];
+          o.lang = nl; o.quiet = true; stage._lang = nl;
+          try { if (!o.inBox) localStorage.setItem("nfc-lang", nl); } catch (err) {}
+          render(stage, st.data, o);
+          return;
+        }
+        var g = e.target.closest(".gal button");
+        if (g) { openGallery(stage, +g.getAttribute("data-g")); return; }
         var b = e.target.closest(".copy"); if (!b) return;
-        var done = function () { b.textContent = "Скопировано"; setTimeout(function () { b.textContent = "Скопировать"; }, 1500); };
+        var done = function () { b.textContent = TX.copied; setTimeout(function () { b.textContent = TX.copy; }, 1500); };
         try { navigator.clipboard.writeText(b.getAttribute("data-c")).then(done, function () {}); } catch (err) {}
       });
+      // Phone switches between light and dark: redraw quietly.
+      if (window.matchMedia) {
+        var mq = matchMedia("(prefers-color-scheme: dark)"), onMq = function () {
+          var st = stage._nfc; if (!st || (st.data.custom || {}).dark !== "auto") return;
+          var o = {}, k3; for (k3 in st.opts) o[k3] = st.opts[k3]; o.quiet = true; render(stage, st.data, o);
+        };
+        if (mq.addEventListener) mq.addEventListener("change", onMq); else if (mq.addListener) mq.addListener(onMq);
+      }
     }
     return t;
+  }
+
+  /* Gallery: tap a picture to see it full screen, swipe or tap the sides to move, tap the cross to close. */
+  function openGallery(stage, i) {
+    var imgs = Array.prototype.map.call(stage.querySelectorAll(".gal img"), function (x) { return x.getAttribute("src"); });
+    if (!imgs.length) return;
+    var box = document.createElement("div");
+    box.className = "nfc-lbx"; box.setAttribute("role", "dialog");
+    box.innerHTML = '<img alt=""><button type="button" class="x" aria-label="Close">&times;</button>' +
+      (imgs.length > 1 ? '<button type="button" class="pv" aria-label="Back">&#8249;</button><button type="button" class="nx" aria-label="Next">&#8250;</button><span class="n"></span>' : "");
+    var im = box.querySelector("img");
+    function show(k) { i = (k + imgs.length) % imgs.length; im.src = imgs[i]; var n = box.querySelector(".n"); if (n) n.textContent = (i + 1) + " / " + imgs.length; }
+    function close() { box.classList.add("out"); setTimeout(function () { box.remove(); }, 200); document.removeEventListener("keydown", key); }
+    function key(e) { if (e.key === "Escape") close(); if (e.key === "ArrowRight") show(i + 1); if (e.key === "ArrowLeft") show(i - 1); }
+    box.addEventListener("click", function (e) {
+      if (e.target.closest(".nx")) return show(i + 1);
+      if (e.target.closest(".pv")) return show(i - 1);
+      if (e.target === im) return;
+      close();
+    });
+    var sx = null;
+    box.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); sx = null; });
+    document.addEventListener("keydown", key);
+    show(i);
+    document.body.appendChild(box);
+  }
+
+  /* Dark theme over a light design: dark surfaces, light text, same accent colour. */
+  var DARK_THEME = { "--bg": "#0f1217", "--fg": "#eef1f6", "--mute": "#9aa3b2", "--card": "#1a1f27", "--line": "rgba(255,255,255,.1)", "--btn": "#1a1f27",
+    "--btn-bg": "#1a1f27", "--btn-fg": "#eef1f6", "--ph-title": "#ffffff", "--ava": "#262c36", "--ava-fg": "#eef1f6", "--ph-bg": "#1a1f27", "--ph-fade": "#0f1217",
+    "--bar-bg": "#0f1217", "--tag": "#262c36", "--tag-fg": "#eef1f6", "--call-bg": "#1a1f27", "--call-fg": "#eef1f6" };
+  function rgbLum(c) {
+    var m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c || "");
+    if (!m) return 1;
+    if (m[4] !== undefined && +m[4] < 0.5) return 1;
+    return lum("#" + [m[1], m[2], m[3]].map(function (v) { return ("0" + Math.round(+v).toString(16)).slice(-2); }).join(""));
+  }
+  function applyDark(stage) {
+    if (rgbLum(getComputedStyle(stage).backgroundColor) < 0.2) return;   // the design is already dark
+    setVars(stage, DARK_THEME);
+    stage.style.backgroundImage = "none";
+    stage.classList.add("dk");
   }
 
   /* Photo templates: hero height follows the screen, photo drifts slower than the page. */
@@ -448,8 +597,10 @@
     if (cu.icons === "accent") {
       var ic = acc ? ink(acc, acc) : "var(--acc)";
       setVars(stage, { "--wa": ic, "--gis": ic, "--ig": ic, "--tt": ic, "--mail": ic, "--ic-fg": "#fff" });
+      LINK_TYPES.forEach(function (x) { stage.style.setProperty("--x-" + x, ic); });
     } else if (cu.icons === "mono") {
       setVars(stage, { "--wa": "var(--fg)", "--gis": "var(--fg)", "--ig": "var(--fg)", "--tt": "var(--fg)", "--mail": "var(--fg)", "--ic-fg": "var(--bg)" });
+      LINK_TYPES.forEach(function (x) { stage.style.setProperty("--x-" + x, "var(--fg)"); });
     }
     return layer;
   }
@@ -480,8 +631,8 @@
     var mark = t.corp && p.co.mark ? '<img class="i-logo" src="' + esc(p.co.mark) + '" alt="">' : '<span class="i-ini">' + p.ini + "</span>";
     var name = p.name;
     var html = {
-      logo: '<div class="mk">' + (p.co.mark ? '<img src="' + esc(p.co.mark) + '" alt="">' : '<span class="corp-name">' + p.co.name + "</span>") + '</div><div class="bar"><i></i></div><small>Загрузка визитки</small>',
-      nfc: '<div class="waves"><i></i><i></i><i></i><span class="core">' + mark + '</span></div><small>Визитка открывается</small>',
+      logo: '<div class="mk">' + (p.co.mark ? '<img src="' + esc(p.co.mark) + '" alt="">' : '<span class="corp-name">' + p.co.name + "</span>") + '</div><div class="bar"><i></i></div><small>' + TX.loading + '</small>',
+      nfc: '<div class="waves"><i></i><i></i><i></i><span class="core">' + mark + '</span></div><small>' + TX.opening + '</small>',
       curtain: '<div class="half a"></div><div class="half b"></div><div class="c-name">' + name + "</div>",
       ink: '<div class="blob">' + mark + "</div>",
       ring: '<div class="spin"></div><div class="core">' + mark + "</div>",
@@ -513,5 +664,6 @@
   }
 
   window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "dots", "logo"],
-    photoPos: PHOTO_POS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, render: render };
+    photoPos: PHOTO_POS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, linkTypes: LINK_TYPES, linkColors: LINK_COLORS,
+    i18n: I18N, langs: LANG_N, render: render };
 })();

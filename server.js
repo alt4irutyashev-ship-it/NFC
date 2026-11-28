@@ -15,7 +15,7 @@ if (!ADMIN_PASSWORD) console.warn("ADMIN_PASSWORD is not set: the admin page wil
 console.log("Storage:", store.kind);
 
 app.disable("x-powered-by");
-app.use(express.json({ limit: "16mb" }));
+app.use(express.json({ limit: "32mb" }));
 app.use("/static", express.static(path.join(__dirname, "public"), { maxAge: 0 }));
 app.get("/static/qrcode.js", (req, res) => res.sendFile(require.resolve("qrcode-generator/qrcode.js")));
 
@@ -54,6 +54,10 @@ function fontLink(cu) {
 const str = (v, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const img = (v) => (typeof v === "string" && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(v) && v.length < 5_000_000 ? v : "");
 const imgSm = (v) => (typeof v === "string" && /^data:image\/(png|jpeg);base64,/i.test(v) && v.length < 400_000 ? v : "");
+const vid = (v) => (typeof v === "string" && /^data:video\/(mp4|webm|quicktime);base64,/i.test(v) && v.length < 6_200_000 ? v : "");
+const pdf = (v) => (typeof v === "string" && /^data:application\/pdf;base64,/.test(v) && v.length < 4_500_000 ? v : "");
+const text = (v, max) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max) : "");
+const LINK_TYPES = ["site", "telegram", "pay", "doc", "menu", "youtube", "link"];
 const hex = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : "");
 
 function cleanCard(body) {
@@ -68,8 +72,35 @@ function cleanCard(body) {
     addr: str(d.addr, 160), tag: str(d.tag, 60), phone: str(d.phone, 30), whatsapp: str(d.whatsapp, 30),
     gis: /^https?:\/\//i.test(str(d.gis, 400)) ? str(d.gis, 400) : "",
     instagram: str(d.instagram, 120), tiktok: str(d.tiktok, 120), email: /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(str(d.email, 120)) ? str(d.email, 120) : "", photo: img(d.photo), photo_sm: img(d.photo) ? imgSm(d.photo_sm) : "", photo_cut: !!d.photo_cut && !!img(d.photo),
-    company: { name: str(co.name, 80), logo_full: img(co.logo_full), logo_mark: img(co.logo_mark), c1: hex(co.c1), c2: hex(co.c2) }
+    company: { name: str(co.name, 80), logo_full: img(co.logo_full), logo_mark: img(co.logo_mark), c1: hex(co.c1), c2: hex(co.c2) },
+    video: vid(d.video), og: imgSm(d.og),
+    about: text(d.about, 600), hours: text(d.hours, 300)
   };
+  // Own buttons: up to 6, each with a type, a title and an https link (or a PDF file for the price list).
+  const ids = new Set();
+  data.links = (Array.isArray(d.links) ? d.links : []).slice(0, 6).map((l) => {
+    l = l || {};
+    let id = /^c[0-5]$/.test(l.id) && !ids.has(l.id) ? l.id : "";
+    for (let n = 0; !id && n < 6; n++) if (!ids.has("c" + n)) id = "c" + n;
+    const type = LINK_TYPES.includes(l.type) ? l.type : "link";
+    const file = type === "doc" ? pdf(l.file) : "";
+    let url = str(l.url, 400);
+    if (type === "telegram" && /^@?[a-z0-9_]{4,32}$/i.test(url)) url = "https://t.me/" + url.replace(/^@/, "");
+    if (/^(t\.me|wa\.me|kaspi\.kz|www\.)/i.test(url) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(url)) url = "https://" + url;
+    if (!/^https?:\/\/[^\s<>"']+$/i.test(url)) url = "";
+    if (!url && !file) return null;
+    ids.add(id);
+    return { id, type, title: str(l.title, 40), url: file ? "" : url, file };
+  }).filter(Boolean);
+  data.gallery = (Array.isArray(d.gallery) ? d.gallery : []).map((g) => (typeof g === "string" && g.length < 1_500_000 ? img(g) : "")).filter(Boolean).slice(0, 6);
+  data.reviews = (Array.isArray(d.reviews) ? d.reviews : []).slice(0, 5).map((r) => ({ name: str((r || {}).name, 60), text: text((r || {}).text, 400) })).filter((r) => r.text);
+  // Translations of the person's own texts for the language switch.
+  const tr = d.tr || {};
+  data.tr = {};
+  for (const lg of ["kz", "en", "ru"]) {
+    const x = tr[lg] || {}, o = { role: str(x.role, 120), dept: str(x.dept, 160), city: str(x.city, 60), about: text(x.about, 600), hours: text(x.hours, 300) };
+    if (Object.values(o).some(Boolean)) data.tr[lg] = o;
+  }
   // Constructor settings (all optional; unknown values are dropped).
   const cu = d.custom || {}, pick = (v, list) => (list.includes(v) ? v : "");
   data.custom = {
@@ -84,12 +115,85 @@ function cleanCard(body) {
     icshape: pick(cu.icshape, ["round", "square", "plain", "outline"]),
     bar: pick(cu.bar, ["bottom", "inline"]), barBtns: pick(cu.barBtns, ["call", "wa"]), save: pick(cu.save, ["on", "off"]),
     labels: pick(cu.labels, ["short"]), align: pick(cu.align, ["left", "center"]), frame: pick(cu.frame, ["ring", "shadow"]),
-    order: Array.isArray(cu.order) ? cu.order.filter((k, i, a) => ["wa", "gis", "ig", "tt", "mail"].includes(k) && a.indexOf(k) === i) : []
+    dark: pick(cu.dark, ["auto", "on"]), lang: pick(cu.lang, ["ru", "kz", "en"]), langsw: pick(cu.langsw, ["on"]),
+    order: Array.isArray(cu.order) ? cu.order.filter((k, i, a) => /^(wa|gis|ig|tt|mail|c[0-5])$/.test(k) && a.indexOf(k) === i) : []
   };
   if (data.email && !data.email.includes("@")) data.email = "";
   if (!data.name) throw new Error("Укажите имя");
   return { slug, template, data };
 }
+
+/* ---------- Media: photos, video, logos, gallery and PDFs are served as files, not inside the page ---------- */
+// Small in-memory cache so a card with a video is not fetched from the database for every byte range.
+const cache = new Map();
+async function cachedCard(slug) {
+  const hit = cache.get(slug);
+  if (hit && Date.now() - hit.at < 10 * 60 * 1000) return hit;
+  const card = await store.get(slug);
+  if (!card) return null;
+  const entry = { card, at: Date.now(), files: new Map(), hashes: new Map() };
+  cache.set(slug, entry);
+  while (cache.size > 12) cache.delete(cache.keys().next().value);
+  return entry;
+}
+const dropCache = (slug) => slug && cache.delete(String(slug).toLowerCase());
+function mediaValue(d, f) {
+  if (["photo", "photo_sm", "video", "og"].includes(f)) return d[f];
+  if (f === "logo_full" || f === "logo_mark") return (d.company || {})[f];
+  let m = /^g([0-5])$/.exec(f);
+  if (m) return (d.gallery || [])[+m[1]];
+  m = /^f([0-5])$/.exec(f);
+  if (m) { const l = (d.links || []).find((x) => x.id === "c" + m[1]); return l && l.file; }
+  return "";
+}
+function mediaUrl(entry, slug, f) {
+  const v = mediaValue(entry.card.data, f);
+  if (!v || !/^data:/.test(v)) return v || "";
+  if (!entry.hashes.has(f)) entry.hashes.set(f, crypto.createHash("sha1").update(v).digest("hex").slice(0, 10));
+  return "/m/" + slug + "/" + f + "?h=" + entry.hashes.get(f);
+}
+// What the public page gets: the same data, but files are links (the page loads fast, images load in parallel).
+function publicData(entry, slug) {
+  const d = entry.card.data, u = (f) => mediaUrl(entry, slug, f);
+  const out = { ...d, photo: u("photo"), video: u("video"), photo_sm: undefined, og: undefined,
+    company: { ...(d.company || {}), logo_full: u("logo_full"), logo_mark: u("logo_mark") },
+    gallery: (d.gallery || []).map((g, i) => u("g" + i)),
+    links: (d.links || []).map((l) => ({ id: l.id, type: l.type, title: l.title, url: l.file ? u("f" + l.id.slice(1)) : l.url })) };
+  return { ...out, template: entry.card.template };
+}
+app.get("/m/:slug/:field", async (req, res, next) => {
+  const slug = String(req.params.slug).toLowerCase(), f = String(req.params.field);
+  if (!SLUG_RE.test(slug) || !/^[a-z0-9_]{1,12}$/.test(f)) return res.status(404).end();
+  try {
+    const entry = await cachedCard(slug);
+    if (!entry) return res.status(404).end();
+    let file = entry.files.get(f);
+    if (!file) {
+      const m = /^data:([a-z0-9.+/-]+);base64,(.+)$/is.exec(mediaValue(entry.card.data, f) || "");
+      if (!m) return res.status(404).end();
+      let type = m[1].toLowerCase();
+      if (type === "video/quicktime") type = "video/mp4";   // iPhone .mov with H.264 plays as mp4 on Android too
+      file = { type, buf: Buffer.from(m[2], "base64") };
+      entry.files.set(f, file);
+    }
+    res.set("Content-Type", file.type);
+    res.set("Cache-Control", req.query.h ? "public, max-age=31536000, immutable" : "public, max-age=300");
+    res.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    res.set("X-Content-Type-Options", "nosniff");
+    res.set("Accept-Ranges", "bytes");
+    if (file.type === "application/pdf") res.set("Content-Disposition", 'inline; filename="' + slug + '.pdf"');
+    const size = file.buf.length, r = /^bytes=(\d*)-(\d*)$/.exec(req.get("range") || "");
+    if (r && (r[1] || r[2])) {
+      // Video on iPhone is streamed in byte ranges.
+      const start = r[1] ? +r[1] : Math.max(0, size - +r[2]), end = r[1] && r[2] ? Math.min(+r[2], size - 1) : size - 1;
+      if (start >= size || start > end) { res.set("Content-Range", "bytes */" + size); return res.status(416).end(); }
+      res.status(206).set("Content-Range", "bytes " + start + "-" + end + "/" + size).set("Content-Length", String(end - start + 1));
+      return res.end(file.buf.subarray(start, end + 1));
+    }
+    res.set("Content-Length", String(size));
+    res.end(file.buf);
+  } catch (e) { next(e); }
+});
 
 /* ---------- Admin API ---------- */
 app.get("/api/cards", requireAdmin, async (req, res, next) => {
@@ -105,12 +209,13 @@ app.post("/api/cards", requireAdmin, async (req, res, next) => {
     const existing = await store.get(card.slug);
     if (existing && req.body.original !== card.slug) return res.status(409).json({ error: "Ссылка /" + card.slug + " уже занята" });
     await store.save(card);
+    dropCache(card.slug); dropCache(req.body.original);
     if (req.body.original && req.body.original !== card.slug) await store.remove(req.body.original);
     res.json({ ok: true, url: baseUrl(req) + "/" + card.slug });
   } catch (e) { next(e); }
 });
 app.delete("/api/cards/:slug", requireAdmin, async (req, res, next) => {
-  try { await store.remove(req.params.slug); res.json({ ok: true }); } catch (e) { next(e); }
+  try { await store.remove(req.params.slug); dropCache(req.params.slug); res.json({ ok: true }); } catch (e) { next(e); }
 });
 
 /* ---------- Pages ---------- */
@@ -155,25 +260,32 @@ app.get("/:slug", async (req, res, next) => {
   const slug = String(req.params.slug).toLowerCase();
   if (!SLUG_RE.test(slug)) return res.status(404).send(notFound());
   try {
-    const card = await store.get(slug);
-    if (!card) return res.status(404).send(notFound());
-    const url = baseUrl(req) + "/" + slug;
-    const payload = JSON.stringify({ ...card.data, template: card.template }).replace(/</g, "\\u003c");
-    const d = card.data;
+    const entry = await cachedCard(slug);
+    if (!entry) return res.status(404).send(notFound());
+    const card = entry.card, base = baseUrl(req), url = base + "/" + slug;
+    const payload = JSON.stringify(publicData(entry, slug)).replace(/</g, "\\u003c");
+    const d = card.data, cu = d.custom || {};
+    // Link preview in WhatsApp / Telegram: picture with photo and name made in the admin, else the photo or the logo.
+    const ogImg = mediaUrl(entry, slug, "og") || mediaUrl(entry, slug, "photo_sm") || mediaUrl(entry, slug, "logo_full");
+    const ogDesc = [d.role, (d.company || {}).name || d.dept, d.city].filter(Boolean).join(" · ");
+    const lang = cu.lang === "kz" ? "kk" : cu.lang === "en" ? "en" : "ru";
     res.set("Cache-Control", "public, max-age=60");
     res.send(`<!doctype html>
-<html lang="ru"><head>
+<html lang="${lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(d.name)}${d.role ? " · " + esc(d.role) : ""}</title>
 <meta name="description" content="${esc([d.role, d.city].filter(Boolean).join(", "))}">
-<meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(d.role)}">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="profile"><meta property="og:url" content="${esc(url)}">
+<meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(ogDesc)}">
+${ogImg ? `<meta property="og:image" content="${esc(/^\//.test(ogImg) ? base + ogImg : ogImg)}">${d.og ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta name="twitter:card" content="${d.og ? "summary_large_image" : "summary"}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="${esc(fontLink(d.custom))}">
-<link rel="stylesheet" href="/static/card.css?v=12">
+<link rel="stylesheet" href="/static/card.css?v=13">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=12"></script>
-<script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; }});</script>
+<script src="/static/card.js?v=13"></script>
+<script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }
 });
