@@ -80,6 +80,8 @@ app.delete("/api/cards/:slug", requireAdmin, async (req, res, next) => {
 
 /* ---------- Pages ---------- */
 app.get("/health", (req, res) => res.send("ok"));
+// Setup check (admin only): storage type and key format, never the key itself.
+app.get("/api/diag", requireAdmin, (req, res) => res.json({ storage: store.kind, ...(store.kind === "supabase" ? store.keyInfo() : {}) }));
 app.get("/", (req, res) => res.redirect("/admin"));
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
 
