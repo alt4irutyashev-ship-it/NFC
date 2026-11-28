@@ -83,7 +83,9 @@
     var n = 0;
     function R() { return ' rise" style="--i:' + (n++) + '"'; }
     function telA() { return p.tel ? 'href="tel:' + p.tel + '"' : ""; }
-    function share(plain) {
+    // QR and personal link live in the admin only; the public card shows contacts.
+    function share() { return ""; }
+    function shareOld(plain) {
       return '<div class="share' + (plain ? '"' : R()) + '><div class="qr" data-qr="' + esc(p.url) + '"></div><div class="info"><small>Личная ссылка</small><b>' + p.short +
         '</b><button class="copy" type="button" data-c="' + esc(p.url) + '">Скопировать</button></div></div>';
     }

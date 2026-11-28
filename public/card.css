@@ -279,3 +279,46 @@ p{margin:0}
 .t-sheet .ph-hero:not(.cut):not(.nophoto) .ph-title,.t-csheet .ph-hero:not(.cut):not(.nophoto) .ph-title,.t-sunset .ph-hero:not(.cut):not(.nophoto) .ph-title{bottom:60px}
 .t-csheet .ph-hero.cut .ph-title,.t-csheet .ph-hero.nophoto .ph-title{color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.ph-img,.ph-big{transform:none!important}}
+
+/* ===================== Readability pass (all templates, phone) ===================== */
+/* Minimum text sizes for secondary lines */
+.row .txt span,.ph-btn .txt span{font-size:14px}
+.row .txt b,.ph-btn .txt b{font-size:16px}
+.L-list .city,.L-frame .city,.L-cwave .dept,.L-cbadge .d{font-size:14px}
+.L-frame .btn{font-size:15px}
+.L-bento .t span{font-size:14px;opacity:.95}
+.ph-call small,.L-chead .call small,.L-bento .t.call span{font-size:13px;opacity:.85}
+.ph-role{font-size:13px;opacity:.95}
+.ph-sub{font-size:15px;opacity:.9}
+.ph-title{text-shadow:0 1px 18px rgba(0,0,0,.25)}
+.ph-hero.cut .ph-title,.ph-hero.nophoto .ph-title{text-shadow:none}
+
+/* Bento watermark icon no longer sits under the label */
+.L-bento .big{width:64px;height:64px;right:-8px;bottom:auto;top:-8px;opacity:.14}
+.L-bento .t > div{position:relative;z-index:1}
+
+/* 5 Пастель: Comfortaa's Cyrillic reads poorly, use Rubik; stronger tile text */
+.t-pastel{--fh:var(--f-rub);--mute:#5f5677}
+.t-pastel .L-bento .t span,.t-pastel .t span{opacity:1;color:#4a4163}
+.t-pastel .big{opacity:.1}
+
+/* 4 Графит: icon tiles distinguishable from the card */
+.t-graphite{--wa:#34363d;--gis:#34363d;--ig:#34363d;--tt:#34363d;--mute:#a3a5ab}
+
+/* 6 Небо: deeper gradient so white text holds contrast to the bottom */
+.t-step{--hero:linear-gradient(165deg,#1d5a95 0%,#2f74ad 50%,#a8722a 100%)}
+.L-hero .hero p{opacity:1;text-shadow:0 1px 10px rgba(0,0,0,.2)}
+
+/* 9 Корп. Шапка / 10 Бейдж: secondary text */
+.L-chead .who .d{color:rgba(255,255,255,.9);font-size:14px}
+.L-chead .btn span{font-size:13px}
+.L-cbadge .round a{font-size:12px;color:#3d4a45}
+
+/* Corporate logo on top of a photo: always on its own tinted pill */
+.ph-logo{background:color-mix(in srgb,var(--c1) 80%,transparent);padding:8px 12px;border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ph-logo img,.ph-logo svg{height:44px}
+/* Glass cards: darker tint so white text reads over any photo */
+.t-glass{--btn-bg:rgba(12,15,20,.62);--card:rgba(12,15,20,.62);--line:rgba(255,255,255,.18)}
+.t-glass .ph-save{background:rgba(12,15,20,.5)}
+.t-cglass{--btn-bg:color-mix(in srgb,var(--c1-deep) 78%,transparent);--card:color-mix(in srgb,var(--c1-deep) 78%,transparent)}
+.t-cglass .ph-save{background:color-mix(in srgb,var(--c1-deep) 65%,transparent)}
