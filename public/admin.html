@@ -4,196 +4,378 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
 <title>Конструктор визиток</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=9">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
+<link rel="stylesheet" href="/static/card.css?v=10">
 <script src="/static/qrcode.js"></script>
 <style>
-:root{--a-bg:#eef1f5;--a-panel:#fff;--a-fg:#151a24;--a-mute:#677084;--a-line:#dde2ea;--a-acc:#2f5bea;--a-bad:#c0392b}
+:root{--a-bg:#eef1f5;--a-panel:#fff;--a-fg:#141922;--a-mute:#667085;--a-line:#e1e5ec;--a-acc:#2f5bea;--a-acc-soft:#e8eeff;--a-bad:#c0392b;--a-ok:#12805c;
+  --hdr:60px;--steps:52px}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--a-bg);color:var(--a-fg);font:14px/1.45 "Manrope",system-ui,sans-serif}
-header.top{display:flex;align-items:center;gap:12px;padding:14px max(16px,env(safe-area-inset-left));background:var(--a-panel);border-bottom:1px solid var(--a-line);position:sticky;top:0;z-index:60}
-header.top b{font-size:16px}
-header.top .sp{flex:1}
-button,.btnl{font:600 14px "Manrope",sans-serif;border-radius:10px;border:1px solid var(--a-line);background:var(--a-panel);color:var(--a-fg);padding:9px 14px;cursor:pointer}
-button.pri{background:var(--a-acc);border-color:var(--a-acc);color:#fff}
-button.bad{color:var(--a-bad)}
-button:disabled{opacity:.5;cursor:default}
-.page{max-width:1180px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left)) 60px}
-.grid{display:grid;grid-template-columns:260px minmax(0,1fr) 400px;gap:18px;align-items:start}
-@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr) 400px}.cards{grid-column:1/-1}}
-@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--a-panel);border:1px solid var(--a-line);border-radius:16px;padding:16px}
-.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--a-mute);margin:0 0 12px}
-.cards ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
-.cards li button{width:100%;text-align:left;border:0;padding:9px 10px;display:flex;flex-direction:column;gap:1px}
-.cards li button:hover,.cards li button.on{background:var(--a-bg)}
-.cards li small{color:var(--a-mute);font-weight:500}
-.cards .empty{color:var(--a-mute)}
-form{display:flex;flex-direction:column;gap:18px}
-fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-fieldset legend{grid-column:1/-1;font-weight:800;font-size:15px;margin-bottom:6px;padding:0}
-label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px;min-width:0}
-label.full{grid-column:1/-1}
-label small{font-weight:500;color:var(--a-mute)}
-input[type=text],input[type=tel],input[type=url],input[type=password]{font:15px "Manrope",sans-serif;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;background:#fff;color:var(--a-fg);width:100%}
-input:focus{outline:2px solid var(--a-acc);outline-offset:0;border-color:transparent}
-.slug{display:flex;align-items:center;border:1px solid var(--a-line);border-radius:10px;overflow:hidden;background:#fff}
-.slug span{padding:10px 0 10px 12px;color:var(--a-mute);white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
-.slug input{border:0!important;padding-left:2px!important}
-.tpls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
-.tpls button{padding:8px 12px;border-radius:999px}
-.tpls button.on{background:var(--a-fg);color:#fff;border-color:var(--a-fg)}
-.tpls button.corp{border-style:dashed}
-.cats{grid-column:1/-1;display:flex;gap:4px;overflow-x:auto;padding:4px;background:var(--a-bg);border-radius:12px;scrollbar-width:none}
+html,body{height:100%}
+body{margin:0;background:var(--a-bg);color:var(--a-fg);font:15px/1.45 "Manrope",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select{font:inherit}
+.abtn{border:1px solid var(--a-line);background:var(--a-panel);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:44px}
+.abtn.pri{background:var(--a-acc);border-color:var(--a-acc);color:#fff}
+.abtn.ghost{background:transparent;border-color:transparent}
+.abtn.bad{color:var(--a-bad)}
+.abtn:disabled{opacity:.55;cursor:default}
+.abtn svg{width:18px;height:18px;flex:none}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+
+/* ---------- header ---------- */
+.atop{position:sticky;top:0;z-index:70;height:var(--hdr);display:flex;align-items:center;gap:8px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));background:var(--a-panel);border-bottom:1px solid var(--a-line)}
+.atop .brand{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.atop .brand i{width:28px;height:28px;border-radius:8px;background:var(--a-fg);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px}
+.atop .sp{flex:1}
+#listBtn{display:none}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:280px minmax(0,1fr) 430px;gap:20px;max-width:1320px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));align-items:start}
+.apanel{background:var(--a-panel);border:1px solid var(--a-line);border-radius:18px}
+
+/* card list */
+.clist{position:sticky;top:calc(var(--hdr) + 20px);max-height:calc(100vh - var(--hdr) - 40px);display:flex;flex-direction:column;overflow:hidden}
+.clist .lh{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px 16px}
+.clist h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--a-mute);margin:0}
+.clist .search{margin:0 12px 8px;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;width:calc(100% - 24px)}
+.clist ul{list-style:none;margin:0;padding:0 8px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.clist li button{width:100%;text-align:left;border:0;background:transparent;border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px}
+.clist li button:hover{background:var(--a-bg)}
+.clist li button.on{background:var(--a-acc-soft)}
+.clist .av{width:38px;height:38px;border-radius:50%;background:var(--a-bg);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none;background-size:cover;background-position:center}
+.clist .nm{min-width:0;display:flex;flex-direction:column}
+.clist .nm b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clist .nm small{color:var(--a-mute);font-size:12px}
+.clist .empty{color:var(--a-mute);padding:10px;font-size:14px}
+.scrim{display:none}
+#listClose{display:none}
+
+/* editor */
+.editor{min-width:0;display:flex;flex-direction:column;overflow:visible}
+.steps{position:sticky;top:var(--hdr);z-index:30;display:flex;gap:6px;padding:10px;background:var(--a-panel);border-bottom:1px solid var(--a-line);border-radius:18px 18px 0 0}
+.steps button{flex:1;border:0;background:var(--a-bg);border-radius:12px;padding:10px 8px;font-weight:700;font-size:14px;color:var(--a-mute);display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.steps button b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:12px}
+.steps button.on{background:var(--a-fg);color:#fff}
+.steps button.on b{background:#fff;color:var(--a-fg)}
+.step{padding:18px 18px 8px;display:flex;flex-direction:column;gap:22px}
+.grp{display:flex;flex-direction:column;gap:12px}
+.grp h3{margin:0;font-size:16px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.grp h3 small{font-weight:500;font-size:13px;color:var(--a-mute)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields .full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px;min-width:0}
+label.f small{font-weight:500;color:var(--a-mute)}
+.inp{display:flex;align-items:center;border:1px solid var(--a-line);border-radius:12px;background:#fff;min-height:48px;overflow:hidden}
+.inp:focus-within{border-color:var(--a-acc);box-shadow:0 0 0 3px var(--a-acc-soft)}
+.inp .ico{width:42px;display:grid;place-items:center;color:var(--a-mute);flex:none}
+.inp .ico svg{width:18px;height:18px}
+.inp input{border:0;outline:0;background:transparent;padding:12px 12px 12px 0;width:100%;min-width:0;font-size:16px;color:var(--a-fg)}
+.inp.noico input{padding-left:12px}
+.inp .pre{padding-left:12px;color:var(--a-mute);white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
+.inp .pre + input{padding-left:2px}
+.hint{margin:0;font-size:13px;color:var(--a-mute)}
+.anote{margin:0;font-size:13px;background:var(--a-bg);border-radius:12px;padding:10px 12px;color:var(--a-mute)}
+
+/* photo */
+.photo-up{display:flex;gap:14px;align-items:center}
+.photo-up .ph{width:84px;height:84px;border-radius:50%;background:var(--a-bg) center/cover;border:2px dashed var(--a-line);display:grid;place-items:center;color:var(--a-mute);flex:none;cursor:pointer;position:relative;overflow:hidden}
+.photo-up .ph.has{border-style:solid;border-color:transparent}
+.photo-up .ph svg{width:26px;height:26px}
+.photo-up .ph.has svg{display:none}
+.photo-up .acts{display:flex;flex-direction:column;gap:6px;min-width:0}
+.photo-up .acts div{display:flex;gap:6px;flex-wrap:wrap}
+.vis{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.logo-up{display:flex;gap:10px;align-items:center}
+.logo-up .lg{width:96px;height:54px;border-radius:12px;background:#1d3fa8 center/contain no-repeat;border:1px solid var(--a-line);flex:none;cursor:pointer}
+
+/* category tabs + template thumbnails */
+.cats{display:flex;gap:4px;overflow-x:auto;padding:4px;background:var(--a-bg);border-radius:14px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
-.cats button{flex:none;border:0;background:transparent;padding:9px 14px;border-radius:9px;color:var(--a-mute)}
-.cats button.on{background:var(--a-panel);color:var(--a-fg);box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.hint{grid-column:1/-1;margin:0;font-size:13px;color:var(--a-mute);background:var(--a-bg);padding:10px 12px;border-radius:10px}
-select{font:15px "Manrope",sans-serif;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;background:#fff;color:var(--a-fg);width:100%}
-input[type=email]{font:15px "Manrope",sans-serif;padding:10px 12px;border:1px solid var(--a-line);border-radius:10px;background:#fff;color:var(--a-fg);width:100%}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--a-acc);flex:none}
-.pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
-.lg-note{font-weight:500;font-size:12px;color:var(--a-mute);margin-left:6px}
-.tpls .sep{flex-basis:100%;font-size:12px;color:var(--a-mute);font-weight:600;margin-top:4px}
-.corpbox[hidden]{display:none}
-.file{display:flex;gap:10px;align-items:center;min-width:0}
-.file input[type=file]{min-width:0;width:100%;font-size:12px}
-.file .th{width:64px;height:44px;border:1px dashed var(--a-line);border-radius:8px;background:#1d3fa8 center/contain no-repeat;flex:none}
-.file .th.ph{background-color:#e9edf3;border-radius:50%;width:48px;height:48px;background-size:cover}
-input[type=color]{width:100%;height:42px;border:1px solid var(--a-line);border-radius:10px;background:#fff;padding:3px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;position:sticky;bottom:0;background:var(--a-panel);padding-top:10px;border-top:1px solid var(--a-line)}
-.msg{font-weight:600}
-.msg.err{color:var(--a-bad)}
-.result{display:flex;gap:14px;align-items:center;background:var(--a-bg);border-radius:12px;padding:12px}
-.result .qrbig{width:110px;height:110px;background:#fff;padding:6px;border-radius:8px;flex:none}
+.cats button{flex:none;border:0;background:transparent;padding:10px 14px;border-radius:10px;color:var(--a-mute);font-weight:700;font-size:14px;min-height:40px}
+.cats button.on{background:#fff;color:var(--a-fg);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px}
+.thumb{border:0;padding:0;background:transparent;display:flex;flex-direction:column;gap:6px;text-align:left}
+.thumb .win{position:relative;width:100%;aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:var(--a-bg);border:2px solid transparent;box-shadow:0 2px 10px rgba(16,24,40,.08)}
+.thumb .win .mini{position:absolute;left:0;top:0;width:390px;height:694px;transform-origin:0 0;pointer-events:none;overflow:hidden}
+.thumb .win .mini .stage{min-height:694px;width:390px;max-width:none;margin:0}
+.thumb .win .mini .ph-bar{display:none}
+.thumb.on .win{border-color:var(--a-acc);box-shadow:0 0 0 3px var(--a-acc-soft)}
+.thumb span{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.thumb.on span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--a-acc)}
+
+/* option tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{border:1.5px solid var(--a-line);background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:76px;font-weight:700;font-size:13px}
+.tile .gl{width:36px;height:36px;border-radius:10px;background:var(--a-bg);display:grid;place-items:center;font-size:18px;line-height:1}
+.tile.on{border-color:var(--a-acc);background:var(--a-acc-soft)}
+.tile.on .gl{background:#fff}
+.tile small{font-weight:500;color:var(--a-mute);font-size:12px}
+.font-tile .gl{font-size:20px;width:auto;padding:0 8px;background:none}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--a-line);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--a-acc)}
+.sw.none{background:conic-gradient(#eee 0 25%,#fff 0 50%,#eee 0 75%,#fff 0) 0 0/12px 12px;position:relative}
+.sw.none::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;background:#c0392b;transform:rotate(45deg)}
+.sw.custom{position:relative;overflow:hidden;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red)}
+.sw.custom input{position:absolute;inset:-10px;opacity:0;cursor:pointer}
+.colors{display:flex;gap:12px;flex-wrap:wrap}
+.colors label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;border:1px solid var(--a-line);border-radius:12px;padding:6px 10px 6px 6px;background:#fff}
+.colors input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;border-radius:8px}
+
+/* link step */
+.result{display:flex;gap:16px;align-items:center;background:var(--a-bg);border-radius:16px;padding:14px;flex-wrap:wrap}
+.result .qrbig{width:128px;height:128px;background:#fff;padding:8px;border-radius:12px;flex:none}
 .result .qrbig svg{width:100%;height:100%}
-.result a{color:var(--a-acc);font-weight:700;word-break:break-all}
-.result .col{display:flex;flex-direction:column;gap:8px;min-width:0}
-.phone{position:sticky;top:76px;width:100%;max-width:400px;height:min(780px,calc(100vh - 100px));border-radius:36px;border:10px solid #151a24;overflow:hidden;background:#fff;transform:translateZ(0)}
-.phone .scroll{height:100%;overflow:auto;position:relative}
-.phone .stage{min-height:100%}
-@media (max-width:760px){.phone{position:relative;top:0;height:720px;margin:0 auto}}
-@media (max-width:520px){header.top{gap:8px}header.top b{font-size:14px}header.top button{padding:8px 10px;font-size:13px}}
-.login{max-width:360px;margin:12vh auto;display:flex;flex-direction:column;gap:12px}
+.result .col{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:200px;flex:1}
+.result a.lnk{color:var(--a-acc);font-weight:700;word-break:break-all}
+.result .arow{display:flex;gap:8px;flex-wrap:wrap}
+.danger{border-top:1px solid var(--a-line);padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* bottom action bar */
+.abar{position:sticky;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:color-mix(in srgb,var(--a-panel) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--a-line);border-radius:0 0 18px 18px}
+.abar .sp2{display:none}
+.abar .msg{flex:1;min-width:0;font-weight:600;font-size:13px;color:var(--a-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.abar .msg.err{color:var(--a-bad);white-space:normal}
+.abar .msg.ok{color:var(--a-ok)}
+#pvBtn{display:none}
+
+/* preview */
+.pv{position:sticky;top:calc(var(--hdr) + 20px);display:flex;flex-direction:column;gap:10px;align-items:center}
+.pv .pvh{display:flex;gap:8px;align-items:center;width:100%;max-width:400px}
+.pv .pvh b{flex:1;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--a-mute)}
+.aphone{width:100%;max-width:400px;height:min(800px,calc(100vh - var(--hdr) - 90px));border-radius:40px;border:10px solid #141922;overflow:hidden;background:#fff;transform:translateZ(0);box-shadow:0 20px 50px rgba(16,24,40,.18)}
+.aphone .scroll{height:100%;overflow:auto;position:relative;scrollbar-width:none}
+.aphone .scroll::-webkit-scrollbar{display:none}
+.aphone .stage{min-height:100%}
+#pvClose{display:none}
+
+/* ---------- tablet: list becomes a drawer ---------- */
+@media (max-width:1180px){
+  .shell{grid-template-columns:minmax(0,1fr) 400px}
+  #listBtn{display:inline-flex}
+  .clist{position:fixed;top:0;left:0;bottom:0;width:min(340px,88vw);max-height:none;z-index:90;border-radius:0 18px 18px 0;transform:translateX(-105%);transition:transform .25s ease;padding-top:env(safe-area-inset-top)}
+  body.list-open .clist{transform:none}
+  #listClose{display:inline-flex}
+  body.list-open .scrim{display:block;position:fixed;inset:0;background:rgba(10,14,20,.4);z-index:85}
+}
+/* ---------- phone: single column, full-screen preview ---------- */
+@media (max-width:820px){
+  :root{--hdr:56px}
+  .shell{grid-template-columns:minmax(0,1fr);padding:0;gap:0}
+  .editor.apanel{border:0;border-radius:0;background:var(--a-bg)}
+  .steps{border-radius:0;padding:8px max(10px,env(safe-area-inset-left))}
+  .steps button{font-size:13px;padding:8px 4px}
+  .steps button span{display:none}
+  .steps button.on span{display:inline}
+  .step{padding:16px max(14px,env(safe-area-inset-left)) 8px}
+  .grp{background:var(--a-panel);border-radius:16px;padding:14px;border:1px solid var(--a-line)}
+  .fields{grid-template-columns:1fr}
+  .abar{border-radius:0;position:fixed;left:0;right:0;bottom:0}
+  .editor{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  .abar .msg{position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);flex:none;padding:8px 12px;border-radius:12px;background:var(--a-fg);color:#fff;white-space:normal;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none}
+  .abar .msg:empty{display:none}
+  .abar .msg.err{background:var(--a-bad);color:#fff}
+  .abar .msg.ok{background:var(--a-ok);color:#fff}
+  .abar #save{flex:1}
+  #pvBtn{display:inline-flex}
+  .atop .brand span{display:none}
+  .atop .abtn{padding:8px 10px}
+  .atop .abtn .at{display:none}
+  .pv{position:fixed;inset:0;z-index:95;background:#0f1218;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));display:none}
+  body.pv-open .pv{display:flex}
+  body.pv-open{overflow:hidden}
+  .pv .pvh b{color:#c9ced8}
+  .pv .pvh .abtn{background:#1d222c;border-color:#2a303c;color:#fff}
+  #pvClose{display:inline-flex}
+  .aphone{max-width:none;height:auto;flex:1;border-width:0;border-radius:22px;box-shadow:none}
+  .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:380px){.thumbs,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.login{max-width:380px;margin:14vh auto;padding:24px;display:flex;flex-direction:column;gap:14px}
+.login h1{margin:0;font-size:20px}
+.login .err{color:var(--a-bad);margin:0;font-weight:600;min-height:1.2em}
 </style>
 </head>
 <body>
 
-<div id="login" class="page" hidden>
-  <form class="panel login" id="loginForm">
-    <h2>Вход в конструктор</h2>
-    <label>Пароль<input type="password" id="pw" autocomplete="current-password" required></label>
-    <button class="pri" type="submit">Войти</button>
-    <p class="msg err" id="loginErr"></p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="a-user" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0"/></symbol>
+  <symbol id="a-cam" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="a-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="a-list" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="a-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="a-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="a-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+  <symbol id="a-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></symbol>
+  <symbol id="a-at" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/></symbol>
+  <symbol id="a-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
+  <symbol id="a-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+</svg>
+
+<div id="login" hidden>
+  <form class="apanel login" id="loginForm">
+    <h1>Конструктор визиток</h1>
+    <label class="f">Пароль<span class="inp noico"><input type="password" id="pw" autocomplete="current-password" required></span></label>
+    <button class="abtn pri" type="submit">Войти</button>
+    <p class="err" id="loginErr"></p>
   </form>
 </div>
 
 <div id="app" hidden>
-  <header class="top"><b>Конструктор визиток</b><span class="sp"></span><button type="button" id="newBtn">+ Новая визитка</button><button type="button" id="logout">Выйти</button></header>
-  <div class="page">
-    <div class="grid">
-      <section class="panel cards">
-        <h2>Визитки</h2>
-        <ul id="cardList"></ul>
+  <header class="atop">
+    <button class="abtn ghost" type="button" id="listBtn" aria-label="Мои визитки"><svg><use href="#a-list"/></svg><span class="at">Мои визитки</span></button>
+    <div class="brand"><i>N</i><span>Конструктор визиток</span></div>
+    <span class="sp"></span>
+    <button class="abtn" type="button" id="newBtn"><svg><use href="#a-plus"/></svg><span class="at">Новая</span></button>
+    <button class="abtn ghost" type="button" id="logout">Выйти</button>
+  </header>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="shell">
+    <aside class="apanel clist" id="list" aria-label="Мои визитки">
+      <div class="lh"><h2>Мои визитки</h2><button class="abtn ghost" type="button" id="listClose" aria-label="Закрыть"><svg><use href="#a-x"/></svg></button></div>
+      <input class="search" type="search" id="search" placeholder="Поиск по имени">
+      <ul id="cardList"></ul>
+    </aside>
+
+    <form class="apanel editor" id="f" autocomplete="off" novalidate>
+      <nav class="steps" id="steps" role="tablist">
+        <button type="button" data-s="1" class="on"><b>1</b><span>Данные</span></button>
+        <button type="button" data-s="2"><b>2</b><span>Дизайн</span></button>
+        <button type="button" data-s="3"><b>3</b><span>Ссылка и QR</span></button>
+      </nav>
+
+      <!-- STEP 1: data -->
+      <section class="step" data-step="1">
+        <div class="grp">
+          <h3>Человек</h3>
+          <div class="photo-up">
+            <label class="ph" id="photoTh" title="Загрузить фото"><svg><use href="#a-cam"/></svg><input class="vis" type="file" id="photo" accept="image/*"></label>
+            <div class="acts">
+              <b>Фото</b>
+              <div><button type="button" class="abtn" id="photoPick">Загрузить</button><button type="button" class="abtn ghost" id="photoClear" hidden>Убрать</button></div>
+              <small class="hint" id="photoNote">PNG без фона даёт эффект «имя за спиной» в шаблонах с большим фото.</small>
+            </div>
+          </div>
+          <div class="fields">
+            <label class="f full">Имя и фамилия<span class="inp"><span class="ico"><svg><use href="#a-user"/></svg></span><input type="text" id="name" required placeholder="Айгерим Сапарова"></span></label>
+            <label class="f">Должность<span class="inp noico"><input type="text" id="role" placeholder="Дизайнер интерьеров"></span></label>
+            <label class="f">Город<span class="inp noico"><input type="text" id="city" placeholder="Алматы"></span></label>
+            <label class="f">Отдел или компания<span class="inp noico"><input type="text" id="dept" placeholder="Отделение на Абая"></span></label>
+            <label class="f">Подпись-ярлык <small>для плиточных шаблонов</small><span class="inp noico"><input type="text" id="tag" placeholder="Работаю с 2016"></span></label>
+          </div>
+        </div>
+
+        <div class="grp">
+          <h3>Контакты <small>пустые поля на визитке не показываются</small></h3>
+          <div class="fields">
+            <label class="f">Телефон<span class="inp"><span class="ico"><svg><use href="#a-phone"/></svg></span><input type="tel" id="phone" inputmode="tel" placeholder="+7 701 234 56 78"></span></label>
+            <label class="f">WhatsApp <small>если другой номер</small><span class="inp"><span class="ico"><svg><use href="#i-wa"/></svg></span><input type="tel" id="whatsapp" inputmode="tel" placeholder="как телефон"></span></label>
+            <label class="f full">Почта<span class="inp"><span class="ico"><svg><use href="#i-mail"/></svg></span><input type="email" id="email" inputmode="email" placeholder="name@mail.kz"></span></label>
+            <label class="f">Instagram<span class="inp"><span class="ico"><svg><use href="#i-ig"/></svg></span><input type="text" id="instagram" placeholder="@aigerim.interior"></span></label>
+            <label class="f">TikTok<span class="inp"><span class="ico"><svg><use href="#i-tt"/></svg></span><input type="text" id="tiktok" placeholder="@aigerim.design"></span></label>
+            <label class="f full">Ссылка 2GIS<span class="inp"><span class="ico"><svg><use href="#a-pin"/></svg></span><input type="url" id="gis" inputmode="url" placeholder="https://2gis.kz/almaty/firm/..."></span></label>
+            <label class="f full">Адрес <small>подпись под 2GIS</small><span class="inp noico"><input type="text" id="addr" placeholder="пр. Абая, 150, офис 12"></span></label>
+          </div>
+        </div>
+
+        <div class="grp" id="corpbox" hidden>
+          <h3>Компания</h3>
+          <p class="anote" id="halykNote" hidden>Логотип и фирменные цвета Halyk Bank подставляются автоматически. Можно ничего не менять.</p>
+          <div class="fields">
+            <label class="f full">Название компании<span class="inp noico"><input type="text" id="coName" placeholder="Halyk Bank"></span></label>
+            <div class="f">Логотип <small>PNG без фона</small>
+              <span class="logo-up"><label class="lg" id="fullTh"><input class="vis" type="file" id="logoFull" accept="image/*"></label><button type="button" class="abtn" id="fullPick">Выбрать</button></span></div>
+            <div class="f">Знак для заставки <small>необязательно</small>
+              <span class="logo-up"><label class="lg" id="markTh"><input class="vis" type="file" id="logoMark" accept="image/*"></label><button type="button" class="abtn" id="markPick">Выбрать</button></span></div>
+            <div class="colors full" id="coColors"><label>Основной <input type="color" id="c1" value="#009772"></label><label>Акцент <input type="color" id="c2" value="#ffd150"></label></div>
+          </div>
+        </div>
       </section>
 
-      <section class="panel">
-        <form id="f" autocomplete="off">
-          <fieldset>
-            <legend>Шаблон</legend>
-            <div class="cats" id="cats" role="tablist" aria-label="Категории"></div>
-            <div class="tpls" id="tpls"></div>
-          </fieldset>
+      <!-- STEP 2: design -->
+      <section class="step" data-step="2" hidden>
+        <div class="grp">
+          <h3>Шаблон <small>нажмите, чтобы примерить</small></h3>
+          <div class="cats" id="cats" role="tablist" aria-label="Категории"></div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+        <div class="grp">
+          <h3>Анимация загрузки</h3>
+          <div class="tiles" id="tIntro"></div>
+        </div>
+        <div class="grp">
+          <h3>Раскладка</h3>
+          <div class="tiles" id="tLayout"></div>
+        </div>
+        <div class="grp">
+          <h3>Фон</h3>
+          <div class="tiles" id="tBg"></div>
+          <div class="colors" id="bgColors" hidden><label>Цвет <input type="color" id="cuBg1" value="#f3f5f8"></label><label id="bg2Row">Второй <input type="color" id="cuBg2" value="#c9d6ff"></label></div>
+        </div>
+        <div class="grp">
+          <h3>Цвет акцента <small>кнопка звонка и выделения</small></h3>
+          <div class="swatches" id="tAcc"></div>
+        </div>
+        <div class="grp">
+          <h3>Шрифт заголовков</h3>
+          <div class="tiles" id="tFont"></div>
+        </div>
+        <div class="grp">
+          <h3>Иконки соцсетей</h3>
+          <div class="tiles" id="tIcons"></div>
+          <div><button type="button" class="abtn" id="cuReset">Сбросить настройки к шаблону</button></div>
+        </div>
+      </section>
 
-          <fieldset id="cu">
-            <legend>Конструктор <small class="lg-note">шаблон это основа, здесь можно поменять любую часть</small></legend>
-            <label>Анимация загрузки<select id="cuIntro">
-              <option value="">Как в шаблоне</option><option value="none">Без анимации</option><option value="stack">Плавное появление</option>
-              <option value="blur">Фокус из размытия</option><option value="nfc">Волны NFC</option><option value="curtain">Шторка</option>
-              <option value="ink">Капля</option><option value="ring">Кольцо</option><option value="wipe">Косая шторка</option>
-              <option value="counter">Счётчик %</option><option value="type">Печать имени</option><option value="logo">Логотип компании</option></select></label>
-            <label>Раскладка<select id="cuLayout"><option value="">Как в шаблоне</option></select></label>
-            <label>Фон<select id="cuBg">
-              <option value="">Как в шаблоне</option><option value="solid">Сплошной цвет</option><option value="gradient">Градиент</option>
-              <option value="pattern">Цвет с узором</option><option value="photo">Размытое фото</option></select></label>
-            <span class="pair" id="bgColors" hidden><label>Цвет фона<input type="color" id="cuBg1" value="#f3f5f8"></label><label id="bg2Row">Второй цвет<input type="color" id="cuBg2" value="#c9d6ff"></label></span>
-            <label>Цвет акцента <small>кнопка звонка и выделения</small>
-              <span class="file"><input type="checkbox" id="cuAccOn" aria-label="Свой цвет акцента"><input type="color" id="cuAcc" value="#2f5bea"></span></label>
-            <label>Шрифт заголовков<select id="cuFont"><option value="">Как в шаблоне</option><option value="manrope">Manrope, спокойный</option>
-              <option value="unbounded">Unbounded, широкий</option><option value="rubik">Rubik, мягкий</option><option value="playfair">Playfair, с засечками</option><option value="mono">JetBrains Mono, моноширинный</option></select></label>
-            <label>Иконки соцсетей<select id="cuIcons"><option value="">Фирменные цвета</option><option value="accent">В цвет акцента</option><option value="mono">Одним цветом</option></select></label>
-            <div class="full"><button type="button" id="cuReset">Сбросить к шаблону</button></div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Человек</legend>
-            <label class="full">Имя и фамилия<input type="text" id="name" required placeholder="Айгерим Сапарова"></label>
-            <label>Должность<input type="text" id="role" placeholder="Дизайнер интерьеров"></label>
-            <label>Город<input type="text" id="city" placeholder="Алматы"></label>
-            <label class="full">Отдел или компания <small>видно в корпоративных шаблонах</small><input type="text" id="dept" placeholder="Отделение на Абая, Алматы"></label>
-            <label>Подпись-ярлык <small>для шаблонов «Плитки» и «Пастель»</small><input type="text" id="tag" placeholder="Работаю с 2016"></label>
-            <label class="full">Фото <small>в шаблонах с большим фото (Лист, Обложка, Кино, Стекло и др.) фото занимает весь верх экрана. PNG без фона даёт эффект «имя за спиной».</small>
-              <span class="file"><span class="th ph" id="photoTh"></span><input type="file" id="photo" accept="image/*"><button type="button" id="photoClear">Убрать</button></span>
-              <small id="photoNote"></small></label>
-          </fieldset>
-
-          <fieldset>
-            <legend>Контакты</legend>
-            <label>Телефон<input type="tel" id="phone" placeholder="+7 701 234 56 78"></label>
-            <label>WhatsApp <small>если отличается от телефона</small><input type="tel" id="whatsapp" placeholder="+7 701 234 56 78"></label>
-            <label class="full">Ссылка 2GIS<input type="url" id="gis" placeholder="https://2gis.kz/almaty/firm/..."></label>
-            <label class="full">Адрес <small>подпись под 2GIS</small><input type="text" id="addr" placeholder="пр. Абая, 150, офис 12"></label>
-            <label>Instagram<input type="text" id="instagram" placeholder="@aigerim.interior"></label>
-            <label>TikTok<input type="text" id="tiktok" placeholder="@aigerim.design"></label>
-            <label class="full">Почта<input type="email" id="email" placeholder="aigerim@mail.kz"></label>
-            <p class="full hint">Пустые поля на визитке не показываются: заполните только то, что нужно.</p>
-          </fieldset>
-
-          <fieldset class="corpbox" id="corpbox">
-            <legend>Компания (логотип и цвета)</legend>
-            <p class="full hint" id="halykNote" hidden>Логотип и фирменные цвета Halyk Bank подставляются автоматически. Загружать свой логотип не обязательно.</p>
-            <label class="full">Название компании<input type="text" id="coName" placeholder="Halyk Bank"></label>
-            <label>Логотип целиком <small>PNG с прозрачным фоном</small>
-              <span class="file"><span class="th" id="fullTh"></span><input type="file" id="logoFull" accept="image/*"></span></label>
-            <label>Знак для заставки <small>необязательно</small>
-              <span class="file"><span class="th" id="markTh"></span><input type="file" id="logoMark" accept="image/*"></span></label>
-            <label id="colorRow1">Основной цвет<input type="color" id="c1" value="#009772"></label>
-            <label id="colorRow2">Акцент<input type="color" id="c2" value="#ffd150"></label>
-          </fieldset>
-
-          <fieldset>
-            <legend>Ссылка</legend>
-            <label class="full">Адрес визитки
-              <span class="slug"><span id="base"></span><input type="text" id="slug" required placeholder="aigerim" pattern="[a-z0-9][a-z0-9-]{0,38}[a-z0-9]?"></span>
-              <small>Латиница, цифры и дефис. Эту ссылку записываем в NFC-метку.</small></label>
-          </fieldset>
-
-          <div class="result" id="result" hidden>
+      <!-- STEP 3: link -->
+      <section class="step" data-step="3" hidden>
+        <div class="grp">
+          <h3>Адрес визитки</h3>
+          <label class="f">Эта ссылка записывается в NFC-метку
+            <span class="inp"><span class="ico"><svg><use href="#a-link"/></svg></span><span class="pre" id="base"></span><input type="text" id="slug" required placeholder="aigerim" autocapitalize="off" spellcheck="false"></span></label>
+          <p class="hint">Латиница, цифры и дефис. Если оставить пустым, адрес сделается из имени. После записи в метку адрес лучше не менять.</p>
+        </div>
+        <div class="grp" id="result" hidden>
+          <h3>Готово</h3>
+          <div class="result">
             <div class="qrbig" id="qr"></div>
-            <div class="col"><a id="link" target="_blank" rel="noopener"></a><div><button type="button" id="dlQr">Скачать QR (PNG)</button></div></div>
+            <div class="col">
+              <a class="lnk" id="link" target="_blank" rel="noopener"></a>
+              <div class="arow"><button type="button" class="abtn" id="copyLink">Скопировать ссылку</button><button type="button" class="abtn" id="dlQr">Скачать QR (PNG)</button></div>
+              <a class="abtn" id="openCard" target="_blank" rel="noopener">Открыть визитку</a>
+            </div>
           </div>
-
-          <div class="actions">
-            <button class="pri" type="submit" id="save">Сохранить</button>
-            <button type="button" id="replay">▶ Анимация</button>
-            <span class="sp" style="flex:1"></span>
-            <button type="button" class="bad" id="del" hidden>Удалить</button>
-            <p class="msg" id="msg"></p>
-          </div>
-        </form>
+        </div>
+        <div class="danger" id="danger" hidden>
+          <span class="hint">Удалить визитку. Ссылка в метке перестанет работать.</span>
+          <button type="button" class="abtn bad" id="del">Удалить</button>
+        </div>
       </section>
 
-      <section>
-        <div class="phone"><div class="scroll" id="scroll"><main id="stage" class="stage"></main></div></div>
-      </section>
-    </div>
+      <div class="abar">
+        <button type="button" class="abtn" id="pvBtn"><svg><use href="#a-eye"/></svg>Превью</button>
+        <span class="msg" id="msg" role="status"></span><span class="sp2"></span>
+        <button type="button" class="abtn" id="nextBtn">Далее</button>
+        <button type="submit" class="abtn pri" id="save">Сохранить</button>
+      </div>
+    </form>
+
+    <section class="pv" id="pv" aria-label="Превью">
+      <div class="pvh"><b>Превью</b><button type="button" class="abtn" id="replay"><svg><use href="#a-play"/></svg>Анимация</button><button type="button" class="abtn" id="pvClose" aria-label="Закрыть превью"><svg><use href="#a-x"/></svg></button></div>
+      <div class="aphone"><div class="scroll" id="scroll"><main id="stage" class="stage"></main></div></div>
+    </section>
   </div>
 </div>
 
-<script src="/static/card.js?v=9"></script>
-<script src="/static/admin.js?v=9"></script>
+<script src="/static/card.js?v=10"></script>
+<script src="/static/admin.js?v=10"></script>
 </body>
 </html>

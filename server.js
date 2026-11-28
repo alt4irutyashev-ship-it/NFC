@@ -140,10 +140,10 @@ app.get("/:slug", async (req, res, next) => {
 <meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(d.role)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=9">
+<link rel="stylesheet" href="/static/card.css?v=10">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=9"></script>
+<script src="/static/card.js?v=10"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }
