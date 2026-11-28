@@ -282,7 +282,7 @@
   }
   function ava(p) { return p.video ? vid(p) : p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : p.ini; }
   function logoFull(p) {
-    if (p.co.full) return '<img src="' + esc(p.co.full) + '" alt="' + p.co.name + '">';
+    if (p.co.full) return '<img class="co-img" src="' + esc(p.co.full) + '" alt="' + p.co.name + '">';
     return '<span class="corp-name">' + (p.co.name || TX.logo) + "</span>";
   }
 
@@ -375,11 +375,12 @@
       var big = p.first.toUpperCase();
       var fs = Math.max(46, Math.min(120, Math.round(560 / Math.max(big.length, 3))));
       var sub = [p.dept || "", p.city].filter(Boolean).join(" · ");
-      var hero = '<header class="ph-hero' + (p.photo && p.cut && !p.video ? " cut" : "") + (p.photo || p.video ? "" : " nophoto") + '">' +
+      var avaHero = t.place === "avatar" && (p.photo || p.video);
+      var hero = '<header class="ph-hero' + (p.photo && p.cut && !p.video && !avaHero ? " cut" : "") + (p.photo || p.video ? "" : " nophoto") + (avaHero ? " avah" : "") + '">' +
         '<div class="ph-bg"></div>' +
         (t.logo ? '<div class="ph-logo">' + logoFull(p) + "</div>" : "") +
         '<div class="ph-big" aria-hidden="true" style="font-size:' + fs + 'px">' + big + "</div>" +
-        (p.video ? vid(p, "ph-img") : p.photo ? '<img class="ph-img" src="' + esc(p.photo) + '" alt="' + p.name + '">' : '<div class="ph-ini">' + p.ini + "</div>") +
+        (avaHero ? '<div class="ph-ava">' + ava(p) + "</div>" : p.video ? vid(p, "ph-img") : p.photo ? '<img class="ph-img" src="' + esc(p.photo) + '" alt="' + p.name + '">' : '<div class="ph-ini">' + p.ini + "</div>") +
         '<div class="ph-fade"></div>' +
         '<div class="ph-title"><p class="ph-role">' + p.role + "</p><h1>" + p.name + "</h1>" + (sub ? '<p class="ph-sub">' + sub + "</p>" : "") + "</div></header>";
       var btns = p.links.map(function (l) {
@@ -400,7 +401,8 @@
     var bar = p.barTel || p.barWa ? '<nav class="ph-bar">' +
       (p.barTel ? '<a class="b1" href="tel:' + p.barTel + '">' + I("phone", 20) + TX.call + "</a>" : "") +
       (p.barWa ? '<a class="b2" href="https://wa.me/' + p.barWa + '" target="_blank" rel="noopener">' + I("wa", 20) + "WhatsApp</a>" : "") + "</nav>" : "";
-    var out = top + L[t.L]() + (t.L === "photo" ? "" : blocks()) + save;
+    var tp = t.L !== "photo" && t.place && (p.photo || p.video) ? '<div class="top-ph tp-' + t.place + '">' + (p.video ? vid(p) : '<img src="' + esc(p.photo) + '" alt="">') + "</div>" : "";
+    var out = tp + top + L[t.L]() + (t.L === "photo" ? "" : blocks()) + save;
     if (t.L === "photo") return (foot ? out.replace("</section>", foot + "</section>") : out) + bar;
     return out + foot + bar;
 
@@ -437,9 +439,12 @@
     if (LAYOUTS[cu.layout]) t.L = cu.layout;
     if (INTRO_MS.hasOwnProperty(cu.intro) || cu.intro === "none") t.intro = cu.intro === "none" ? "stack" : cu.intro;
     // Photo place: "big" = photo layout; round/square/left need a layout with an avatar.
-    var ph = PHOTO_POS[cu.photo] ? cu.photo : "";
-    if (ph === "big") t.L = "photo";
-    else if (/^(circle|square|left|xl)$/.test(ph) && t.L === "photo" && !LAYOUTS[cu.layout]) t.L = t.corp ? "cwave" : "list";
+    var legacy = LEGACY_PHOTO[cu.photo] || null;
+    var ph = legacy ? legacy[0] : PHOTO_POS[cu.photo] ? cu.photo : "";
+    var pshape = PHOTO_SHAPES[cu.pshape] ? cu.pshape : legacy ? legacy[1] : "";
+    var psize = PHOTO_SIZES[cu.psize] ? cu.psize : legacy ? legacy[2] : "";
+    // Avatar layouts show a big photo on top; the big-photo layout shows an avatar in its header. The layout itself never changes.
+    t.place = t.L === "photo" ? (/^(avatar|left)$/.test(ph) ? "avatar" : ph) : (/^(big|half|card)$/.test(ph) ? ph : "");
     var d2 = {}; for (var k in data) d2[k] = data[k]; d2._preset = t.preset;
     if (ph === "none") { d2.photo = ""; d2.video = ""; }
     // Language: the viewer's pick (switch), else the card's main language.
@@ -468,15 +473,17 @@
     var cuBg = cu;
     if (ph === "bg" && !cu.bg) { cuBg = {}; for (var ck in cu) cuBg[ck] = cu[ck]; cuBg.bg = "photo"; }
     stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id +
-      (ph ? " pp-" + ph : "") + (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "") +
+      (ph ? " pp-" + ph : "") + (pshape ? " ps-" + pshape : "") + (psize ? " pz-" + psize : "") + (t.place && t.L !== "photo" && (d2.photo || d2.video) ? " has-tp" : "") +
+      (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "") +
+      (ICON_SIZES[cu.icsize] ? " icz-" + cu.icsize : "") + (LOGO_ANIMS[cu.logoanim] ? " la-" + cu.logoanim : "") +
       (cu.labels === "short" ? " lb-short" : "") + (cu.align === "left" || cu.align === "center" ? " al-" + cu.align : "") +
-      (cu.frame === "ring" || cu.frame === "shadow" ? " fr-" + cu.frame : "") + (barMode === "bottom" && (p.barTel || p.barWa) ? " has-bar" : "") +
+      (/^(ring|shadow|story|glow)$/.test(cu.frame || "") ? " fr-" + cu.frame : "") + (barMode === "bottom" && (p.barTel || p.barWa) ? " has-bar" : "") +
       (lang === "kz" || KZ_RE.test([data.name, data.role, data.dept, data.city, data.addr, data.tag, data.about, (data.company || {}).name].join(" ")) ? " kz" : "");
     stage.removeAttribute("style");
     corpTokens(stage, p.co.c1, p.co.c2);
     if (t.v) for (var vk in t.v) stage.style.setProperty(vk, t.v[vk]);
     // Own buttons follow the template's icon colours when the template recolours them.
-    if (t.v && t.v["--wa"]) LINK_TYPES.forEach(function (x) { stage.style.setProperty("--x-" + x, t.v["--wa"]); });
+    tuneIconColors(stage);
     var bgLayer = applyCustom(stage, cuBg, p);
     // Dark theme: "auto" follows the phone setting, "on" is always dark. Already dark designs stay as they are.
     var wantDark = cu.dark === "on" || (cu.dark === "auto" && (opts.dark || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)));
@@ -484,11 +491,18 @@
     var sw = langSw ? '<div class="lang-sw" role="group" aria-label="Language">' + ["kz", "ru", "en"].map(function (x) {
       return '<button type="button" data-lang="' + x + '"' + (x === lang ? ' class="on" aria-pressed="true"' : "") + ">" + LANG_N[x] + "</button>";
     }).join("") + "</div>" : "";
+    stage.classList.toggle("bg-dark", rgbLum(getComputedStyle(stage).backgroundColor) < 0.3);
     var fx = FX[cu.anim] ? fxLayer(cu.anim, stage) : "";
     stage.classList.toggle("has-fx", !!fx);
     stage.innerHTML = bgLayer + fx + sw + '<div class="wrap">' + build(t, p) + "</div>";
     if (!opts.inBox) document.documentElement.lang = lang === "kz" ? "kk" : lang;
     stage._nfc = { data: data, opts: opts };
+    // A logo that fails to load shows the company name instead of a broken image.
+    Array.prototype.forEach.call(stage.querySelectorAll("img.co-img, img.i-logo, .mk img"), function (im) {
+      im.addEventListener("error", function () {
+        var sp = document.createElement("span"); sp.className = "corp-name"; sp.innerHTML = p.co.name || ""; if (im.parentNode) im.parentNode.replaceChild(sp, im);
+      });
+    });
     bindParallax(stage, t, opts);
     drawQR(stage);
     if (opts.onBg) opts.onBg(getComputedStyle(stage).backgroundColor);
@@ -555,7 +569,7 @@
 
   /* Animated backgrounds. Behind the content: blobs, aurora, particles, waves, stars. In front (does not block taps):
      snow (winter) and New Year (garland + snow + gold sparkles). Pure CSS motion, stops for "reduce motion". */
-  var FX = { blobs: "Пятна", aurora: "Сияние", particles: "Частицы", waves: "Волны", stars: "Звёзды", snow: "Зима", newyear: "Новый год" };
+  var FX = { blobs: "Пятна", aurora: "Сияние", particles: "Частицы", waves: "Волны", stars: "Звёзды", bokeh: "Огоньки", petals: "Лепестки", snow: "Зима", newyear: "Новый год" };
   function rnd(seed) { var x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
   function dots(n, cls, f) { var h = ""; for (var i = 0; i < n; i++) h += '<i class="' + cls + '" style="' + f(i, rnd(i + 1), rnd(i + 101), rnd(i + 201)) + '"></i>'; return h; }
   function snowHtml(n) {
@@ -573,6 +587,10 @@
     if (type === "waves") h = '<svg class="wv w1" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 C150 10 300 110 450 60 S750 10 900 60 S1050 110 1200 60 V120 H0Z"/></svg>' +
       '<svg class="wv w2" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 C200 20 400 120 600 70 S1000 20 1200 70 V120 H0Z"/></svg>';
     if (type === "stars") h = dots(46, "st", function (i, a, b, c) { return "left:" + (a * 100).toFixed(1) + "%;top:" + (b * 100).toFixed(1) + "%;--s:" + (1.5 + c * 2.5).toFixed(1) + "px;--d:" + (2 + c * 4).toFixed(1) + "s;--dl:-" + (a * 5).toFixed(1) + "s"; }) + '<i class="shoot"></i>';
+    if (type === "bokeh") h = dots(14, "bk", function (i, a, b, c) { return "left:" + (a * 100).toFixed(1) + "%;top:" + (b * 100).toFixed(1) + "%;--s:" + (40 + c * 90).toFixed(0) + "px;--d:" + (9 + c * 10).toFixed(1) + "s;--dl:-" + (a * 12).toFixed(1) + "s;--h:" + (i % 3); });
+    if (type === "petals") h = dots(18, "pl", function (i, a, b, c) {
+      return "--x:" + (a * 100).toFixed(1) + "%;--s:" + (9 + b * 9).toFixed(1) + "px;--d:" + (10 + c * 10).toFixed(1) + "s;--dl:-" + (a * 20).toFixed(1) + "s;--dx:" + ((b - 0.5) * 140).toFixed(0) + "px;--r:" + Math.round(c * 360) + "deg;--h:" + (i % 3);
+    });
     if (type === "snow") h = snowHtml(42) + '<i class="drift"></i>';
     if (type === "newyear") h = '<div class="garland">' + dots(16, "bulb", function (i) { return "--i:" + i; }) + "</div>" + snowHtml(30) +
       dots(14, "spark", function (i, a, b, c) { return "left:" + (a * 100).toFixed(1) + "%;top:" + (10 + b * 80).toFixed(1) + "%;--d:" + (1.6 + c * 2.4).toFixed(1) + "s;--dl:-" + (b * 4).toFixed(1) + "s"; });
@@ -647,10 +665,17 @@
   /* ---------- Constructor ---------- */
   // Kazakh letters: Manrope / Unbounded / Playfair Display / JetBrains Mono lack some of them, so .kz swaps to full fonts.
   var KZ_RE = /[ӘәҒғҚқҢңӨөҰұҮүҺһ]/;
-  var PHOTO_POS = { circle: "Круг", square: "Квадрат", left: "Слева от имени", xl: "Крупный круг", big: "Большое сверху", bg: "Фоном", none: "Без фото" };
+  // Photo: where (place), form (shape) and size are three separate settings. None of them changes the layout.
+  var PHOTO_POS = { avatar: "В визитке", left: "Слева от имени", big: "Большое сверху", half: "На полэкрана", card: "Карточкой", bg: "Фоном", none: "Без фото" };
+  var PHOTO_SHAPES = { circle: "Круг", rounded: "Скруглённый", square: "Квадрат", arch: "Арка", blob: "Капля", hex: "Шестиугольник" };
+  var PHOTO_SIZES = { s: "Маленькое", m: "Среднее", l: "Большое", xl: "Очень большое" };
+  var LEGACY_PHOTO = { circle: ["avatar", "circle", ""], square: ["avatar", "rounded", ""], xl: ["avatar", "", "xl"] };
+  var ICON_SIZES = { s: "Мелкие", m: "Обычные", l: "Крупные" };
+  var LOGO_ANIMS = { appear: "Появление", float: "Парит", shine: "Блик", pulse: "Пульс", glow: "Свечение", swing: "Покачивание", coin: "Монетка" };
   var LOGO_POS = { left: "Слева", center: "По центру", right: "Справа", bottom: "Внизу", none: "Без логотипа" };
   var SHAPES = { soft: "Мягкие", pill: "Круглые", square: "Строгие", cards: "Отдельные", outline: "Контур", shadow: "С тенью" };
-  var ICON_SHAPES = { round: "Круглые", square: "Квадратные", plain: "Без подложки", outline: "Контурные" };
+  var ICON_SHAPES = { round: "Круглые", square: "Квадратные", squircle: "Мягкий квадрат", soft: "Светлая подложка", gradient: "Градиент",
+    raised: "Объёмные", glass: "Стекло", badge: "Белые кружки", hex: "Шестиугольник", plain: "Без подложки", outline: "Контурные" };
   var LAYOUTS = { list: "Список", frame: "Рамка", bento: "Плитки", hero: "Шапка с цветом", photo: "Большое фото", cwave: "Волна (с логотипом)", chead: "Шапка (с логотипом)", cbadge: "Бейдж (с логотипом)" };
   // All fonts below are checked for Kazakh, Russian and English letters (Manrope, Unbounded, Playfair Display and
   // JetBrains Mono get a full-coverage fallback right after them).
@@ -681,6 +706,18 @@
     l.setAttribute("data-nfc-font", k); document.head.appendChild(l);
   }
   function setVars(el, o) { for (var k in o) el.style.setProperty(k, o[k]); }
+  // Templates that recolour the four main icons (mono, pastel, brand) get matching mail and own-button colours,
+  // so a default indigo mail tile or a red Kaspi tile never breaks the palette.
+  function tuneIconColors(stage) {
+    var cs = getComputedStyle(stage), g = function (k) { return cs.getPropertyValue(k).trim(); };
+    var wa = g("--wa");
+    if (!wa || /gradient/.test(wa) || wa.toLowerCase() === "#25a95a") return;
+    var pal = ["--wa", "--gis", "--tt", "--ig"].map(g).filter(function (v) { return v && !/gradient/.test(v); });
+    var mono = pal.every(function (v) { return v === pal[0]; });
+    if (!stage.style.getPropertyValue("--mail")) stage.style.setProperty("--mail", mono ? pal[0] : g("--tt") && !/gradient/.test(g("--tt")) ? g("--tt") : pal[0]);
+    LINK_TYPES.forEach(function (x, i) { stage.style.setProperty("--x-" + x, mono ? pal[0] : pal[(i + 1) % pal.length]); });
+  }
+
   function applyCustom(stage, cu, p) {
     var layer = "";
     var c1 = hexOk(cu.bg1), c2 = hexOk(cu.bg2) || c1;
@@ -731,8 +768,8 @@
   }
 
   /* ---------- Loading animations ---------- */
-  var INTRO_MS = { logo: 1800, nfc: 1600, curtain: 1300, ink: 1300, ring: 1500, wipe: 1200, counter: 1500, type: 1500, bars: 1300, dots: 1400, blur: 0, stack: 0, zoom: 0, slide: 0, flip: 0 };
-  var CSS_INTROS = ["blur", "zoom", "slide", "flip"];
+  var INTRO_MS = { logo: 1800, nfc: 1600, curtain: 1300, ink: 1300, ring: 1500, wipe: 1200, counter: 1500, type: 1500, bars: 1300, dots: 1400, blur: 0, stack: 0, zoom: 0, slide: 0, flip: 0, reveal: 0, letters: 1600 };
+  var CSS_INTROS = ["blur", "zoom", "slide", "flip", "reveal"];
   function playIntro(stage, t, p, opts) {
     var host = stage.parentNode;
     var old = host.querySelector(":scope > .intro"); if (old) old.remove();
@@ -765,6 +802,7 @@
       counter: '<div class="cnt"><b>0</b><span>%</span></div><div class="bar"><i></i></div><small>' + name + "</small>",
       bars: '<div class="strips"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="b-name">' + name + "</div>",
       dots: '<div class="dots"><i></i><i></i><i></i></div><small>' + name + "</small>",
+      letters: '<div class="lt"></div><i class="ln"></i>',
       type: '<div class="tw"><span class="tx"></span><span class="caret"></span></div>' + (t.corp && p.co.mark ? '<img class="i-logo sm" src="' + esc(p.co.mark) + '" alt="">' : "")
     }[type] || "";
     ov.innerHTML = html;
@@ -773,6 +811,16 @@
     if (type === "counter") {
       var b = ov.querySelector(".cnt b"), t0 = Date.now();
       stage._iv = setInterval(function () { var k = Math.min(1, (Date.now() - t0) / (ms - 200)); b.textContent = Math.round(100 * (1 - Math.pow(1 - k, 3))); if (k >= 1) clearInterval(stage._iv); }, 30);
+    }
+    if (type === "letters") {
+      var lt = ov.querySelector(".lt"), word = (stage.querySelector("h1") || {}).textContent || "", n = 0;
+      word.trim().split(/\s+/).forEach(function (w, wi) {
+        var ws = document.createElement("span"); ws.className = "w";
+        Array.prototype.forEach.call(w, function (ch) { var c = document.createElement("span"); c.textContent = ch; c.style.setProperty("--i", n++); ws.appendChild(c); });
+        if (wi) lt.appendChild(document.createTextNode(" "));
+        lt.appendChild(ws);
+      });
+      ov.style.setProperty("--n", n);
     }
     if (type === "type") {
       var txt = (stage.querySelector("h1") || {}).textContent || "", tx = ov.querySelector(".tx"), i = 0;
@@ -788,7 +836,7 @@
     stage._t = setTimeout(finish, ms);
   }
 
-  window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "dots", "logo"],
-    photoPos: PHOTO_POS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, linkTypes: LINK_TYPES, linkColors: LINK_COLORS,
+  window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "reveal", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "letters", "dots", "logo"],
+    photoPos: PHOTO_POS, photoShapes: PHOTO_SHAPES, photoSizes: PHOTO_SIZES, iconSizes: ICON_SIZES, logoAnims: LOGO_ANIMS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, linkTypes: LINK_TYPES, linkColors: LINK_COLORS,
     i18n: I18N, langs: LANG_N, anims: FX, render: render };
 })();

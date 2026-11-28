@@ -9,7 +9,7 @@
   var img = { photo: "", logo_full: "", logo_mark: "", video: "" }, photoCut = false, posterAuto = false;
   var links = [], gallery = [], reviews = [];   // own buttons, gallery pictures, reviews
   var cu = {};                   // constructor choices, see CU_KEYS
-  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw", "anim"];
+  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw", "anim", "pshape", "psize", "icsize", "logoanim"];
   var CU_KEYS = SIMPLE_KEYS.concat(["bg1", "bg2", "order"]);
   var step = 1, cat = "min", thumbsDirty = true, allCards = [], visited = {};
   var STEPS = 9;
@@ -162,7 +162,8 @@
   /* ---------- tiles ---------- */
   var INTRO_N = { stack: ["Плавно", "↑"], blur: ["Из размытия", "◌"], zoom: ["Приближение", "⤢"], slide: ["Снизу вверх", "⇡"], flip: ["Переворот", "⟲"],
     nfc: ["NFC-волна", ")))"], curtain: ["Шторка", "▤"], ink: ["Клякса", "●"], ring: ["Кольцо", "◯"], wipe: ["Полоса", "▶"], bars: ["Жалюзи", "▥"],
-    counter: ["Счётчик", "%"], type: ["Печать имени", "Аа|"], dots: ["Точки", "•••"], logo: ["Логотип", "★"] };
+    counter: ["Счётчик", "%"], type: ["Печать имени", "Аа|"], dots: ["Точки", "•••"], logo: ["Логотип", "★"],
+    reveal: ["Раскрытие кругом", "◎"], letters: ["Имя по буквам", "A↑"] };
   var LAYOUT_G = { list: "☰", frame: "▢", bento: "▦", hero: "▀", photo: "◩", cwave: "〰", chead: "▬", cbadge: "◉" };
   var BG_N = { solid: ["Цвет", "■"], gradient: ["Градиент", "◐"], mesh: ["Мягкие пятна", "◍"], pattern: ["Точки", "▩"], grid: ["Сетка", "▦"], photo: ["Размытое фото", "◫"] };
   var FONT_N = { manrope: "Manrope", unbounded: "Unbounded", rubik: "Rubik", playfair: "Playfair", mono: "JetBrains Mono", montserrat: "Montserrat",
@@ -170,8 +171,9 @@
     tektur: "Tektur", lora: "Lora", ptserif: "PT Serif", cormorant: "Cormorant", prata: "Prata", yeseva: "Yeseva", philosopher: "Philosopher", plexmono: "Plex Mono" };
   var ACC = ["#2f5bea", "#0e9f6e", "#009772", "#d63031", "#e67e22", "#8e44ad", "#e84393", "#111827"];
   var PHOTO_G = {
-    circle: '<span class="g-av" style="width:20px;height:20px"></span>',
-    square: '<span class="g-av" style="width:20px;height:20px;border-radius:5px"></span>',
+    avatar: '<span class="g-av" style="width:20px;height:20px"></span>',
+    half: '<span style="position:absolute;inset:0;background:linear-gradient(#9aa6bd 42%,#fff 42%)"></span>',
+    card: '<span style="width:20px;height:26px;border-radius:5px;background:#9aa6bd;box-shadow:0 2px 4px rgba(0,0,0,.25)"></span>',
     left: '<span style="display:flex;gap:3px;align-items:center"><span class="g-av"></span><span class="g-row"><i style="width:16px"></i><i style="width:11px"></i></span></span>',
     xl: '<span class="g-av" style="width:28px;height:28px"></span>',
     big: '<span style="position:absolute;inset:0;background:linear-gradient(#9aa6bd 60%,#fff 60%)"></span>',
@@ -189,8 +191,15 @@
   };
   var ICS_G = {
     round: '<span class="g-ic" style="border-radius:50%"></span>', square: '<span class="g-ic" style="border-radius:3px"></span>',
+    squircle: '<span class="g-ic" style="border-radius:6px"></span>',
+    soft: '<span class="g-ic" style="background:#d6f2e0;border-radius:5px;display:grid;place-items:center"><svg width="11" height="11" style="color:#25a95a"><use href="#i-wa"/></svg></span>',
+    gradient: '<span class="g-ic" style="background:linear-gradient(140deg,#8be0a8,#25a95a);border-radius:5px"></span>',
+    raised: '<span class="g-ic" style="border-radius:5px;box-shadow:0 3px 6px rgba(37,169,90,.5)"></span>',
+    hex: '<span class="g-ic" style="clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)"></span>',
     plain: '<svg width="20" height="20" style="color:#25a95a"><use href="#i-wa"/></svg>',
-    outline: '<span class="g-ic" style="background:none;border:2px solid #25a95a;border-radius:6px"></span>'
+    outline: '<span class="g-ic" style="background:none;border:2px solid #25a95a;border-radius:6px"></span>',
+    glass: '<span class="g-ic" style="background:linear-gradient(160deg,#e3f6ea,#c4ebd3);box-shadow:inset 0 0 0 1px #fff;border-radius:6px;display:grid;place-items:center"><svg width="11" height="11" style="color:#1f8f4c"><use href="#i-wa"/></svg></span>',
+    badge: '<span class="g-ic" style="background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);border-radius:50%;display:grid;place-items:center"><svg width="11" height="11" style="color:#25a95a"><use href="#i-wa"/></svg></span>'
   };
   var SAME = ["", "Как в шаблоне", "✓"];
 
@@ -201,7 +210,7 @@
     $(id).setAttribute("data-prop", prop);
   }
   function fromMap(map, glyphs) { return Object.keys(map).map(function (k) { return [k, map[k], glyphs[k] || "•"]; }); }
-  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tFontB", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape", "tAlign", "tFrame", "tBar", "tBarBtns", "tLabels", "tSave", "tDark", "tLang", "tLangSw", "tAnim"];
+  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tFontB", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape", "tAlign", "tFrame", "tBar", "tBarBtns", "tLabels", "tSave", "tDark", "tLang", "tLangSw", "tAnim", "tPShape", "tPSize", "tIcSize", "tLogoAnim"];
   function buildTiles() {
     if ($("tIntro").childElementCount) return;
     tiles("tIntro", "intro", [SAME, ["none", "Без анимации", "—"]].concat(NFC.intros.map(function (k) { return [k, (INTRO_N[k] || [k])[0], (INTRO_N[k] || ["", "•"])[1]]; })));
@@ -211,18 +220,29 @@
     tiles("tFont", "font", [SAME].concat(fontTiles));
     tiles("tFontB", "fontb", [SAME].concat(fontTiles));
     tiles("tAlign", "align", [SAME, ["left", "По левому краю", "⫷"], ["center", "По центру", "☰"]]);
-    tiles("tFrame", "frame", [SAME, ["ring", "Цветное кольцо", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 0 0 2px #fff,0 0 0 4px #2f5bea"></span>'], ["shadow", "С тенью", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 4px 8px rgba(0,0,0,.35)"></span>']]);
+    tiles("tFrame", "frame", [SAME, ["ring", "Цветное кольцо", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 0 0 2px #fff,0 0 0 4px #2f5bea"></span>'], ["shadow", "С тенью", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 4px 8px rgba(0,0,0,.35)"></span>'],
+      ["story", "Как в сторис", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 0 0 2px #fff,0 0 0 4px #d62976"></span>'],
+      ["glow", "Свечение", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 0 10px 3px rgba(47,91,234,.55)"></span>']]);
     tiles("tBar", "bar", [SAME, ["bottom", "Закреплены внизу экрана", "▁"], ["inline", "Внутри визитки", "☰"]]);
     tiles("tBarBtns", "barBtns", [["", "Внизу оба", "☎ ◉"], ["call", "Внизу только звонок", "☎"], ["wa", "Внизу только WhatsApp", "◉"]]);
     tiles("tLabels", "labels", [["", "Название и подпись", '<span class="g-row"><i style="width:22px"></i><i style="width:14px;height:4px"></i></span>'], ["short", "Только название", '<span class="g-row"><i style="width:22px"></i></span>']]);
     tiles("tSave", "save", [SAME, ["on", "Показывать", "＋"], ["off", "Скрыть", "—"]]);
     tiles("tIcons", "icons", [SAME, ["accent", "Цветом акцента", "◆"], ["mono", "Одним цветом", "◇"]]);
-    var ANIM_G = { blobs: "◍", aurora: "≋", particles: "∴", waves: "〰", stars: "✦", snow: "❄", newyear: "🎄" };
+    var ANIM_G = { blobs: "◍", aurora: "≋", particles: "∴", waves: "〰", stars: "✦", bokeh: "◌", petals: "❀", snow: "❄", newyear: "🎄" };
     tiles("tAnim", "anim", [["", "Без анимации", "—"]].concat(Object.keys(NFC.anims).map(function (k) { return [k, NFC.anims[k], ANIM_G[k] || "•"]; })));
     tiles("tDark", "dark", [["", "Не включать", "☀"], ["auto", "Как на телефоне", "◐"], ["on", "Всегда тёмная", "●"]]);
     tiles("tLang", "lang", [["", "Русский", "РУС", "", "font-size:12px;font-weight:800"], ["kz", "Қазақша", "ҚАЗ", "", "font-size:12px;font-weight:800"], ["en", "English", "ENG", "", "font-size:12px;font-weight:800"]]);
     tiles("tLangSw", "langsw", [["", "Без переключателя", "—"], ["on", "Показывать на визитке", "Aa", "", "font-size:13px;font-weight:800"]]);
     tiles("tPhoto", "photo", [SAME].concat(fromMap(NFC.photoPos, PHOTO_G)));
+    var SH_G = { circle: "border-radius:50%", rounded: "border-radius:28%", square: "border-radius:3px", arch: "border-radius:99px 99px 4px 4px",
+      blob: "border-radius:42% 58% 63% 37%/41% 44% 56% 59%", hex: "clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)" };
+    tiles("tPShape", "pshape", [SAME].concat(Object.keys(NFC.photoShapes).map(function (k) { return [k, NFC.photoShapes[k], '<span class="g-av" style="width:24px;height:24px;' + SH_G[k] + '"></span>']; })));
+    var SZ = { s: 12, m: 18, l: 24, xl: 30 };
+    tiles("tPSize", "psize", [SAME].concat(Object.keys(NFC.photoSizes).map(function (k) { return [k, NFC.photoSizes[k], '<span class="g-av" style="width:' + SZ[k] + 'px;height:' + SZ[k] + 'px"></span>']; })));
+    var IZ = { s: 11, m: 15, l: 20 };
+    tiles("tIcSize", "icsize", [SAME].concat(Object.keys(NFC.iconSizes).map(function (k) { return [k, NFC.iconSizes[k], '<span class="g-ic" style="width:' + IZ[k] + 'px;height:' + IZ[k] + 'px;border-radius:4px"></span>']; })));
+    var LA_G = { appear: "↥", float: "↕", shine: "✧", pulse: "◉", glow: "☀", swing: "⟲", coin: "◐" };
+    tiles("tLogoAnim", "logoanim", [["", "Без анимации", "—"]].concat(Object.keys(NFC.logoAnims).map(function (k) { return [k, NFC.logoAnims[k], LA_G[k]]; })));
     tiles("tLogo", "logo", [SAME].concat(fromMap(NFC.logoPos, LOGO_G)));
     tiles("tShape", "shape", [SAME].concat(fromMap(NFC.shapes, SHAPE_G)));
     tiles("tIcShape", "icshape", [SAME].concat(fromMap(NFC.iconShapes, ICS_G)));
@@ -266,7 +286,7 @@
     $("bgColors").hidden = !cu.bg || cu.bg === "photo";
     $("bg2Row").hidden = cu.bg !== "gradient" && cu.bg !== "mesh";
     var t = tplOf(template) || {};
-    var barOn = cu.bar === "bottom" || (!cu.bar && (cu.layout || t.L) === "photo") || (!cu.bar && cu.photo === "big");
+    var barOn = cu.bar === "bottom" || (!cu.bar && (cu.layout || t.L) === "photo");
     $("tBarBtns").hidden = !barOn;
     $("cuBg1").value = cu.bg1 || "#f3f5f8"; $("cuBg2").value = cu.bg2 || "#c9d6ff";
   }
@@ -468,7 +488,11 @@
     if (!d.name) for (var k in SAMPLE) if (!d[k]) d[k] = SAMPLE[k];
     return d;
   }
-  function setCu(c) { cu = {}; c = c || {}; CU_KEYS.forEach(function (k) { if (c[k] && (k !== "order" || c[k].length)) cu[k] = k === "order" ? c[k].slice() : c[k]; }); }
+  function setCu(c) { cu = {}; c = c || {}; CU_KEYS.forEach(function (k) { if (c[k] && (k !== "order" || c[k].length)) cu[k] = k === "order" ? c[k].slice() : c[k]; });
+    // Old photo values: "circle" / "square" / "xl" are now place + shape + size.
+    var old = { circle: ["avatar", "pshape", "circle"], square: ["avatar", "pshape", "rounded"], xl: ["avatar", "psize", "xl"] }[cu.photo];
+    if (old) { cu.photo = old[0]; if (!cu[old[1]]) cu[old[1]] = old[2]; }
+  }
   function fillCompany(co) {
     co = co || {};
     $("coName").value = co.name || "";

@@ -716,3 +716,159 @@ video.ph-img{background:transparent}
 @keyframes fxsp{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(45deg)}}
 .stage:has(.fx-newyear) .lang-sw{top:calc(36px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:reduce){.fx i,.fx svg{animation:none!important}.fx .fl{top:auto;transform:translateY(calc(var(--o) * 80vh))}}
+
+/* ===== v15: photo place / shape / size, icon styles and sizes, logo animation: each setting changes only itself ===== */
+/* big photo on top of any layout */
+.top-ph{position:relative;overflow:hidden;background:var(--ava,#dfe3ea);flex:none}
+.top-ph img,.top-ph video{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}
+.top-ph.tp-big{margin:-28px -16px 2px;height:calc(var(--vh,100vh) * .6);min-height:360px;max-height:680px}
+.top-ph.tp-big::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,var(--bg))}
+.top-ph.tp-half{margin:-28px -16px 4px;height:calc(var(--vh,100vh) * .4);min-height:240px;max-height:420px;border-radius:0 0 32px 32px}
+.top-ph.tp-card{aspect-ratio:4/5;border-radius:var(--r,24px);box-shadow:0 16px 36px rgba(0,0,0,.16)}
+.has-tp :is(.head .ava,.frame > .ava,.top .ava,.hero .ava,.card .ava,.badge .photo){display:none}
+.has-tp.L-cwave .card{padding-top:18px}
+.has-tp.L-cbadge .badge h1{margin-top:22px}
+/* the big-photo layout with the photo as an avatar in its header */
+.ph-hero.avah .ph-ava{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:var(--pa,170px);height:var(--pa,170px);border-radius:50%;overflow:hidden;z-index:3;
+  box-shadow:0 14px 34px rgba(0,0,0,.22);background:var(--ava,#dfe3ea)}
+.ph-hero.avah .ph-ava img,.ph-hero.avah .ph-ava video{width:100%;height:100%;object-fit:cover;display:block}
+.pp-left .ph-hero.avah .ph-ava{left:30%}
+.pz-s{--pa:120px} .pz-m{--pa:160px} .pz-l{--pa:200px} .pz-xl{--pa:240px}
+.pp-half .ph-hero:not(.avah){height:calc(var(--vh,100vh) * .45);min-height:300px}
+.pp-card .ph-hero:not(.avah){margin:calc(12px + env(safe-area-inset-top,0px)) 12px 0;border-radius:28px;height:calc(var(--vh,100vh) * .58)}
+/* photo shape */
+.ps-circle :is(.ava,.ava div,.photo,.ph-ava){border-radius:50%!important;clip-path:none}
+.ps-rounded :is(.ava,.ava div,.photo,.ph-ava){border-radius:26%!important;clip-path:none}
+.ps-square :is(.ava,.ava div,.photo,.ph-ava){border-radius:8px!important;clip-path:none}
+.ps-arch :is(.ava,.ava div,.photo,.ph-ava){border-radius:999px 999px 18px 18px!important;clip-path:none}
+.ps-blob :is(.ava,.ava div,.photo,.ph-ava){border-radius:42% 58% 63% 37%/41% 44% 56% 59%!important}
+.ps-hex :is(.ava,.photo,.ph-ava){border-radius:0!important;clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.ps-hex .ava div{border-radius:0!important}
+.ps-arch .top-ph.tp-card{border-radius:999px 999px 24px 24px}
+:is(.ps-circle,.ps-rounded,.ps-square,.ps-arch,.ps-blob,.ps-hex).L-bento .ava{transform:none}
+/* photo size (avatar layouts) */
+.pz-s :is(.head .ava,.frame > .ava,.top .ava,.hero .ava,.card .ava){width:64px;height:64px;font-size:22px}
+.pz-m :is(.head .ava,.frame > .ava,.top .ava,.hero .ava,.card .ava){width:96px;height:96px;font-size:30px}
+.pz-l :is(.head .ava,.frame > .ava,.top .ava,.hero .ava,.card .ava){width:126px;height:126px;font-size:38px}
+.pz-xl :is(.head .ava,.frame > .ava,.top .ava,.hero .ava,.card .ava){width:156px;height:156px;font-size:44px}
+.pz-s.L-cwave .ava{margin-top:-36px} .pz-l.L-cwave .ava{margin-top:-66px} .pz-xl.L-cwave .ava{margin-top:-80px}
+.pz-s.L-cbadge .photo{width:86px;height:102px} .pz-l.L-cbadge .photo{width:128px;height:152px} .pz-xl.L-cbadge .photo{width:150px;height:178px}
+.pp-left.pz-xl.L-list .head .ava,.pp-left.pz-l.L-list .head .ava{width:110px;height:110px}
+
+/* icon styles: every link icon knows its colour (--k) */
+.ic.wa{--k:var(--wa)} .ic.gis{--k:var(--gis)} .ic.mail{--k:var(--mail)} .ic.ig{--k:#e1306c} .ic.tt{--k:var(--tt)}
+.ic.x-site{--k:var(--x-site)} .ic.x-telegram{--k:var(--x-telegram)} .ic.x-pay{--k:var(--x-pay)} .ic.x-doc{--k:var(--x-doc)}
+.ic.x-menu{--k:var(--x-menu)} .ic.x-youtube{--k:var(--x-youtube)} .ic.x-link{--k:var(--x-link)}
+.ics-squircle :is(.ic,.round .c){border-radius:32%!important}
+.ics-soft .ic{background:color-mix(in srgb,color-mix(in srgb,var(--k,var(--acc)) 70%,var(--fg)) 16%,transparent)!important;color:color-mix(in srgb,var(--k,var(--acc)) 68%,var(--fg))}
+.ics-soft .ic.tt{--k:var(--fg)}
+.ics-soft .round .c{background:color-mix(in srgb,var(--c1,var(--acc)) 14%,transparent)!important;box-shadow:none!important}
+.ics-gradient .ic{background:linear-gradient(140deg,color-mix(in srgb,var(--k,var(--acc)) 55%,#fff),var(--k,var(--acc)))!important;border-radius:14px}
+.ics-gradient .ic.ig{background:var(--ig)!important}
+.ics-gradient .ic.tt{background:linear-gradient(140deg,#25f4ee,#111 45%,#fe2c55)!important}
+.ics-raised .ic{border-radius:14px;box-shadow:0 6px 14px color-mix(in srgb,var(--k,var(--acc)) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.12)}
+.ics-raised .ic.ig{box-shadow:0 6px 14px rgba(225,48,108,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.ics-raised .round .c{box-shadow:0 8px 18px rgba(0,0,0,.18)!important}
+.ics-hex :is(.ic,.round .c){border-radius:0!important;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+/* icon size */
+.icz-s .ic{width:32px;height:32px;border-radius:10px} .icz-s .ic svg{width:17px;height:17px}
+.icz-l .ic{width:50px;height:50px;border-radius:15px} .icz-l .ic svg{width:27px;height:27px}
+.icz-s .round .c{width:44px;height:44px} .icz-l .round .c{width:64px;height:64px}
+.icz-s.L-bento .t > svg:first-child{width:22px;height:22px} .icz-l.L-bento .t > svg:first-child{width:36px;height:36px}
+
+/* logo animation on the card (separate from the loading animation) */
+:is(.la-float,.la-pulse,.la-glow,.la-swing) :is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img,svg,.corp-name){will-change:transform}
+.la-float :is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img,svg,.corp-name){animation:laFloat 3.2s ease-in-out infinite}
+.la-pulse :is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img,svg,.corp-name){animation:laPulse 2.4s ease-in-out infinite}
+.la-glow :is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img,svg,.corp-name){animation:laGlow 2.8s ease-in-out infinite}
+.la-swing :is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img,svg,.corp-name){animation:laSwing 3.6s ease-in-out infinite;transform-origin:50% 0}
+@keyframes laFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes laPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes laGlow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c2,#fff) 80%,transparent))}}
+@keyframes laSwing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.la-shine :is(.corp-top,.logo-full,.corp-foot){position:relative;overflow:hidden}
+.la-shine .ph-logo{overflow:hidden}
+.la-shine :is(.corp-top,.ph-logo,.logo-full,.corp-foot)::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-18deg);animation:laShine 3.4s ease-in-out infinite}
+@keyframes laShine{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){[class*=" la-"] *{animation:none!important}}
+.stage.has-tp:has(.tp-big,.tp-half){padding-top:28px}
+/* v16: readable blocks on the mint template */
+.tpl-b-mint .blk{--fg:#00261b;--mute:#3d6b5c;color:var(--fg)}
+.dk.tpl-b-mint .blk{--fg:#eef1f6;--mute:#9aa3b2}
+/* v16: the round call button keeps its own contrast even where tile captions are recoloured */
+.stage.L-bento .t.call .go{color:var(--acc-fg);opacity:1}
+.stage.t-tiles.L-bento .t.call .go{color:#1f1300}
+/* v16: lighter live backgrounds. Soft gradients replace big blur filters, so phones only move ready layers. */
+.fx-blobs i{filter:none;opacity:.5;background:radial-gradient(closest-side,var(--c) 0,color-mix(in srgb,var(--c) 55%,transparent) 45%,transparent 100%)!important;transform:translateZ(0)}
+.fx-blobs .b1{--c:var(--fxc)} .fx-blobs .b2{--c:color-mix(in srgb,var(--fxc) 40%,#ff7ab6)} .fx-blobs .b3{--c:color-mix(in srgb,var(--fxc) 45%,#38bdf8)}
+.fx-light.fx-blobs i{opacity:.36}
+.fx-aurora i{filter:none;height:70vh;opacity:.55;will-change:transform}
+.fx-aurora .a1{background:radial-gradient(40% 45% at 30% 50%,#34d39999,transparent 70%),radial-gradient(35% 40% at 55% 45%,#22d3ee88,transparent 70%),radial-gradient(40% 45% at 78% 55%,#a78bfa88,transparent 70%)}
+.fx-aurora .a2{background:radial-gradient(38% 40% at 35% 50%,#a78bfa77,transparent 70%),radial-gradient(35% 40% at 62% 50%,color-mix(in srgb,var(--fxc) 50%,transparent),transparent 70%),radial-gradient(30% 40% at 85% 45%,#34d39966,transparent 70%);opacity:.45}
+.fx-light.fx-aurora i{opacity:.4}
+.fx-particles .pt,.fx-stars .st,.fx-newyear .spark{will-change:transform,opacity}
+.fx-newyear .bulb{animation-name:fxbl2}
+@keyframes fxbl2{0%,100%{opacity:1}50%{opacity:.5}}
+/* v16: the shine moves with transform only (no layout work on every frame) */
+.la-shine :is(.corp-top,.ph-logo,.logo-full,.corp-foot)::after{left:0;transform:translateX(-150%) skewX(-18deg);animation-name:laShine2;will-change:transform}
+@keyframes laShine2{0%,55%{transform:translateX(-150%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+/* v16: loading bars grow with transform only */
+.splash .bar i,.intro .bar i{width:100%;transform:scaleX(0);transform-origin:0 50%;animation-name:fill2}
+@keyframes fill2{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.splash .bar i,.intro .bar i{transform:none}}
+
+/* ===== v16 additions ===== */
+/* Intro "reveal": the card opens through a growing circle */
+.stage.intro-reveal .wrap{animation:revealIn 1s cubic-bezier(.65,0,.25,1) backwards}
+@keyframes revealIn{from{clip-path:circle(0% at 50% 22%)}to{clip-path:circle(140% at 50% 22%)}}
+/* Intro "letters": the name rises letter by letter, an accent line underlines it */
+.intro-letters .lt{font:800 32px/1.18 var(--f-unb);text-align:center;padding:0 28px;max-width:440px;letter-spacing:-.01em}
+.intro-letters .lt .w{display:inline-block;white-space:nowrap}
+.intro-letters .lt .w span{display:inline-block;opacity:0;transform:translateY(.55em) rotate(5deg);animation:ltIn .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 38ms + 80ms)}
+.intro-letters .ln{display:block;width:120px;height:3px;border-radius:3px;background:var(--i-acc);transform:scaleX(0);animation:fill2 .7s cubic-bezier(.5,0,.3,1) forwards;animation-delay:calc(var(--n,10) * 38ms + 200ms)}
+.intro-letters.out{transform:translateY(-16px);transition:opacity .5s,transform .5s,visibility .5s}
+@keyframes ltIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.stage.intro-reveal .wrap{animation:none}}
+
+/* Logo: "appear" plays once, "coin" turns over now and then */
+.la-appear :is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img,svg,.corp-name){animation:laAppear .9s .25s cubic-bezier(.2,.8,.2,1) both}
+@keyframes laAppear{from{opacity:0;transform:translateY(10px) scale(.92);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.la-coin :is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img,svg,.corp-name){animation:laCoin 6s cubic-bezier(.5,0,.3,1) infinite;will-change:transform}
+@keyframes laCoin{0%,72%{transform:perspective(500px) rotateY(0)}86%{transform:perspective(500px) rotateY(90deg)}86.01%{transform:perspective(500px) rotateY(-90deg)}100%{transform:perspective(500px) rotateY(0)}}
+
+/* Icons: "glass" (tinted, light edge, no blur filter) and "badge" (white circles with coloured signs) */
+.ics-glass :is(.ic,.round .c){background:linear-gradient(160deg,color-mix(in srgb,var(--k,var(--acc)) 26%,rgba(255,255,255,.6)),color-mix(in srgb,var(--k,var(--acc)) 12%,transparent))!important;
+  color:color-mix(in srgb,var(--k,var(--acc)) 78%,var(--fg));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 1px 0 rgba(255,255,255,.8),0 4px 12px color-mix(in srgb,var(--k,var(--acc)) 16%,transparent)}
+.ics-glass .ic.ig{--k:#d62976} .ics-glass .ic.tt{--k:var(--fg)}
+.ics-badge :is(.ic,.round .c){background:#fff!important;color:var(--k,var(--acc));border-radius:50%;box-shadow:0 2px 8px rgba(16,24,40,.12),0 0 0 1px rgba(16,24,40,.05)}
+.ics-badge .ic.tt{--k:#111} .ics-badge .ic.ig{--k:#d62976}
+.ics-badge .round .c svg,.ics-glass .round .c svg{color:inherit}
+
+/* Photo frame: "story" gradient ring and soft "glow" */
+.fr-story :is(.ava,.photo,.ph-ava):has(img,video){padding:3px;box-sizing:border-box;background:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)!important}
+.fr-story :is(.ava,.photo,.ph-ava) :is(img,video){border:2.5px solid var(--bg);box-sizing:border-box}
+.fr-glow :is(.ava,.photo,.ph-ava){box-shadow:0 0 0 3px color-mix(in srgb,var(--bg) 85%,transparent),0 0 28px 4px color-mix(in srgb,var(--acc) 50%,transparent)}
+
+/* Live backgrounds: "bokeh" lights and "petals" */
+.fx-bokeh .bk{width:var(--s);height:var(--s);border-radius:50%;--c:var(--fxc);background:radial-gradient(circle at 38% 38%,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 38%,transparent 70%);
+  opacity:0;animation:fxbk var(--d) ease-in-out infinite;animation-delay:var(--dl);will-change:transform,opacity}
+.fx-bokeh .bk:nth-child(3n+2){--c:color-mix(in srgb,var(--fxc) 45%,#ffcf7a)} .fx-bokeh .bk:nth-child(3n){--c:color-mix(in srgb,var(--fxc) 45%,#7ad3ff)}
+@keyframes fxbk{0%{opacity:0;transform:translate(0,24px) scale(.8)}45%{opacity:.5}55%{opacity:.5}100%{opacity:0;transform:translate(14px,-70px) scale(1.05)}}
+.fx-light.fx-bokeh .bk{animation-name:fxbkl}
+@keyframes fxbkl{0%{opacity:0;transform:translate(0,24px) scale(.8)}45%{opacity:.34}55%{opacity:.34}100%{opacity:0;transform:translate(14px,-70px) scale(1.05)}}
+.fx-petals{z-index:3}
+.fx .pl{left:var(--x);top:-24px;width:var(--s);height:calc(var(--s) * .7);border-radius:80% 0 80% 0;background:linear-gradient(135deg,#ffe0e8,#ff9fba);opacity:.85;
+  box-shadow:0 1px 3px rgba(190,60,100,.18);animation:fxpl var(--d) linear infinite;animation-delay:var(--dl);will-change:transform}
+.fx .pl:nth-child(3n+2){background:linear-gradient(135deg,#fff1e6,#ffbf9e)} .fx .pl:nth-child(3n){background:linear-gradient(135deg,#fff,#ffc9d9)}
+@keyframes fxpl{0%{transform:translate(0,0) rotate(var(--r))}50%{transform:translate(calc(var(--dx) * -.4),56vh) rotate(calc(var(--r) + 200deg))}100%{transform:translate(var(--dx),112vh) rotate(calc(var(--r) + 380deg))}}
+@media (prefers-reduced-motion:reduce){.fx .pl,.fx-bokeh .bk{animation:none!important;opacity:0}}
+.bg-dark.ics-glass :is(.ic,.round .c){background:linear-gradient(160deg,color-mix(in srgb,var(--k,var(--acc)) 30%,rgba(255,255,255,.14)),rgba(255,255,255,.04))!important;
+  color:color-mix(in srgb,var(--k,var(--acc)) 45%,#fff);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.28)}
+.fx-bokeh .bk{background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,#fff) 0,var(--c) 26%,color-mix(in srgb,var(--c) 45%,transparent) 50%,transparent 71%)}
+.fx-bokeh .bk:nth-child(3n+2){--c:color-mix(in srgb,var(--fxc) 50%,#ff7ab6)} .fx-bokeh .bk:nth-child(3n){--c:color-mix(in srgb,var(--fxc) 50%,#5ad1ff)}
+@keyframes fxbk{0%{opacity:0;transform:translate(0,24px) scale(.8)}45%,55%{opacity:.42}100%{opacity:0;transform:translate(14px,-70px) scale(1.05)}}
+@keyframes fxbkl{0%{opacity:0;transform:translate(0,24px) scale(.8)}45%,55%{opacity:.26}100%{opacity:0;transform:translate(14px,-70px) scale(1.05)}}
+.stage.tpl-re-tiles.L-bento .t.call .go{background:rgba(255,255,255,.16)}
+.stage.is-corp.t-tiles.L-bento .t.call .go{background:var(--c2);color:var(--on-c2,#1f1300)}
+.stage.L-bento .t.call > div > span{color:inherit;opacity:.72}
