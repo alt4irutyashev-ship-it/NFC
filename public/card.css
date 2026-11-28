@@ -872,3 +872,18 @@ video.ph-img{background:transparent}
 .stage.tpl-re-tiles.L-bento .t.call .go{background:rgba(255,255,255,.16)}
 .stage.is-corp.t-tiles.L-bento .t.call .go{background:var(--c2);color:var(--on-c2,#1f1300)}
 .stage.L-bento .t.call > div > span{color:inherit;opacity:.72}
+
+/* ===== v17: size sliders. CSS zoom keeps the layout flowing (text wraps, rows grow), unlike transform. ===== */
+.has-zn h1{zoom:var(--zn)}
+.has-zn h1{overflow-wrap:anywhere}
+.has-zt :is(.mute,.role,.city,.dept,.r,.d,.ph-role,.ph-sub,.tags,.row .txt,.ph-btn .txt,.L-frame .btn,.L-chead .btn > div,.L-bento .t:not(.call) > div,.L-bento .t.call span,.L-list .primary,.phone small,.L-chead .call small,.ph-call .l small,.blk :is(h3,p,.hrs,.rv),.ph-save,.ph-bar a,.L-cbadge .round a){zoom:var(--zt)}
+.has-zi :is(.ic,.L-bento .t > svg:first-child,.L-bento .go,.L-frame .btn > svg,.L-chead .btn > svg,.L-cbadge .round .c,.L-chead .call .ph,.L-hero .call span,.ph-call .r){zoom:var(--zi)}
+.has-zl :is(.corp-top,.logo-full,.ph-logo,.corp-foot) :is(img,svg,.corp-name){zoom:var(--zl);max-width:calc(100% / var(--zl))}
+.has-zp :is(.ava,.photo,.ph-ava){zoom:var(--zp)}
+/* phone numbers keep the template size so they always stay on one line */
+.has-zt :is(.L-cwave .primary,.L-chead .call .n,.ph-call .l b,.L-bento .num){white-space:nowrap}
+/* two-column chip buttons have little room: text there grows at most a little */
+.stage.stage.has-zt :is(.L-chead .btn > div,.L-cbadge .round a){zoom:min(var(--zt),1.1)}
+.stage.stage.has-zt.L-frame .btn{zoom:1}
+.stage.stage.has-zi.L-frame .btn > svg{zoom:min(var(--zi),1.1)}
+.stage.has-zi.L-cbadge .round .c{zoom:min(var(--zi),1.25)}

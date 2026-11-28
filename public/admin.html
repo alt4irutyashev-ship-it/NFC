@@ -14,7 +14,7 @@
 <title>Конструктор визиток</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&family=Playfair:wght@600;700&family=Onest:wght@400;500;700;800&family=Montserrat:wght@400;500;700;800&family=Inter:wght@400;500;700;800&family=Golos+Text:wght@400;500;700;800&family=Raleway:wght@400;500;700;800&family=Nunito:wght@400;600;800&family=Oswald:wght@400;500;600&family=Exo+2:wght@400;600;800&family=Tektur:wght@400;600;800&family=Lora:wght@500;700&family=PT+Serif:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Prata&family=Yeseva+One&family=Philosopher:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=16">
+<link rel="stylesheet" href="/static/card.css?v=17">
 <script src="/static/qrcode.js"></script>
 <style>
 /* Admin classes are prefixed (abtn, apanel, clist...) because card.css styles .list/.btn/.phone/.row globally. */
@@ -131,6 +131,14 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .tile{border:1.5px solid var(--a-line);background:#fff;border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:78px;font-weight:700;font-size:13px;line-height:1.25}
 .tile .gl{width:40px;height:36px;border-radius:10px;background:var(--a-bg);display:grid;place-items:center;font-size:17px;line-height:1;position:relative;overflow:hidden}
+.szr{display:flex;align-items:center;gap:10px;margin-top:2px}
+.szr .sb{width:40px;height:40px;flex:none;border-radius:12px;border:1.5px solid var(--a-line);background:#fff;font:700 20px/1 inherit;color:var(--a-fg);display:grid;place-items:center;cursor:pointer}
+.szr .sb:active{background:var(--a-acc-soft)}
+.szr input[type=range]{flex:1;min-width:0;accent-color:var(--a-acc);height:28px}
+.szr output{min-width:52px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.szr{flex-wrap:wrap}
+.szr .sr{order:5;flex-basis:100%;text-align:left;border:0;background:none;color:var(--a-acc);font-weight:700;font-size:13px;padding:0;margin-top:-2px;cursor:pointer}
+.szr .sr[hidden]{display:none}
 .tile.on{border-color:var(--a-acc);background:var(--a-acc-soft)}
 .tile.on .gl{background:#fff}
 .font-tile .gl{font-size:19px;width:auto;padding:0 8px;background:none;font-weight:700}
@@ -402,7 +410,7 @@ details.trs .fields{padding-bottom:12px}
           <small class="hint" id="vidNote">Видео играет по кругу там, где обычно фото. Первый кадр станет обложкой.</small></div>
         <div class="grp"><h3>Где фото <small>раскладка визитки от этого не меняется</small></h3><div class="tiles" id="tPhoto"></div></div>
         <div class="grp"><h3>Форма фото</h3><div class="tiles" id="tPShape"></div></div>
-        <div class="grp"><h3>Размер фото</h3><div class="tiles" id="tPSize"></div></div>
+        <div class="grp"><h3>Размер фото</h3><div class="tiles" id="tPSize"></div><div class="szr" data-k="zp"></div></div>
         <div class="grp"><h3>Обводка фото</h3><div class="tiles" id="tFrame"></div></div>
       </section>
 
@@ -420,6 +428,7 @@ details.trs .fields{padding-bottom:12px}
           </div>
         </div>
         <div class="grp"><h3>Где логотип</h3><div class="tiles" id="tLogo"></div></div>
+<div class="grp"><h3>Размер логотипа <small>меньше или больше, чем в шаблоне</small></h3><div class="szr" data-k="zl"></div></div>
         <div class="grp"><h3>Анимация логотипа на визитке <small>отдельно от анимации загрузки</small></h3><div class="tiles" id="tLogoAnim"></div></div>
       </section>
 
@@ -432,6 +441,8 @@ details.trs .fields{padding-bottom:12px}
         <div class="grp"><h3>Цвет акцента <small>кнопка звонка и выделения</small></h3><div class="swatches" id="tAcc"></div></div>
         <div class="grp"><h3>Шрифт имени и заголовков <small>все с казахскими буквами</small></h3><div class="tiles" id="tFont"></div></div>
         <div class="grp"><h3>Шрифт текста</h3><div class="tiles" id="tFontB"></div></div>
+<div class="grp"><h3>Размер имени <small>длинное имя само перенесётся на вторую строку</small></h3><div class="szr" data-k="zn"></div></div>
+        <div class="grp"><h3>Размер текста <small>должность, подписи кнопок, «О себе»</small></h3><div class="szr" data-k="zt"></div></div>
         <div class="grp"><h3>Выравнивание</h3><div class="tiles" id="tAlign"></div></div>
         <div class="grp"><h3>Живой фон <small>зимой снег, к Новому году гирлянда</small></h3><div class="tiles" id="tAnim"></div></div>
         <div class="grp"><h3>Тёмная тема <small>когда на телефоне включена тёмная тема</small></h3><div class="tiles" id="tDark"></div></div>
@@ -446,7 +457,7 @@ details.trs .fields{padding-bottom:12px}
         <div class="grp"><h3>Кнопка «Сохранить в контакты»</h3><div class="tiles" id="tSave"></div></div>
         <div class="grp"><h3>Форма ячеек</h3><div class="tiles" id="tShape"></div></div>
         <div class="grp"><h3>Форма иконок</h3><div class="tiles" id="tIcShape"></div></div>
-        <div class="grp"><h3>Размер иконок</h3><div class="tiles" id="tIcSize"></div></div>
+        <div class="grp"><h3>Размер иконок</h3><div class="tiles" id="tIcSize"></div><div class="szr" data-k="zi"></div></div>
         <div class="grp"><h3>Цвет иконок</h3><div class="tiles" id="tIcons"></div>
           <div><button type="button" class="abtn" id="cuReset">Сбросить дизайн к шаблону</button></div></div>
       </section>
@@ -547,8 +558,8 @@ details.trs .fields{padding-bottom:12px}
   </div>
 </div>
 
-<script src="/static/card.js?v=16"></script>
-<script src="/static/kit.js?v=16"></script>
-<script src="/static/admin.js?v=16"></script>
+<script src="/static/card.js?v=17"></script>
+<script src="/static/kit.js?v=17"></script>
+<script src="/static/admin.js?v=17"></script>
 </body>
 </html>

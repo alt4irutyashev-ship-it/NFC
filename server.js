@@ -86,6 +86,9 @@ const text = (v, max) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").repl
 const LINK_TYPES = ["site", "telegram", "pay", "doc", "menu", "youtube", "link"];
 const hex = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : "");
 
+// Size sliders are stored as whole percents ("115"); 100 or anything out of range means "as in the template".
+function pct(v, min, max) { const n = Math.round(Number(v)); return Number.isFinite(n) && n !== 100 && n >= min && n <= max ? String(n) : ""; }
+
 function cleanCard(body) {
   const slug = str(body.slug, 40).toLowerCase();
   if (!SLUG_RE.test(slug)) throw new Error("Ссылка: только латиница, цифры и дефис, от 1 до 40 символов");
@@ -144,6 +147,7 @@ function cleanCard(body) {
     bar: pick(cu.bar, ["bottom", "inline"]), barBtns: pick(cu.barBtns, ["call", "wa"]), save: pick(cu.save, ["on", "off"]),
     labels: pick(cu.labels, ["short"]), align: pick(cu.align, ["left", "center"]), frame: pick(cu.frame, ["ring", "shadow", "story", "glow"]),
     anim: pick(cu.anim, ["none", "blobs", "aurora", "particles", "waves", "stars", "bokeh", "petals", "snow", "newyear"]),
+    zn: pct(cu.zn, 70, 160), zt: pct(cu.zt, 85, 130), zi: pct(cu.zi, 70, 160), zl: pct(cu.zl, 50, 200), zp: pct(cu.zp, 70, 150),
     dark: pick(cu.dark, ["auto", "on"]), lang: pick(cu.lang, ["ru", "kz", "en"]), langsw: pick(cu.langsw, ["on"]),
     order: Array.isArray(cu.order) ? cu.order.filter((k, i, a) => /^(wa|gis|ig|tt|mail|c[0-5])$/.test(k) && a.indexOf(k) === i) : []
   };
@@ -370,10 +374,10 @@ app.get("/:slug", async (req, res, next) => {
 ${ogImg ? `<meta property="og:image" content="${esc(/^\//.test(ogImg) ? base + ogImg : ogImg)}">${d.og ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta name="twitter:card" content="${d.og ? "summary_large_image" : "summary"}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="${esc(fontLink(d.custom))}">
-<link rel="stylesheet" href="/static/card.css?v=16">
+<link rel="stylesheet" href="/static/card.css?v=17">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=16"></script>
+<script src="/static/card.js?v=17"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

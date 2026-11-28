@@ -484,6 +484,13 @@
     if (t.v) for (var vk in t.v) stage.style.setProperty(vk, t.v[vk]);
     // Own buttons follow the template's icon colours when the template recolours them.
     tuneIconColors(stage);
+    // Size sliders (name, text, icons, logo, photo): each one scales only its own part.
+    var ZOOMS = { zn: [70, 160], zt: [85, 130], zi: [70, 160], zl: [50, 200], zp: [70, 150] };
+    Object.keys(ZOOMS).forEach(function (k) {
+      var v = Math.round(+cu[k]), on = v >= ZOOMS[k][0] && v <= ZOOMS[k][1] && v !== 100;
+      stage.classList.toggle("has-" + k, on);
+      if (on) stage.style.setProperty("--" + k, String(v / 100));
+    });
     var bgLayer = applyCustom(stage, cuBg, p);
     // Dark theme: "auto" follows the phone setting, "on" is always dark. Already dark designs stay as they are.
     var wantDark = cu.dark === "on" || (cu.dark === "auto" && (opts.dark || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches)));

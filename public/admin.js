@@ -9,7 +9,7 @@
   var img = { photo: "", logo_full: "", logo_mark: "", video: "" }, photoCut = false, posterAuto = false;
   var links = [], gallery = [], reviews = [];   // own buttons, gallery pictures, reviews
   var cu = {};                   // constructor choices, see CU_KEYS
-  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw", "anim", "pshape", "psize", "icsize", "logoanim"];
+  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw", "anim", "pshape", "psize", "icsize", "logoanim", "zn", "zt", "zi", "zl", "zp"];
   var CU_KEYS = SIMPLE_KEYS.concat(["bg1", "bg2", "order"]);
   var step = 1, cat = "min", thumbsDirty = true, allCards = [], visited = {};
   var STEPS = 9;
@@ -273,7 +273,31 @@
   });
   $("cuBg1").addEventListener("input", function () { cu.bg1 = this.value; });
   $("cuBg2").addEventListener("input", function () { cu.bg2 = this.value; });
+  /* ---------- size sliders: −, slider, +, value, reset ---------- */
+  var SZ = { zn: [70, 160], zt: [85, 130], zi: [70, 160], zl: [50, 200], zp: [70, 150] };
+  document.querySelectorAll(".szr").forEach(function (el) {
+    var k = el.getAttribute("data-k"), r = SZ[k];
+    el.innerHTML = '<button type="button" class="sb" data-d="-5" aria-label="Меньше">−</button><input type="range" min="' + r[0] + '" max="' + r[1] + '" step="5" value="100" aria-label="Размер">' +
+      '<button type="button" class="sb" data-d="5" aria-label="Больше">+</button><output>100%</output><button type="button" class="sr" hidden>Как в шаблоне</button>';
+    var inp = el.querySelector("input");
+    function set(v) { v = Math.max(r[0], Math.min(r[1], Math.round(v / 5) * 5)); if (v === 100) delete cu[k]; else cu[k] = String(v); syncSz();
+      // Instant feedback while dragging; the full redraw follows a moment later.
+      var st = $("stage"); st.classList.toggle("has-" + k, v !== 100); st.style.setProperty("--" + k, String(v / 100));
+      preview(); }
+    inp.addEventListener("input", function () { set(+inp.value); });
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return;
+      set(b.classList.contains("sr") ? 100 : (+cu[k] || 100) + +b.getAttribute("data-d"));
+    });
+  });
+  function syncSz() {
+    document.querySelectorAll(".szr").forEach(function (el) {
+      var v = +cu[el.getAttribute("data-k")] || 100;
+      el.querySelector("input").value = v; el.querySelector("output").textContent = v + "%"; el.querySelector(".sr").hidden = v === 100;
+    });
+  }
   function syncCu() {
+    syncSz();
     TILE_IDS.forEach(function (id) {
       var v = cu[$(id).getAttribute("data-prop")] || "";
       $(id).querySelectorAll(".tile").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); });
