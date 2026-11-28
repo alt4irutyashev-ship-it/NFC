@@ -663,3 +663,56 @@ video.ph-img{background:transparent}
 .dk .ph-hero.nophoto .ph-ini{color:#eef1f6}
 .dk.tpl-b-mint .list{--fg:#eef1f6;--mute:#9aa3b2}
 .dk.L-cbadge .round a:not(:first-child) span.c svg{color:color-mix(in srgb,var(--c1) 50%,#fff)}
+
+/* ===== v14: animated backgrounds (fixed to the screen; behind content, snow and New Year in front) ===== */
+.stage.has-fx > .wrap{position:relative;z-index:1}
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;--fxc:var(--acc)}
+.fx i{position:absolute;display:block}
+.fx-snow,.fx-newyear{z-index:3}
+/* blobs */
+.fx-blobs i{width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px);opacity:.38;will-change:transform}
+.fx-blobs .b1{background:var(--fxc);left:-30vmax;top:-25vmax;animation:fxb1 18s ease-in-out infinite alternate}
+.fx-blobs .b2{background:color-mix(in srgb,var(--fxc) 40%,#ff7ab6);right:-35vmax;top:20%;animation:fxb2 22s ease-in-out infinite alternate}
+.fx-blobs .b3{background:color-mix(in srgb,var(--fxc) 45%,#38bdf8);left:-10vmax;bottom:-40vmax;animation:fxb3 26s ease-in-out infinite alternate}
+.fx-light.fx-blobs i{opacity:.28}
+@keyframes fxb1{to{transform:translate(25vw,20vh) scale(1.15)}}
+@keyframes fxb2{to{transform:translate(-30vw,-15vh) scale(.9)}}
+@keyframes fxb3{to{transform:translate(20vw,-25vh) scale(1.1)}}
+/* aurora */
+.fx-aurora i{left:-50%;width:200%;height:60vh;filter:blur(50px);opacity:.45;will-change:transform}
+.fx-aurora .a1{top:-20vh;background:linear-gradient(90deg,transparent,#34d399,#22d3ee,#a78bfa,transparent);animation:fxa 14s ease-in-out infinite alternate}
+.fx-aurora .a2{top:-5vh;background:linear-gradient(90deg,transparent,#a78bfa,color-mix(in srgb,var(--fxc) 70%,#fff),#34d399,transparent);animation:fxa 19s ease-in-out infinite alternate-reverse;opacity:.32}
+.fx-light.fx-aurora i{opacity:.3}
+@keyframes fxa{from{transform:translateX(-12%) rotate(-6deg) skewY(4deg)}to{transform:translateX(12%) rotate(5deg) skewY(-4deg)}}
+/* particles */
+.fx-particles .pt{left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:var(--fxc);opacity:.35;animation:fxup var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes fxup{to{transform:translate(20px,-115vh)}}
+/* waves */
+.fx-waves .wv{position:absolute;left:0;bottom:0;width:200%;height:22vh;fill:var(--fxc);opacity:.16;animation:fxw 12s linear infinite}
+.fx-waves .w2{height:16vh;opacity:.12;animation-duration:18s;animation-direction:reverse}
+@keyframes fxw{to{transform:translateX(-50%)}}
+/* stars */
+.fx-stars .st{width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:fxtw var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+.fx-light.fx-stars .st{background:var(--fxc);box-shadow:0 0 6px var(--fxc)}
+@keyframes fxtw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+.fx-stars .shoot{top:12%;left:-10%;width:120px;height:2px;background:linear-gradient(90deg,transparent,#fff);border-radius:2px;transform:rotate(18deg);animation:fxsh 7s ease-in 2s infinite;opacity:0}
+.fx-light.fx-stars .shoot{background:linear-gradient(90deg,transparent,var(--fxc))}
+@keyframes fxsh{0%{opacity:0;transform:translate(0,0) rotate(18deg)}3%{opacity:1}14%{opacity:0;transform:translate(120vw,38vh) rotate(18deg)}100%{opacity:0}}
+/* snow (winter) */
+.fx .fl{left:var(--x);top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o);box-shadow:0 0 4px rgba(255,255,255,.8);animation:fxfall var(--d) linear infinite;animation-delay:var(--dl);will-change:transform}
+.fx-light .fl{background:#fff;box-shadow:0 0 0 1px rgba(120,150,190,.25),0 1px 4px rgba(90,120,170,.45)}
+@keyframes fxfall{to{transform:translate(var(--dx),108vh)}}
+.fx-snow .drift{left:-5%;right:-5%;bottom:-38px;height:70px;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#fff,#e8f1fb);box-shadow:0 -2px 14px rgba(160,190,230,.45);opacity:.9}
+.stage:has(.fx-snow) .ph-bar{bottom:12px}
+/* New Year: garland + snow + gold sparkles */
+.fx-newyear .garland{position:absolute;left:-4%;right:-4%;top:-6px;height:40px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 6px;
+  background:radial-gradient(120% 90% at 50% -60%,transparent 62%,rgba(30,40,30,.55) 63%,transparent 66%) 0 0/12.5% 100% repeat-x}
+.fx-newyear .bulb{position:relative;width:10px;height:15px;border-radius:50% 50% 45% 45%;margin-top:auto;--c:#ff3b3b;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:fxbl 1.6s ease-in-out infinite;animation-delay:calc(var(--i) * -.37s)}
+.fx-newyear .bulb:nth-child(4n+1){--c:#ff3b3b} .fx-newyear .bulb:nth-child(4n+2){--c:#ffd23f} .fx-newyear .bulb:nth-child(4n+3){--c:#3bd16f} .fx-newyear .bulb:nth-child(4n){--c:#3ba7ff}
+.fx-newyear .bulb:nth-child(odd){top:-8px}
+@keyframes fxbl{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.8);box-shadow:none}}
+.fx-newyear .spark{width:14px;height:14px;background:radial-gradient(circle,#ffe9a8 0 18%,transparent 20%),conic-gradient(from 0deg,transparent 0 40deg,#ffd76a 45deg,transparent 50deg 130deg,#ffd76a 135deg,transparent 140deg 220deg,#ffd76a 225deg,transparent 230deg 310deg,#ffd76a 315deg,transparent 320deg);
+  border-radius:50%;animation:fxsp var(--d) ease-in-out infinite;animation-delay:var(--dl);opacity:0}
+@keyframes fxsp{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(45deg)}}
+.stage:has(.fx-newyear) .lang-sw{top:calc(36px + env(safe-area-inset-top,0px))}
+@media (prefers-reduced-motion:reduce){.fx i,.fx svg{animation:none!important}.fx .fl{top:auto;transform:translateY(calc(var(--o) * 80vh))}}

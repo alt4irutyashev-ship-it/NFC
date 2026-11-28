@@ -38,7 +38,9 @@
      intro = loading animation, preset = brand data filled in automatically. Old ids stay valid. */
   var CATS = [
     { id: "min", n: "Минимал" }, { id: "prem", n: "Премиум" }, { id: "bright", n: "Яркие" },
-    { id: "biz", n: "Бизнес" }, { id: "halyk", n: "Halyk Bank" }
+    { id: "biz", n: "Бизнес" }, { id: "halyk", n: "Halyk Bank" },
+    { id: "med", n: "Медицина" }, { id: "beauty", n: "Красота" }, { id: "auto", n: "Авто" },
+    { id: "realty", n: "Недвижимость" }, { id: "food", n: "Кафе и еда" }
   ];
   var CORPV = { "--acc": "var(--c1-ink)", "--acc-fg": "#fff", "--wa": "var(--c1-ink)", "--gis": "var(--c1-ink)", "--ig": "var(--c1-ink)", "--tt": "var(--c1-ink)", "--ic-fg": "#fff",
     "--ava": "color-mix(in srgb,var(--c1) 16%,#fff)", "--ava-fg": "var(--c1-ink)" };
@@ -100,6 +102,83 @@
   BIZ.forEach(function (b, i) {
     TEMPLATES.push({ id: "h-" + b.s, cat: "halyk", n: b.n, base: b.base, L: b.L, v: b.v, corp: 1, preset: "halyk", intro: HALYK_INTRO[i] });
   });
+  /* 5 more categories. cu0 = constructor defaults of the template (font, shapes, background...); the user's own picks win. */
+  function DL(bg, card, line, acc, accFg, fg, mute, tile) {   // dark list (graphite base)
+    return { "--bg": bg, "--card": card, "--line": line, "--acc": acc, "--acc-fg": accFg, "--fg": fg, "--mute": mute,
+      "--wa": tile, "--gis": tile, "--ig": tile, "--tt": tile, "--mail": tile, "--ic-fg": acc, "--ava": tile, "--ava-fg": acc };
+  }
+  function LL(bg, acc, ava, avaFg, line, extra) {   // light list (minimal base)
+    return mix({ "--bg": bg, "--acc": acc, "--ava": ava, "--ava-fg": avaFg, "--line": line }, extra || {});
+  }
+  function FR(bg, fg, mute, card, line, acc, accFg, ava) {   // frame (oyu base)
+    return { "--bg": bg, "--fg": fg, "--mute": mute, "--card": card, "--line": line, "--acc": acc, "--acc-fg": accFg, "--ava": ava, "--btn": card };
+  }
+  function BT(bg, fg, mute, tag, callBg, callFg, tileFg, wa, gis, ig, tt, acc, accFg) {   // bento tiles
+    return { "--bg": bg, "--fg": fg, "--mute": mute, "--tag": tag, "--call-bg": callBg, "--call-fg": callFg, "--tile-fg": tileFg,
+      "--wa": wa, "--gis": gis, "--ig": ig, "--tt": tt, "--mail": tt, "--acc": acc, "--acc-fg": accFg || "#fff" };
+  }
+  function HR(g1, g2, acc, bg) { return { "--hero": "linear-gradient(160deg," + g1 + " 0%," + g2 + " 100%)", "--acc": acc, "--bg": bg }; }
+  function PH(phBg, big, acc, accFg, bg) { return { "--ph-bg": phBg, "--ph-big": big, "--acc": acc, "--acc-fg": accFg, "--bg": bg }; }
+  [
+    // Медицина
+    ["med-clinic", "med", "Клиника", "minimal", "list", "ring", LL("#eef7f8", "#0e7c86", "#d5eef0", "#0e5a61", "#d8e8ea"), { font: "inter", frame: "ring" }],
+    ["med-dent", "med", "Стоматология", "step", "hero", "wipe", HR("#0089a8", "#4fd1c5", "#0089a8", "#f0fafc"), { font: "nunito", shape: "pill" }],
+    ["med-care", "med", "Забота", "sheet", "photo", "curtain", { "--acc": "#0f766e", "--ph-big": "#0f766e", "--ph-bg": "#dff3f1", "--bg": "#f4fbfa" }, { font: "onest" }],
+    ["med-lab", "med", "Лаборатория", "tiles", "bento", "counter", BT("#f1f6fb", "#0b2540", "#4f6680", "#fff", "#1d4ed8", "#fff", "#fff", "#0ea5e9", "#14b8a6", "#6366f1", "#0b2540", "#fff", "#1d4ed8"), { font: "golos" }],
+    ["med-doc", "med", "Доктор", "oyu", "frame", "ink", FR("#f2f7fb", "#10233a", "#5b6f86", "#fff", "#d9e5ef", "#1f6feb", "#fff", "#e7f0fa"), { font: "lora" }],
+    ["med-night", "med", "Ночная", "graphite", "list", "nfc", DL("#0b1720", "#10222e", "#1c3442", "#2dd4bf", "#062a26", "#e6f4f3", "#94b3b8", "#16303b"), { font: "manrope" }],
+    ["med-kids", "med", "Детский", "pastel", "bento", "dots", BT("#fff7ed", "#3b2a1a", "#7a6550", "#fff", "#fb923c", "#fff", "#3b2a1a", "#d9f99d", "#bae6fd", "#fbcfe8", "#e9d5ff", "#3b2a1a"), { font: "comfortaa", shape: "pill" }],
+    ["med-glass", "med", "Стерильный", "glass", "photo", "blur", { "--acc": "#5eead4", "--acc-fg": "#062a26" }, { font: "inter" }],
+    ["med-pharm", "med", "Аптека", "minimal", "list", "bars", LL("#f0fdf4", "#16a34a", "#dcfce7", "#14532d", "#d6eedd"), { font: "rubik", bg: "pattern", bg1: "#f0fdf4", icshape: "square" }],
+    ["med-psy", "med", "Психолог", "cover", "photo", "type", PH("#ebe6f7", "#6d5bd0", "#6d5bd0", "#fff", "#f7f5fc"), { font: "cormorant" }],
+    // Красота
+    ["bt-rose", "beauty", "Роза", "cover", "photo", "curtain", PH("#f6d9de", "#c2185b", "#c2185b", "#fff", "#fff5f7"), { font: "playfair" }],
+    ["bt-nude", "beauty", "Нюд", "oyu", "frame", "ring", FR("#f5ede6", "#3d2b22", "#8a7266", "#fff8f3", "#e6d3c6", "#b08968", "#fff", "#efe2d8"), { font: "cormorant" }, 1],
+    ["bt-gold", "beauty", "Люкс", "graphite", "list", "type", DL("#0f0e0d", "#191715", "#2e2a24", "#d4af7a", "#14110d", "#f5efe6", "#b3a796", "#24201b"), { font: "yeseva", frame: "ring" }],
+    ["bt-lash", "beauty", "Ресницы", "sheet", "photo", "ink", { "--acc": "#111", "--acc-fg": "#fff", "--ph-big": "#111", "--ph-bg": "#f2e6ea", "--bg": "#fbf7f8" }, { font: "prata" }],
+    ["bt-peach", "beauty", "Персик", "pastel", "bento", "blur", BT("#fff0eb", "#4a2620", "#8a5a50", "#fff", "#ff8a73", "#fff", "#4a2620", "#ffd6c9", "#ffe7b8", "#ffc8dd", "#e7d7ff", "#4a2620"), { font: "comfortaa", shape: "pill" }],
+    ["bt-barber", "beauty", "Барбер", "cinema", "photo", "bars", { "--acc": "#d4a373", "--acc-fg": "#111", "--ph-big": "#d4a373" }, { font: "oswald", shape: "square" }],
+    ["bt-lilac", "beauty", "Сирень", "step", "hero", "dots", HR("#8b5cf6", "#e879f9", "#8b5cf6", "#faf5ff"), { font: "raleway", shape: "pill" }],
+    ["bt-noir", "beauty", "Нуар", "mono", "photo", "ink", { "--acc": "#e8c7c8", "--acc-fg": "#111" }, { font: "playfair" }],
+    ["bt-spa", "beauty", "Спа", "minimal", "list", "blur", LL("#eef3ee", "#5f7f6b", "#dfe9df", "#3f5a4a", "#dbe5dc"), { font: "lora", icshape: "plain" }],
+    ["bt-nails", "beauty", "Маникюр", "tiles", "bento", "zoom", BT("#fde2ea", "#3a0a22", "#8a3d62", "#fff", "#e11d74", "#fff", "#fff", "#f472b6", "#fb7185", "#c026d3", "#3a0a22", "#3a0a22"), { font: "nunito", shape: "pill" }],
+    // Авто
+    ["au-race", "auto", "Гонка", "cinema", "photo", "wipe", { "--acc": "#ef4444", "--acc-fg": "#fff", "--ph-big": "#ef4444" }, { font: "oswald" }],
+    ["au-garage", "auto", "Гараж", "graphite", "list", "counter", DL("#111315", "#1a1d21", "#2a2f36", "#facc15", "#111", "#f2f2f2", "#a1a7b0", "#22262b"), { font: "exo", shape: "square", icshape: "square" }],
+    ["au-tiles", "auto", "Тюнинг", "tiles", "bento", "bars", mix({ "--card": "#17191c", "--line": "#2a2d31" }, BT("#0f1012", "#fff", "#a3a3a3", "#1f2124", "#ef4444", "#fff", "#fff", "#1f2937", "#1f2937", "#1f2937", "#1f2937", "#fff", "#111")), { font: "tektur", shape: "square" }],
+    ["au-blue", "auto", "Дилер", "step", "hero", "slide", HR("#0f172a", "#1d4ed8", "#1d4ed8", "#eef2f8"), { font: "exo" }],
+    ["au-rent", "auto", "Прокат", "sunset", "photo", "wipe", { "--acc": "#f97316", "--bg": "#fff7ed", "--line": "#fde3c8", "--fg": "#2a1606", "--mute": "#8a5a35" }, { font: "montserrat" }],
+    ["au-carbon", "auto", "Карбон", "neon", "frame", "ring", FR("#0b0b0c", "#fff", "#a1a1aa", "#141416", "rgba(239,68,68,.45)", "#ef4444", "#fff", "#1c1c1f"), { font: "tektur", bg: "grid", bg1: "#0b0b0c" }],
+    ["au-wash", "auto", "Автомойка", "minimal", "list", "dots", LL("#ecf6ff", "#0284c7", "#d6ecfb", "#075985", "#d4e6f3"), { font: "rubik", shape: "pill" }],
+    ["au-taxi", "auto", "Такси", "cover", "photo", "type", PH("#facc15", "#111", "#111", "#facc15", "#fffbea"), { font: "unbounded" }],
+    ["au-chrome", "auto", "Хром", "glass", "photo", "blur", { "--acc": "#cbd5e1", "--acc-fg": "#0f172a" }, { font: "exo" }],
+    ["au-parts", "auto", "Запчасти", "oyu", "frame", "counter", FR("#f3f4f6", "#111827", "#6b7280", "#fff", "#e5e7eb", "#dc2626", "#fff", "#f3f4f6"), { font: "oswald", shape: "square" }],
+    // Недвижимость
+    ["re-navy", "realty", "Премиум", "oyu", "frame", "ring", FR("#0d1b2a", "#f1f5f9", "#a8b5c4", "linear-gradient(180deg,#14304d,#0d1b2a 60%)", "rgba(212,175,55,.4)", "#d4af37", "#0d1b2a", "#183450"), { font: "playfair" }, 1],
+    ["re-house", "realty", "Дом", "step", "hero", "wipe", HR("#14532d", "#16a34a", "#15803d", "#f0f7f2"), { font: "montserrat" }],
+    ["re-key", "realty", "Ключи", "sheet", "photo", "curtain", { "--acc": "#1e3a5f", "--acc-fg": "#fff", "--ph-big": "#1e3a5f", "--ph-bg": "#e6edf5", "--bg": "#f5f8fb" }, { font: "montserrat" }],
+    ["re-beige", "realty", "Беж", "minimal", "list", "ink", LL("#f5f0e8", "#8b6f47", "#ebe1d2", "#5c4630", "#e5dccd", { "--fg": "#2b2217", "--mute": "#7a6a58", "--card": "#fffdf9" }), { font: "prata", frame: "shadow" }],
+    ["re-city", "realty", "Город", "cinema", "photo", "slide", { "--acc": "#93c5fd", "--acc-fg": "#0b1220", "--ph-big": "#93c5fd" }, { font: "raleway" }],
+    ["re-tiles", "realty", "Объекты", "pastel", "bento", "stack", BT("#eef2f6", "#102a43", "#52667a", "#fff", "#102a43", "#fff", "#102a43", "#d7f0e1", "#dbe7f6", "#f2dfe6", "#e4e1f2", "#102a43"), { font: "inter" }],
+    ["re-lux", "realty", "Элит", "graphite", "list", "type", DL("#0c0c0c", "#161616", "#2a2723", "#c8a96a", "#111", "#f4efe6", "#aaa196", "#201e1a"), { font: "cormorant", align: "center" }],
+    ["re-glass", "realty", "Панорама", "glass", "photo", "blur", { "--acc": "#fcd34d", "--acc-fg": "#1c1400" }, { font: "golos" }],
+    ["re-mint", "realty", "Новостройка", "cover", "photo", "nfc", PH("#d1fae5", "#047857", "#047857", "#fff", "#f0fdf8"), { font: "golos" }],
+    ["re-plan", "realty", "Чертёж", "minimal", "list", "bars", LL("#0f2a4a", "#60a5fa", "#173a63", "#bfdbfe", "rgba(255,255,255,.14)"), { font: "plexmono", bg: "grid", bg1: "#0f2a4a", icshape: "outline" }],
+    // Кафе и еда
+    ["fd-cafe", "food", "Кофейня", "oyu", "frame", "ink", FR("#f6efe6", "#3b2416", "#8a6b55", "#fffaf3", "#e8d8c6", "#8b4513", "#fff", "#efe2d2"), { font: "lora" }],
+    ["fd-pizza", "food", "Пицца", "tiles", "bento", "zoom", BT("#fff4e6", "#2b1a0e", "#7c5a3c", "#ffd8a8", "#e03131", "#fff", "#fff", "#2f9e44", "#f08c00", "#d6336c", "#212529", "#fff", "#e03131"), { font: "rubik", shape: "pill" }],
+    ["fd-sushi", "food", "Суши", "cinema", "photo", "curtain", { "--acc": "#f43f5e", "--acc-fg": "#fff", "--ph-big": "#f43f5e" }, { font: "montserrat" }],
+    ["fd-bakery", "food", "Пекарня", "pastel", "bento", "blur", BT("#fdf6ec", "#4a3020", "#8a6a50", "#fff", "#c2703d", "#fff", "#4a3020", "#f6e3c4", "#f3d5b5", "#f7d6d0", "#e8dcc8", "#4a3020"), { font: "comfortaa", shape: "pill" }],
+    ["fd-coffee", "food", "Эспрессо", "graphite", "list", "counter", DL("#1b1410", "#251c16", "#3a2c22", "#d6a26b", "#1b1410", "#f5ebe0", "#bfa894", "#2e231b"), { font: "philosopher" }],
+    ["fd-green", "food", "Фреш", "step", "hero", "slide", HR("#3f6212", "#84cc16", "#4d7c0f", "#f7fbef"), { font: "nunito", shape: "pill" }],
+    ["fd-chef", "food", "Шеф", "sheet", "photo", "type", { "--acc": "#b91c1c", "--acc-fg": "#fff", "--ph-big": "#b91c1c", "--ph-bg": "#f5e9e0", "--bg": "#fdf8f4" }, { font: "playfair" }],
+    ["fd-bar", "food", "Бар", "neon", "frame", "flip", FR("#12091f", "#fff", "#c7b3e0", "#1c0f30", "rgba(255,46,147,.45)", "#ff2e93", "#fff", "#2a1548"), { font: "unbounded" }],
+    ["fd-menu", "food", "Меню", "minimal", "list", "ring", LL("#fffbeb", "#b45309", "#fde9c4", "#78350f", "#f3e2bb"), { font: "yeseva", bg: "pattern", bg1: "#fffbeb" }],
+    ["fd-sunset", "food", "Вечер", "sunset", "photo", "wipe", { "--acc": "#ea580c" }, { font: "golos" }]
+  ].forEach(function (a) {
+    TEMPLATES.push({ id: a[0], cat: a[1], n: a[2], base: a[3], L: a[4], intro: a[5], v: a[6], cu0: a[7], orn: a[8] || 0 });
+  });
+
   var PRESETS = { halyk: { name: "Halyk Bank", logo_full: "/static/brand/halyk-full.png", logo_mark: "/static/brand/halyk-mark.png", c1: "#009772", c2: "#ffd150" } };
 
   function esc(s) {
@@ -349,7 +428,10 @@
     opts = opts || {};
     ensureSprite();
     var t0 = TEMPLATES.filter(function (x) { return x.id === data.template; })[0] || TEMPLATES[0];
-    var cu = data.custom || {};
+    var cu = {}, ck0;
+    for (ck0 in t0.cu0 || {}) cu[ck0] = t0.cu0[ck0];
+    for (ck0 in data.custom || {}) { var cv = data.custom[ck0]; if (cv && !(Array.isArray(cv) && !cv.length)) cu[ck0] = cv; }
+    if (data.custom && data.custom.bg && !data.custom.bg1) cu.bg1 = "";
     // Constructor overrides on top of the template: layout and loading animation.
     var t = {}; for (var tk in t0) t[tk] = t0[tk];
     if (LAYOUTS[cu.layout]) t.L = cu.layout;
@@ -402,7 +484,9 @@
     var sw = langSw ? '<div class="lang-sw" role="group" aria-label="Language">' + ["kz", "ru", "en"].map(function (x) {
       return '<button type="button" data-lang="' + x + '"' + (x === lang ? ' class="on" aria-pressed="true"' : "") + ">" + LANG_N[x] + "</button>";
     }).join("") + "</div>" : "";
-    stage.innerHTML = bgLayer + sw + '<div class="wrap">' + build(t, p) + "</div>";
+    var fx = FX[cu.anim] ? fxLayer(cu.anim, stage) : "";
+    stage.classList.toggle("has-fx", !!fx);
+    stage.innerHTML = bgLayer + fx + sw + '<div class="wrap">' + build(t, p) + "</div>";
     if (!opts.inBox) document.documentElement.lang = lang === "kz" ? "kk" : lang;
     stage._nfc = { data: data, opts: opts };
     bindParallax(stage, t, opts);
@@ -467,6 +551,32 @@
     document.addEventListener("keydown", key);
     show(i);
     document.body.appendChild(box);
+  }
+
+  /* Animated backgrounds. Behind the content: blobs, aurora, particles, waves, stars. In front (does not block taps):
+     snow (winter) and New Year (garland + snow + gold sparkles). Pure CSS motion, stops for "reduce motion". */
+  var FX = { blobs: "Пятна", aurora: "Сияние", particles: "Частицы", waves: "Волны", stars: "Звёзды", snow: "Зима", newyear: "Новый год" };
+  function rnd(seed) { var x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
+  function dots(n, cls, f) { var h = ""; for (var i = 0; i < n; i++) h += '<i class="' + cls + '" style="' + f(i, rnd(i + 1), rnd(i + 101), rnd(i + 201)) + '"></i>'; return h; }
+  function snowHtml(n) {
+    return dots(n, "fl", function (i, a, b, c) {
+      return "--x:" + (a * 100).toFixed(1) + "%;--s:" + (3 + b * 6).toFixed(1) + "px;--d:" + (7 + c * 9).toFixed(1) + "s;--dl:-" + (a * 16).toFixed(1) + "s;--dx:" + ((b - 0.5) * 60).toFixed(0) + "px;--o:" + (0.55 + c * 0.45).toFixed(2);
+    });
+  }
+  function fxLayer(type, stage) {
+    var light = rgbLum(getComputedStyle(stage).backgroundColor) > 0.45;
+    var cls = "fx fx-" + type + (light ? " fx-light" : "");
+    var h = "";
+    if (type === "blobs") h = "<i class=\"b1\"></i><i class=\"b2\"></i><i class=\"b3\"></i>";
+    if (type === "aurora") h = "<i class=\"a1\"></i><i class=\"a2\"></i>";
+    if (type === "particles") h = dots(26, "pt", function (i, a, b, c) { return "--x:" + (a * 100).toFixed(1) + "%;--s:" + (3 + b * 7).toFixed(1) + "px;--d:" + (10 + c * 14).toFixed(1) + "s;--dl:-" + (b * 20).toFixed(1) + "s"; });
+    if (type === "waves") h = '<svg class="wv w1" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 60 C150 10 300 110 450 60 S750 10 900 60 S1050 110 1200 60 V120 H0Z"/></svg>' +
+      '<svg class="wv w2" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 C200 20 400 120 600 70 S1000 20 1200 70 V120 H0Z"/></svg>';
+    if (type === "stars") h = dots(46, "st", function (i, a, b, c) { return "left:" + (a * 100).toFixed(1) + "%;top:" + (b * 100).toFixed(1) + "%;--s:" + (1.5 + c * 2.5).toFixed(1) + "px;--d:" + (2 + c * 4).toFixed(1) + "s;--dl:-" + (a * 5).toFixed(1) + "s"; }) + '<i class="shoot"></i>';
+    if (type === "snow") h = snowHtml(42) + '<i class="drift"></i>';
+    if (type === "newyear") h = '<div class="garland">' + dots(16, "bulb", function (i) { return "--i:" + i; }) + "</div>" + snowHtml(30) +
+      dots(14, "spark", function (i, a, b, c) { return "left:" + (a * 100).toFixed(1) + "%;top:" + (10 + b * 80).toFixed(1) + "%;--d:" + (1.6 + c * 2.4).toFixed(1) + "s;--dl:-" + (b * 4).toFixed(1) + "s"; });
+    return '<div class="' + cls + '" aria-hidden="true">' + h + "</div>";
   }
 
   /* Dark theme over a light design: dark surfaces, light text, same accent colour. */
@@ -556,6 +666,20 @@
   };
   var LIGHT_SET = { "--fg": "#151a24", "--mute": "#5b6474", "--card": "#ffffff", "--line": "rgba(0,0,0,.09)", "--btn": "#ffffff", "--btn-bg": "#ffffff", "--btn-fg": "#151a24", "--ph-title": "#151a24", "--ava": "#eef1f5", "--ava-fg": "#151a24" };
   var DARK_SET = { "--fg": "#f4f6f9", "--mute": "rgba(255,255,255,.74)", "--card": "rgba(255,255,255,.09)", "--line": "rgba(255,255,255,.16)", "--btn": "rgba(255,255,255,.06)", "--btn-bg": "rgba(255,255,255,.1)", "--btn-fg": "#f4f6f9", "--ph-title": "#ffffff", "--ava": "rgba(255,255,255,.12)", "--ava-fg": "#ffffff" };
+  // Google Fonts for a font picked by the template or the constructor (the page links only the base set).
+  var GF = { manrope: "Manrope:wght@400;500;700;800", unbounded: "Unbounded:wght@400;600;700", rubik: "Rubik:wght@400;500;700;800",
+    playfair: "Playfair+Display:wght@600;700", mono: "JetBrains+Mono:wght@400;600", montserrat: "Montserrat:wght@400;500;700;800",
+    inter: "Inter:wght@400;500;700;800", golos: "Golos+Text:wght@400;500;700;800", onest: "Onest:wght@400;500;700;800",
+    raleway: "Raleway:wght@400;500;700;800", nunito: "Nunito:wght@400;600;800", comfortaa: "Comfortaa:wght@500;700",
+    oswald: "Oswald:wght@400;500;600", exo: "Exo+2:wght@400;600;800", tektur: "Tektur:wght@400;600;800", lora: "Lora:wght@500;700",
+    ptserif: "PT+Serif:wght@400;700", cormorant: "Cormorant+Garamond:wght@500;700", prata: "Prata", yeseva: "Yeseva+One",
+    philosopher: "Philosopher:wght@400;700", plexmono: "IBM+Plex+Mono:wght@400;600" };
+  function needFont(k) {
+    if (!GF[k] || document.querySelector('link[href*="family=' + GF[k].split(":")[0] + '"]')) return;
+    var l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=" + GF[k] + "&display=swap";
+    l.setAttribute("data-nfc-font", k); document.head.appendChild(l);
+  }
   function setVars(el, o) { for (var k in o) el.style.setProperty(k, o[k]); }
   function applyCustom(stage, cu, p) {
     var layer = "";
@@ -592,7 +716,8 @@
       var af = onColor(acc);
       setVars(stage, { "--acc": acc, "--acc-fg": af, "--call-bg": acc, "--call-fg": af, "--tag": "color-mix(in srgb," + acc + " 30%,#fff)", "--tag-fg": "#151a24", "--ph-big": acc, "--hero": "linear-gradient(160deg," + darken(acc, 0.25) + "," + acc + ")" });
     }
-    if (FONTS[cu.font]) stage.style.setProperty("--fh", FONTS[cu.font]);
+    if (FONTS[cu.font]) { stage.style.setProperty("--fh", FONTS[cu.font]); needFont(cu.font); }
+    if (FONTS[cu.fontb]) needFont(cu.fontb);
     if (FONTS[cu.fontb]) { stage.style.setProperty("--fb", FONTS[cu.fontb]); stage.style.fontFamily = FONTS[cu.fontb]; }
     if (cu.icons === "accent") {
       var ic = acc ? ink(acc, acc) : "var(--acc)";
@@ -665,5 +790,5 @@
 
   window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "dots", "logo"],
     photoPos: PHOTO_POS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, linkTypes: LINK_TYPES, linkColors: LINK_COLORS,
-    i18n: I18N, langs: LANG_N, render: render };
+    i18n: I18N, langs: LANG_N, anims: FX, render: render };
 })();

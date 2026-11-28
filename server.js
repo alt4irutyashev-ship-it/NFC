@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
 const QR_LIB = "/static/qrcode.js";
-const RESERVED = new Set(["admin", "api", "static", "favicon.ico", "robots.txt", "health"]);
+const RESERVED = new Set(["admin", "api", "static", "favicon.ico", "robots.txt", "health", "e", "m", "sw", "manifest"]);
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 
 if (!ADMIN_PASSWORD) console.warn("ADMIN_PASSWORD is not set: the admin page will refuse every request.");
@@ -115,6 +115,7 @@ function cleanCard(body) {
     icshape: pick(cu.icshape, ["round", "square", "plain", "outline"]),
     bar: pick(cu.bar, ["bottom", "inline"]), barBtns: pick(cu.barBtns, ["call", "wa"]), save: pick(cu.save, ["on", "off"]),
     labels: pick(cu.labels, ["short"]), align: pick(cu.align, ["left", "center"]), frame: pick(cu.frame, ["ring", "shadow"]),
+    anim: pick(cu.anim, ["none", "blobs", "aurora", "particles", "waves", "stars", "snow", "newyear"]),
     dark: pick(cu.dark, ["auto", "on"]), lang: pick(cu.lang, ["ru", "kz", "en"]), langsw: pick(cu.langsw, ["on"]),
     order: Array.isArray(cu.order) ? cu.order.filter((k, i, a) => /^(wa|gis|ig|tt|mail|c[0-5])$/.test(k) && a.indexOf(k) === i) : []
   };
@@ -155,7 +156,7 @@ function mediaUrl(entry, slug, f) {
 // What the public page gets: the same data, but files are links (the page loads fast, images load in parallel).
 function publicData(entry, slug) {
   const d = entry.card.data, u = (f) => mediaUrl(entry, slug, f);
-  const out = { ...d, photo: u("photo"), video: u("video"), photo_sm: undefined, og: undefined,
+  const out = { ...d, photo: u("photo"), video: u("video"), photo_sm: undefined, og: undefined, edit: undefined,
     company: { ...(d.company || {}), logo_full: u("logo_full"), logo_mark: u("logo_mark") },
     gallery: (d.gallery || []).map((g, i) => u("g" + i)),
     links: (d.links || []).map((l) => ({ id: l.id, type: l.type, title: l.title, url: l.file ? u("f" + l.id.slice(1)) : l.url })) };
@@ -208,6 +209,8 @@ app.post("/api/cards", requireAdmin, async (req, res, next) => {
   try {
     const existing = await store.get(card.slug);
     if (existing && req.body.original !== card.slug) return res.status(409).json({ error: "Ссылка /" + card.slug + " уже занята" });
+    // An open edit link for the owner survives the admin's own saves.
+    if (existing && existing.data && existing.data.edit && req.body.original === card.slug) card.data.edit = existing.data.edit;
     await store.save(card);
     dropCache(card.slug); dropCache(req.body.original);
     if (req.body.original && req.body.original !== card.slug) await store.remove(req.body.original);
@@ -218,12 +221,70 @@ app.delete("/api/cards/:slug", requireAdmin, async (req, res, next) => {
   try { await store.remove(req.params.slug); dropCache(req.params.slug); res.json({ ok: true }); } catch (e) { next(e); }
 });
 
+/* ---------- Edit link for the card owner ----------
+   The admin makes a link /e/<slug>.<secret>. Only a hash of the secret is stored. The owner can change texts, contacts
+   and photos (not the design); after one save, or when the time runs out, the link stops working. */
+const tokenHash = (t) => crypto.createHash("sha256").update(String(t)).digest("hex");
+const SELF_FIELDS = ["name", "role", "dept", "city", "addr", "tag", "phone", "whatsapp", "gis", "instagram", "tiktok", "email",
+  "about", "hours", "photo", "photo_sm", "photo_cut", "video", "og", "links", "gallery", "reviews", "tr"];
+async function selfCard(token) {
+  const m = /^([a-z0-9-]{1,40})\.([A-Za-z0-9_-]{20,64})$/.exec(String(token || ""));
+  if (!m) return null;
+  const card = await store.get(m[1]);
+  const e = card && card.data && card.data.edit;
+  if (!e || !e.h || !(e.exp > Date.now())) return null;
+  const a = Buffer.from(tokenHash(m[2])), b = Buffer.from(String(e.h));
+  return a.length === b.length && crypto.timingSafeEqual(a, b) ? card : null;
+}
+app.post("/api/cards/:slug/edit-link", requireAdmin, async (req, res, next) => {
+  try {
+    const card = await store.get(String(req.params.slug).toLowerCase());
+    if (!card) return res.status(404).json({ error: "Сначала сохраните визитку" });
+    const days = [1, 3, 7, 30].includes(+(req.body || {}).days) ? +req.body.days : 7;
+    const secret = crypto.randomBytes(18).toString("base64url");
+    card.data.edit = { h: tokenHash(secret), exp: Date.now() + days * 86400000 };
+    await store.save(card); dropCache(card.slug);
+    res.json({ url: baseUrl(req) + "/e/" + card.slug + "." + secret, exp: card.data.edit.exp });
+  } catch (e) { next(e); }
+});
+app.delete("/api/cards/:slug/edit-link", requireAdmin, async (req, res, next) => {
+  try {
+    const card = await store.get(String(req.params.slug).toLowerCase());
+    if (card && card.data.edit) { delete card.data.edit; await store.save(card); dropCache(card.slug); }
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+const GONE = "Ссылка для правки больше не работает: её уже использовали, срок вышел или её отозвали. Попросите новую.";
+app.get("/api/self/:token", async (req, res, next) => {
+  try {
+    const card = await selfCard(req.params.token);
+    if (!card) return res.status(410).json({ error: GONE });
+    const { edit, ...data } = card.data;
+    res.set("Cache-Control", "no-store");
+    res.json({ slug: card.slug, template: card.template, data, exp: edit.exp, url: baseUrl(req) + "/" + card.slug });
+  } catch (e) { next(e); }
+});
+app.post("/api/self/:token", async (req, res, next) => {
+  try {
+    const card = await selfCard(req.params.token);
+    if (!card) return res.status(410).json({ error: GONE });
+    const body = (req.body && req.body.data) || {}, merged = { ...card.data };
+    for (const f of SELF_FIELDS) if (Object.prototype.hasOwnProperty.call(body, f)) merged[f] = body[f];
+    delete merged.edit;
+    let clean;
+    try { clean = cleanCard({ slug: card.slug, template: card.template, data: merged }); } catch (e) { return res.status(400).json({ error: e.message }); }
+    await store.save(clean); dropCache(card.slug);
+    res.json({ ok: true, url: baseUrl(req) + "/" + card.slug });
+  } catch (e) { next(e); }
+});
+
 /* ---------- Pages ---------- */
 app.get("/health", (req, res) => res.send("ok"));
 // Setup check (admin only): storage type and key format, never the key itself.
 app.get("/api/diag", requireAdmin, (req, res) => res.json({ storage: store.kind, ...(store.kind === "supabase" ? store.keyInfo() : {}) }));
 app.get("/", (req, res) => res.redirect("/admin"));
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
+app.get("/e/:token", (req, res) => { res.set("Cache-Control", "no-store"); res.set("Referrer-Policy", "no-referrer"); res.set("X-Robots-Tag", "noindex"); res.sendFile(path.join(__dirname, "public", "edit.html")); });
 // Admin as a phone app: manifest + service worker must live at the site root to cover /admin.
 app.get("/sw.js", (req, res) => { res.set("Cache-Control", "no-cache"); res.set("Service-Worker-Allowed", "/"); res.sendFile(path.join(__dirname, "public", "sw.js")); });
 app.get("/manifest.webmanifest", (req, res) => { res.type("application/manifest+json"); res.sendFile(path.join(__dirname, "public", "manifest.webmanifest")); });
@@ -281,10 +342,10 @@ app.get("/:slug", async (req, res, next) => {
 ${ogImg ? `<meta property="og:image" content="${esc(/^\//.test(ogImg) ? base + ogImg : ogImg)}">${d.og ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta name="twitter:card" content="${d.og ? "summary_large_image" : "summary"}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="${esc(fontLink(d.custom))}">
-<link rel="stylesheet" href="/static/card.css?v=13">
+<link rel="stylesheet" href="/static/card.css?v=14">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=13"></script>
+<script src="/static/card.js?v=14"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

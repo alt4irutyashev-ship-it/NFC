@@ -14,7 +14,7 @@
 <title>Конструктор визиток</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&family=Playfair:wght@600;700&family=Onest:wght@400;500;700;800&family=Montserrat:wght@400;500;700;800&family=Inter:wght@400;500;700;800&family=Golos+Text:wght@400;500;700;800&family=Raleway:wght@400;500;700;800&family=Nunito:wght@400;600;800&family=Oswald:wght@400;500;600&family=Exo+2:wght@400;600;800&family=Tektur:wght@400;600;800&family=Lora:wght@500;700&family=PT+Serif:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Prata&family=Yeseva+One&family=Philosopher:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=13">
+<link rel="stylesheet" href="/static/card.css?v=14">
 <script src="/static/qrcode.js"></script>
 <style>
 /* Admin classes are prefixed (abtn, apanel, clist...) because card.css styles .list/.btn/.phone/.row globally. */
@@ -430,6 +430,7 @@ details.trs .fields{padding-bottom:12px}
         <div class="grp"><h3>Шрифт имени и заголовков <small>все с казахскими буквами</small></h3><div class="tiles" id="tFont"></div></div>
         <div class="grp"><h3>Шрифт текста</h3><div class="tiles" id="tFontB"></div></div>
         <div class="grp"><h3>Выравнивание</h3><div class="tiles" id="tAlign"></div></div>
+        <div class="grp"><h3>Живой фон <small>зимой снег, к Новому году гирлянда</small></h3><div class="tiles" id="tAnim"></div></div>
         <div class="grp"><h3>Тёмная тема <small>когда на телефоне включена тёмная тема</small></h3><div class="tiles" id="tDark"></div></div>
       </section>
 
@@ -498,6 +499,23 @@ details.trs .fields{padding-bottom:12px}
           </div>
           <button type="button" class="abtn" id="cloneBtn"><svg><use href="#a-plus"/></svg>Новая визитка в таком же дизайне</button>
         </div>
+        <div class="grp" id="selfBox" hidden>
+          <h3>Ссылка для правки владельцу <small>человек сам меняет свои данные и фото, дизайн не трогает</small></h3>
+          <div class="tiles" id="tDays">
+            <button type="button" class="tile" data-v="1"><span class="gl">1</span>1 день</button>
+            <button type="button" class="tile" data-v="3"><span class="gl">3</span>3 дня</button>
+            <button type="button" class="tile on" data-v="7"><span class="gl">7</span>7 дней</button>
+            <button type="button" class="tile" data-v="30"><span class="gl">30</span>30 дней</button>
+          </div>
+          <p class="hint" id="selfState">Ссылка работает до первого сохранения или до конца срока.</p>
+          <div class="result" id="selfRes" hidden>
+            <div class="col">
+              <a class="lnk" id="selfLink" target="_blank" rel="noopener"></a>
+              <div class="arow"><button type="button" class="abtn" id="selfCopy">Скопировать</button><a class="abtn" id="selfWa" target="_blank" rel="noopener">Отправить в WhatsApp</a></div>
+            </div>
+          </div>
+          <div class="arow"><button type="button" class="abtn pri" id="selfMake"><svg><use href="#a-link"/></svg>Создать ссылку для правки</button><button type="button" class="abtn bad" id="selfOff" hidden>Отозвать</button></div>
+        </div>
         <div class="danger" id="danger" hidden>
           <span class="hint">Удалить визитку. Ссылка в метке перестанет работать.</span>
           <button type="button" class="abtn bad" id="del">Удалить</button>
@@ -525,7 +543,8 @@ details.trs .fields{padding-bottom:12px}
   </div>
 </div>
 
-<script src="/static/card.js?v=13"></script>
-<script src="/static/admin.js?v=13"></script>
+<script src="/static/card.js?v=14"></script>
+<script src="/static/kit.js?v=14"></script>
+<script src="/static/admin.js?v=14"></script>
 </body>
 </html>

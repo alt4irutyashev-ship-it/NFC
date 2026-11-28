@@ -9,7 +9,7 @@
   var img = { photo: "", logo_full: "", logo_mark: "", video: "" }, photoCut = false, posterAuto = false;
   var links = [], gallery = [], reviews = [];   // own buttons, gallery pictures, reviews
   var cu = {};                   // constructor choices, see CU_KEYS
-  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw"];
+  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw", "anim"];
   var CU_KEYS = SIMPLE_KEYS.concat(["bg1", "bg2", "order"]);
   var step = 1, cat = "min", thumbsDirty = true, allCards = [], visited = {};
   var STEPS = 9;
@@ -201,7 +201,7 @@
     $(id).setAttribute("data-prop", prop);
   }
   function fromMap(map, glyphs) { return Object.keys(map).map(function (k) { return [k, map[k], glyphs[k] || "•"]; }); }
-  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tFontB", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape", "tAlign", "tFrame", "tBar", "tBarBtns", "tLabels", "tSave", "tDark", "tLang", "tLangSw"];
+  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tFontB", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape", "tAlign", "tFrame", "tBar", "tBarBtns", "tLabels", "tSave", "tDark", "tLang", "tLangSw", "tAnim"];
   function buildTiles() {
     if ($("tIntro").childElementCount) return;
     tiles("tIntro", "intro", [SAME, ["none", "Без анимации", "—"]].concat(NFC.intros.map(function (k) { return [k, (INTRO_N[k] || [k])[0], (INTRO_N[k] || ["", "•"])[1]]; })));
@@ -217,6 +217,8 @@
     tiles("tLabels", "labels", [["", "Название и подпись", '<span class="g-row"><i style="width:22px"></i><i style="width:14px;height:4px"></i></span>'], ["short", "Только название", '<span class="g-row"><i style="width:22px"></i></span>']]);
     tiles("tSave", "save", [SAME, ["on", "Показывать", "＋"], ["off", "Скрыть", "—"]]);
     tiles("tIcons", "icons", [SAME, ["accent", "Цветом акцента", "◆"], ["mono", "Одним цветом", "◇"]]);
+    var ANIM_G = { blobs: "◍", aurora: "≋", particles: "∴", waves: "〰", stars: "✦", snow: "❄", newyear: "🎄" };
+    tiles("tAnim", "anim", [["", "Без анимации", "—"]].concat(Object.keys(NFC.anims).map(function (k) { return [k, NFC.anims[k], ANIM_G[k] || "•"]; })));
     tiles("tDark", "dark", [["", "Не включать", "☀"], ["auto", "Как на телефоне", "◐"], ["on", "Всегда тёмная", "●"]]);
     tiles("tLang", "lang", [["", "Русский", "РУС", "", "font-size:12px;font-weight:800"], ["kz", "Қазақша", "ҚАЗ", "", "font-size:12px;font-weight:800"], ["en", "English", "ENG", "", "font-size:12px;font-weight:800"]]);
     tiles("tLangSw", "langsw", [["", "Без переключателя", "—"], ["on", "Показывать на визитке", "Aa", "", "font-size:13px;font-weight:800"]]);
@@ -489,7 +491,7 @@
     template = card.template || "minimal";
     var t = tplOf(template); if (t) cat = t.cat;
     imgThumbs(); syncTpl(); thumbsDirty = true;
-    preview(true, true); showResult(card.slug);
+    preview(true, true); showResult(card.slug); selfState(d.edit);
     $("danger").hidden = !current;
   }
 
@@ -512,7 +514,7 @@
       TR_LANGS.forEach(function (lg) { TR_KEYS.forEach(function (k) { $(trId(lg, k)).value = ""; }); });
       [1, 4, 5, 6, 7].forEach(function (n) { visited[n] = true; });
       imgThumbs(); thumbsDirty = true; preview(true); showResult("");
-      $("danger").hidden = true; $("lastNote").hidden = true;
+      $("danger").hidden = true; $("lastNote").hidden = true; $("selfBox").hidden = true;
       msg("Дизайн тот же. Впишите данные нового человека.");
       renderList(); go(2);
       return;
@@ -553,34 +555,7 @@
   /* ---------- image upload: keep quality ----------
      Small enough files are stored as they are (no re-compression). Big ones are scaled down in halves with
      high-quality smoothing (sharp edges, no jaggies) to a size that is still sharp on 3x phone screens. */
-  function loadImage(file) {
-    return new Promise(function (resolve, reject) {
-      var fr = new FileReader();
-      fr.onload = function () { var im = new Image(); im.onload = function () { resolve({ im: im, url: fr.result }); }; im.onerror = reject; im.src = fr.result; };
-      fr.onerror = reject; fr.readAsDataURL(file);
-    });
-  }
-  function scaled(im, max) {
-    var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
-    var tw = Math.max(1, Math.round(w * k)), th = Math.max(1, Math.round(h * k));
-    var src = im, cw = w, ch = h;
-    while (cw / 2 >= tw && ch / 2 >= th) {          // halve step by step for a clean downscale
-      var c2 = document.createElement("canvas"); c2.width = Math.round(cw / 2); c2.height = Math.round(ch / 2);
-      var g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(src, 0, 0, c2.width, c2.height);
-      src = c2; cw = c2.width; ch = c2.height;
-    }
-    var c = document.createElement("canvas"); c.width = tw; c.height = th;
-    var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, tw, th);
-    return c;
-  }
-  function encode(c, alpha, q) {
-    if (alpha) {
-      var webp = c.toDataURL("image/webp", q);
-      if (/^data:image\/webp/.test(webp)) { var png = c.toDataURL("image/png"); return png.length <= webp.length * 1.15 ? png : webp; }
-      return c.toDataURL("image/png");
-    }
-    return c.toDataURL("image/jpeg", q);
-  }
+  var loadImage = KIT.loadImage, scaled = KIT.scaled, encode = KIT.encode;
   var LIMIT = 3600000;   // characters of base64 per image (the server accepts up to 5 MB)
   function readLogo(file, max) {
     if (/svg/.test(file.type)) return loadImage(file).then(function (r) { return r.url; });
@@ -752,68 +727,7 @@
     clearTimeout(ft); ft = setTimeout(function () { $("msg").textContent = phone() ? "" : old; $("msg").className = cls; }, 2600);
   }
   /* ---------- link preview picture (WhatsApp / Telegram): photo, name and role in the card colours ---------- */
-  function cssColor(v, fb) {
-    var el = document.createElement("i"); el.style.color = fb; el.style.color = v; document.body.appendChild(el);
-    var c = getComputedStyle(el).color; el.remove(); return c;
-  }
-  function rgbOf(c) { var m = /(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c) || [0, 255, 255, 255]; return [+m[1], +m[2], +m[3]]; }
-  function lumOf(c) { var r = rgbOf(c).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r[0] + 0.7152 * r[1] + 0.0722 * r[2]; }
-  function imgEl(src) { return new Promise(function (res) { if (!src) return res(null); var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; }); }
-  function wrapText(g, text, maxW, maxLines) {
-    var words = String(text || "").split(/\s+/).filter(Boolean), lines = [], cur = "";
-    words.forEach(function (w) { var t = cur ? cur + " " + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
-    if (cur) lines.push(cur);
-    if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] += "…"; }
-    return lines;
-  }
-  function makeOg(d) {
-    var st = $("stage"), cs = getComputedStyle(st), h1 = st.querySelector("h1");
-    var fam = h1 ? getComputedStyle(h1).fontFamily : cs.fontFamily, body = cs.fontFamily;
-    var acc = cssColor(cs.getPropertyValue("--acc").trim(), "#2f5bea"), page = cs.backgroundColor;
-    var t = tplOf(template) || {};
-    if (t.corp) acc = cssColor(d.company.c1 || "#1d3fa8", "#1d3fa8");
-    var bg = lumOf(page) < 0.25 ? page : acc, fg = lumOf(bg) > 0.45 ? "#14181f" : "#ffffff";
-    var fonts = document.fonts ? Promise.all([document.fonts.load("800 60px " + fam, d.name), document.fonts.load("500 30px " + body, d.role || "a")]).catch(function () {}) : Promise.resolve();
-    var logoSrc = d.company.logo_full || (t.preset === "halyk" ? "/static/brand/halyk-full.png" : "");
-    return Promise.all([fonts, imgEl(img.photo), imgEl(logoSrc)]).then(function (r) {
-      var W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H;
-      var g = c.getContext("2d"), ph = r[1], logo = r[2], x0 = 0;
-      g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      g.fillStyle = fg === "#ffffff" ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.05)";
-      g.beginPath(); g.arc(W - 40, -40, 300, 0, 7); g.fill();
-      if (ph) {
-        var S = 630, k = Math.max(S / ph.naturalWidth, S / ph.naturalHeight), w = ph.naturalWidth * k, hh = ph.naturalHeight * k;
-        g.save(); g.beginPath(); g.rect(0, 0, S, S); g.clip();
-        if (photoCut) { g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(0, 0, S, S); }
-        g.drawImage(ph, (S - w) / 2, photoCut ? S - hh : Math.min(0, (S - hh) * 0.25), w, hh); g.restore();
-        x0 = S;
-      } else {
-        g.fillStyle = fg === "#ffffff" ? "rgba(255,255,255,.16)" : "rgba(0,0,0,.08)";
-        g.beginPath(); g.arc(190, 315, 130, 0, 7); g.fill();
-        g.fillStyle = fg; g.font = "800 96px " + fam; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText(initials(d.name), 190, 320); g.textAlign = "left"; x0 = 380;
-      }
-      var pad = 60, x = x0 + pad, maxW = W - x - pad, y = 150;
-      if (logo) { var lh = 64, lw = Math.min(maxW, logo.naturalWidth * lh / logo.naturalHeight); g.drawImage(logo, x, 60, lw, lw * logo.naturalHeight / logo.naturalWidth); y = 200; }
-      g.textBaseline = "alphabetic"; g.fillStyle = fg;
-      var size = 64; g.font = "800 " + size + "px " + fam;
-      var lines = wrapText(g, d.name, maxW, 3);
-      while (lines.some(function (l) { return g.measureText(l).width > maxW; }) && size > 40) { size -= 4; g.font = "800 " + size + "px " + fam; lines = wrapText(g, d.name, maxW, 3); }
-      lines.forEach(function (l) { y += size * 1.08; g.fillText(l, x, y); });
-      y += 26;
-      g.globalAlpha = 0.86; g.font = "600 30px " + body;
-      wrapText(g, d.role, maxW, 2).forEach(function (l) { y += 40; g.fillText(l, x, y); });
-      var sub = [d.company.name || d.dept, d.city].filter(Boolean).join(" · ");
-      g.globalAlpha = 0.7; g.font = "500 26px " + body;
-      if (sub) wrapText(g, sub, maxW, 1).forEach(function (l) { y += 44; g.fillText(l, x, y); });
-      g.globalAlpha = 0.6; g.font = "600 24px " + body;
-      g.fillText((base.replace(/^https?:\/\//, "") + "/" + ($("slug").value.trim() || "")).slice(0, 48), x, H - 56);
-      g.globalAlpha = 1;
-      var q = 0.86, out = c.toDataURL("image/jpeg", q);
-      while (out.length > 390000 && q > 0.5) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
-      return out.length <= 390000 ? out : "";
-    }).catch(function () { return ""; });
-  }
+  function makeOg(d) { return KIT.makeOg(d, { stage: $("stage"), tpl: tplOf(template), link: base + "/" + ($("slug").value.trim() || "") }); }
 
   $("f").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -825,7 +739,7 @@
     makeOg(data).then(function (og) { data.og = og; return api("POST", "/api/cards", { slug: slug, original: current, template: template, data: data }); })
       .then(function () {
         current = slug; msg("Сохранено"); rememberDesign();
-        showResult(current); refreshList(); go(STEPS); $("danger").hidden = false;
+        showResult(current); refreshList(); go(STEPS); $("danger").hidden = false; if ($("selfBox").hidden) selfState(null);
       })
       .catch(function (err) { if (err.message === "auth") return; msg(err.message, true); if (/Ссылк|Адрес/.test(err.message)) go(STEPS); })
       .then(function () { $("save").disabled = false; });
@@ -834,6 +748,43 @@
     var b = $("del");
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Точно удалить?"; setTimeout(function () { b.dataset.sure = ""; b.textContent = "Удалить"; }, 3000); return; }
     api("DELETE", "/api/cards/" + encodeURIComponent(current)).then(function () { b.dataset.sure = ""; b.textContent = "Удалить"; blank(); refreshList(); msg("Удалено"); })
+      .catch(function (err) { if (err.message !== "auth") msg(err.message, true); });
+  };
+
+  /* ---------- edit link for the card owner ---------- */
+  var selfDays = 7;
+  function fmtDate(ms) { var d = new Date(ms); return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ", " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); }
+  function selfState(edit, url) {
+    $("selfBox").hidden = !current;
+    var on = !!(edit && edit.exp > Date.now());
+    $("selfOff").hidden = !on;
+    $("selfRes").hidden = !url;
+    $("selfMake").lastChild.textContent = on ? "Создать новую ссылку" : "Создать ссылку для правки";
+    $("selfState").textContent = on ? "Ссылка действует до " + fmtDate(edit.exp) + " или до первого сохранения." + (url ? "" : " Сам адрес хранится только у того, кому вы его отправили. Новая ссылка заменит старую.")
+      : "Ссылка работает до первого сохранения или до конца срока. Новую можно сделать в любой момент.";
+    if (url) {
+      $("selfLink").href = url; $("selfLink").textContent = url.replace(/^https?:\/\//, "");
+      $("selfWa").href = "https://wa.me/?text=" + encodeURIComponent("Здравствуйте! По этой ссылке можно самому поправить свою визитку: " + url + "\nПосле сохранения ссылка перестанет работать.");
+      $("selfCopy").onclick = function () {
+        var done = function () { $("selfCopy").textContent = "Скопировано"; setTimeout(function () { $("selfCopy").textContent = "Скопировать"; }, 1500); };
+        try { navigator.clipboard.writeText(url).then(done, function () { msg(url); }); } catch (e) { msg(url); }
+      };
+    }
+  }
+  $("tDays").addEventListener("click", function (e) {
+    var b = e.target.closest(".tile"); if (!b) return;
+    selfDays = +b.getAttribute("data-v");
+    this.querySelectorAll(".tile").forEach(function (x) { x.classList.toggle("on", x === b); });
+  });
+  $("selfMake").onclick = function () {
+    if (!current) return msg("Сначала сохраните визитку", true);
+    api("POST", "/api/cards/" + encodeURIComponent(current) + "/edit-link", { days: selfDays })
+      .then(function (j) { selfState({ exp: j.exp }, j.url); msg("Ссылка для правки готова"); })
+      .catch(function (err) { if (err.message !== "auth") msg(err.message, true); });
+  };
+  $("selfOff").onclick = function () {
+    api("DELETE", "/api/cards/" + encodeURIComponent(current) + "/edit-link")
+      .then(function () { selfState(null); msg("Ссылка отозвана"); })
       .catch(function (err) { if (err.message !== "auth") msg(err.message, true); });
   };
 
