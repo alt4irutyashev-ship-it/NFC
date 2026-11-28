@@ -42,6 +42,32 @@
     return "#" + f(r) + f(g) + f(b);
   }
 
+  /* Contrast helpers: company colours are user-chosen, so text/icon colours are derived from them. */
+  function lum(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+      .reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0);
+  }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  // Prefer white text (brand look); switch to dark only when white would be hard to read.
+  function onColor(bg) { return contrast(bg, "#ffffff") >= 3 ? "#ffffff" : "#14231d"; }
+  function ink(c1, c2) {
+    if (contrast(c1, "#ffffff") >= 4.5) return c1;
+    if (contrast(c2, "#ffffff") >= 4.5) return c2;
+    for (var k = 0.1; k < 1; k += 0.05) { var d = darken(c1, k); if (contrast(d, "#ffffff") >= 4.5) return d; }
+    return "#14231d";
+  }
+  function corpTokens(el, c1, c2) {
+    var on1 = onColor(c1), deep = ink(c1, c2);
+    el.style.setProperty("--c1", c1);
+    el.style.setProperty("--c2", c2);
+    el.style.setProperty("--on-c1", on1);
+    el.style.setProperty("--on-c2", onColor(c2));
+    el.style.setProperty("--c1-deep", deep);
+    el.style.setProperty("--c1-ink", deep);
+    el.style.setProperty("--c2-on-c1", contrast(c2, c1) >= 2.5 ? c2 : on1);
+  }
+
   function I(id, s) { s = s || 22; return '<svg width="' + s + '" height="' + s + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
 
   /* Normalise raw card data into what templates use. */
@@ -200,9 +226,7 @@
     var t = TEMPLATES.filter(function (x) { return x.id === data.template; })[0] || TEMPLATES[0];
     var p = model(data, opts.url || location.href);
     stage.className = "stage t-" + t.id + " L-" + t.L;
-    stage.style.setProperty("--c1", p.co.c1);
-    stage.style.setProperty("--c2", p.co.c2);
-    stage.style.setProperty("--c1-deep", darken(p.co.c1, 0.3));
+    corpTokens(stage, p.co.c1, p.co.c2);
     stage.innerHTML = '<div class="wrap">' + build(t, p) + "</div>";
     bindParallax(stage, t, opts);
     drawQR(stage);
@@ -216,7 +240,7 @@
       var sp = document.createElement("div");
       sp.className = "splash" + (opts.inBox ? " inbox" : "");
       sp.setAttribute("aria-hidden", "true");
-      sp.style.setProperty("--c1", p.co.c1); sp.style.setProperty("--c2", p.co.c2);
+      corpTokens(sp, p.co.c1, p.co.c2);
       sp.innerHTML = '<div class="mk logo-mark">' + (p.co.mark ? '<img src="' + esc(p.co.mark) + '" alt="">' : '<span class="corp-name">' + (p.co.name || "") + "</span>") +
         '</div><div class="bar"><i></i></div><small>Загрузка визитки</small>';
       stage.parentNode.insertBefore(sp, stage.nextSibling);

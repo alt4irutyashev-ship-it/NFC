@@ -255,8 +255,8 @@ p{margin:0}
 /* 16 Дуотон: blue/pink duotone */
 .t-duo{--bg:#14123a;--fg:#fff;--mute:#b9b4e6;--card:#1f1c52;--line:#332f74;--acc:#ff5ca8;--acc-fg:#fff;--fh:var(--f-unb);--fb:var(--f-man);--ph-bg:#2b2dff;--ph-big:#ff5ca8;--bar-bg:#14123a}
 .t-duo .ph-img{filter:grayscale(1) contrast(1.2) brightness(1.05)}
-.t-duo .ph-hero:not(.cut) .ph-img{mix-blend-mode:screen}
-.t-duo .ph-hero:not(.cut)::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,#2b2dff,#ff5ca8);mix-blend-mode:multiply;pointer-events:none}
+.t-duo .ph-hero:not(.cut):not(.nophoto) .ph-img{mix-blend-mode:screen}
+.t-duo .ph-hero:not(.cut):not(.nophoto)::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,#2b2dff,#ff5ca8);mix-blend-mode:multiply;pointer-events:none}
 .t-duo .ph-hero.cut .ph-img{filter:grayscale(1) contrast(1.2) drop-shadow(0 0 0 #000);mix-blend-mode:luminosity}
 /* 17 Лист: light, photo then a bottom sheet with a handle */
 .t-sheet{--bg:#ffffff;--fg:#16202c;--mute:#66727f;--card:#f4f7fa;--line:#e5eaf0;--acc:#2563eb;--acc-fg:#fff;--fh:var(--f-man);--fb:var(--f-man);--ph-bg:#dfe7f0;--ph-big:#2563eb;--btn-bg:#f4f7fa}
@@ -322,3 +322,44 @@ p{margin:0}
 .t-glass .ph-save{background:rgba(12,15,20,.5)}
 .t-cglass{--btn-bg:color-mix(in srgb,var(--c1-deep) 78%,transparent);--card:color-mix(in srgb,var(--c1-deep) 78%,transparent)}
 .t-cglass .ph-save{background:color-mix(in srgb,var(--c1-deep) 65%,transparent)}
+
+/* ===================== Company colours: readable with ANY chosen colours =====================
+   --on-c1 / --on-c2: text on a c1 / c2 background (white or dark, picked by contrast)
+   --c1-ink: c1 (or a darker shade) that reads on white; used for icons, buttons and text on light surfaces
+   --c2-on-c1: accent text placed on c1 (falls back to --on-c1 when c2 is too close to c1) */
+:root{--on-c1:#fff;--on-c2:#14231d;--c1-ink:#1d3fa8;--c2-on-c1:#ffb547}
+.corp-name{color:var(--c2-on-c1)}
+.splash small{color:var(--on-c1);opacity:.8}
+.splash .bar{background:color-mix(in srgb,var(--on-c1) 22%,transparent)}
+.splash .mk::after{border-color:var(--c2-on-c1)}
+.splash .bar i{background:var(--c2-on-c1)}
+/* 8 Волна */
+.t-cwave{--wa:var(--c1-ink);--gis:var(--c1-ink);--ig:var(--c1-ink);--tt:var(--c1-ink);--ic-fg:#fff}
+.L-cwave .ava{color:var(--c1-ink)}
+.L-cwave .primary{background:var(--c1-ink);color:#fff}
+/* 9 Шапка */
+.L-chead .who h1{color:var(--on-c1)}
+.L-chead .who .r{color:var(--c2-on-c1)}
+.L-chead .who .d{color:var(--on-c1);opacity:.8}
+.L-chead .call{color:var(--on-c2)}
+.L-chead .call .ph{background:var(--c1-ink);color:#fff}
+.L-chead .btn svg{color:var(--c1-ink)}
+.L-chead .sheet{border:1px solid rgba(0,0,0,.06)}
+/* 10 Бейдж */
+.L-cbadge .photo{color:var(--c1-ink)}
+.L-cbadge .r{color:var(--c1-ink)}
+.L-cbadge .idrow{color:var(--on-c2)}
+.L-cbadge .round span.c{color:var(--c1-ink)}
+.L-cbadge .round a:first-child span.c{background:var(--c1-ink);color:#fff}
+.L-cbadge .slot{background:color-mix(in srgb,var(--on-c1) 30%,transparent)}
+/* 18 Корп. Обложка */
+.t-ccover{--acc:var(--c1-ink);--acc-fg:#fff;--ph-big:var(--c2-on-c1);--wa:var(--c1-ink);--gis:var(--c1-ink);--ig:var(--c1-ink);--tt:var(--c1-ink);--ic-fg:#fff;--call-bg:var(--c1-ink);--call-fg:#fff}
+.t-ccover .ph-hero.nophoto .ph-title,.t-ccover .ph-hero.cut .ph-title{color:#fff}
+.t-ccover .ph-ini{color:var(--on-c1)}
+/* 19 Корп. Лист */
+.t-csheet{--acc:var(--c1-ink);--acc-fg:#fff;--ph-big:var(--c2-on-c1);--wa:var(--c1-ink);--gis:var(--c1-ink);--ig:var(--c1-ink);--tt:var(--c1-ink);--ic-fg:#fff;--call-bg:var(--c2);--call-fg:var(--on-c2)}
+.t-csheet .ph-ini{color:var(--on-c1)}
+.t-csheet .ph-hero.nophoto .ph-fade{background:linear-gradient(to bottom,transparent,var(--c1) 60%)}
+.t-csheet .ph-hero.nophoto .ph-title{color:var(--on-c1)}
+/* 20 Корп. Стекло */
+.t-cglass{--acc:var(--c2);--acc-fg:var(--on-c2);--call-bg:var(--c2);--call-fg:var(--on-c2)}
