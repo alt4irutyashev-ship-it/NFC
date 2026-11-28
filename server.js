@@ -24,7 +24,9 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 const baseUrl = (req) => PUBLIC_URL || req.protocol + "://" + req.get("host");
 
 function requireAdmin(req, res, next) {
-  const given = Buffer.from(String(req.get("x-admin-key") || ""));
+  let raw = String(req.get("x-admin-key") || "");
+  try { raw = decodeURIComponent(raw); } catch { raw = ""; }
+  const given = Buffer.from(raw);
   const want = Buffer.from(ADMIN_PASSWORD);
   if (!ADMIN_PASSWORD || given.length !== want.length || !crypto.timingSafeEqual(given, want)) {
     return res.status(401).json({ error: "Неверный пароль" });

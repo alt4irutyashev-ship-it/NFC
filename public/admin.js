@@ -12,7 +12,7 @@
   function api(method, url, body) {
     return fetch(url, {
       method: method,
-      headers: { "Content-Type": "application/json", "x-admin-key": key },
+      headers: { "Content-Type": "application/json", "x-admin-key": encodeURIComponent(key) },
       body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
