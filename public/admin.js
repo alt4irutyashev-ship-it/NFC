@@ -6,7 +6,7 @@
   var base = location.origin;
   var current = null; // slug being edited (null = new)
   var template = "minimal";
-  var img = { photo: "", logo_full: "", logo_mark: "" };
+  var img = { photo: "", logo_full: "", logo_mark: "" }, photoCut = false;
   var FIELDS = ["name", "role", "city", "dept", "tag", "phone", "whatsapp", "gis", "addr", "instagram", "tiktok"];
 
   function api(method, url, body) {
@@ -62,7 +62,7 @@
 
   /* ---------- templates ---------- */
   $("tpls").innerHTML = NFC.templates.map(function (t, i) {
-    return '<button type="button" data-t="' + t.id + '" class="' + (t.corp ? "corp" : "") + '">' + (i + 1) + " · " + t.n + "</button>";
+    return (i === 0 ? '<span class="sep">Классические</span>' : i === 10 ? '<span class="sep">С большим фото сверху</span>' : "") + '<button type="button" data-t="' + t.id + '" class="' + (t.corp ? "corp" : "") + '">' + (i + 1) + " · " + t.n + "</button>";
   }).join("");
   $("tpls").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
@@ -79,7 +79,7 @@
   function collect() {
     var d = {};
     FIELDS.forEach(function (f) { d[f] = $(f).value.trim(); });
-    d.photo = img.photo;
+    d.photo = img.photo; d.photo_cut = photoCut;
     d.company = { name: $("coName").value.trim(), logo_full: img.logo_full, logo_mark: img.logo_mark, c1: $("c1").value, c2: $("c2").value };
     return d;
   }
@@ -89,7 +89,7 @@
     var co = d.company || {};
     $("coName").value = co.name || "";
     $("c1").value = co.c1 || "#009772"; $("c2").value = co.c2 || "#ffd150";
-    img = { photo: d.photo || "", logo_full: co.logo_full || "", logo_mark: co.logo_mark || "" };
+    img = { photo: d.photo || "", logo_full: co.logo_full || "", logo_mark: co.logo_mark || "" }; photoCut = !!d.photo_cut;
     $("slug").value = card.slug || "";
     template = card.template || "minimal";
     thumbs(); syncTpl(); preview(); showResult(card.slug);
@@ -143,10 +143,34 @@
       readImage(f, max, type).then(function (u) { img[field] = u; thumbs(); preview(); }).catch(function () { msg("Не удалось прочитать картинку", true); });
     });
   }
-  bindFile("photo", "photo", 480, "image/jpeg");
+  $("photo").addEventListener("change", function () {
+    var f = this.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        var g = c.getContext("2d"); g.drawImage(im, 0, 0, c.width, c.height);
+        // Transparent corners = photo without background -> "cover" effect (name behind the person).
+        var cut = false;
+        try {
+          var a = g.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height, pts = [[2, 2], [w - 3, 2], [2, Math.round(h / 2)], [w - 3, Math.round(h / 2)]];
+          cut = pts.every(function (p) { return a[(p[1] * w + p[0]) * 4 + 3] < 20; });
+        } catch (e) {}
+        photoCut = cut;
+        img.photo = cut ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.82);
+        if (img.photo.length > 1400000) { var k2 = 0.7; c.width *= k2; c.height *= k2; g.drawImage(im, 0, 0, c.width, c.height); img.photo = cut ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.8); }
+        $("photoNote").textContent = cut ? "Фото без фона: имя встанет за спиной человека." : "Обычное фото. Для эффекта «имя за спиной» загрузите PNG без фона.";
+        thumbs(); preview();
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(f);
+  });
   bindFile("logoFull", "logo_full", 640, "image/png");
   bindFile("logoMark", "logo_mark", 320, "image/png");
-  $("photoClear").onclick = function () { img.photo = ""; $("photo").value = ""; thumbs(); preview(); };
+  $("photoClear").onclick = function () { img.photo = ""; photoCut = false; $("photoNote").textContent = ""; $("photo").value = ""; thumbs(); preview(); };
 
   /* ---------- preview ---------- */
   var pt;
@@ -154,7 +178,7 @@
     clearTimeout(pt);
     pt = setTimeout(function () {
       var data = collect(); data.template = template;
-      NFC.render($("stage"), data, { url: base + "/" + ($("slug").value.trim() || "imya"), inBox: true });
+      NFC.render($("stage"), data, { url: base + "/" + ($("slug").value.trim() || "imya"), inBox: true, scroller: $("scroll") });
       $("scroll").scrollTop = 0;
     }, 150);
   }

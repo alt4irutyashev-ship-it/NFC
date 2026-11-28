@@ -180,3 +180,102 @@ p{margin:0}
 .stage.t-chead .note{color:#fff}
 
 @media (prefers-reduced-motion:reduce){.rise,.splash .mk,.splash .mk::after,.splash .bar i{animation:none!important}.splash .bar i{width:100%}}
+
+/* ===================== PHOTO LAYOUT (templates 11–20) =====================
+   Full-bleed photo at the top of the screen, content scrolls over it.
+   With a cut-out photo (PNG without background) the big first name sits BEHIND the person. */
+.L-photo{padding:0!important;
+  --ph-bg:#e8edf2; --ph-big:#121820; --ph-title:#fff; --ph-fade:var(--bg);
+  --btn-bg:var(--card); --btn-fg:var(--fg); --call-bg:var(--acc); --call-fg:var(--acc-fg); --bar-bg:var(--card)}
+.L-photo .wrap{max-width:480px;gap:0;min-height:100%}
+.ph-hero{position:relative;height:calc(var(--vh,100vh) * .66);min-height:420px;max-height:760px;overflow:hidden;isolation:isolate;background:var(--ph-bg)}
+.ph-bg{position:absolute;inset:0;background:var(--ph-bg);z-index:0}
+.ph-big{position:absolute;left:0;right:0;top:15%;text-align:center;font:800 90px/0.9 var(--fh);letter-spacing:-.02em;color:var(--ph-big);z-index:1;white-space:nowrap;will-change:transform;display:none}
+.ph-hero.cut .ph-big,.ph-hero.nophoto .ph-big{display:block}
+.ph-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;z-index:2;will-change:transform;max-width:none}
+.ph-hero.cut .ph-img{object-fit:contain;object-position:50% 100%;top:8%;height:92%}
+.ph-ini{position:absolute;inset:0;display:grid;place-items:center;padding-top:22%;font:800 120px var(--fh);color:var(--ph-big);opacity:.12;z-index:2}
+.ph-hero.nophoto .ph-big{opacity:1}
+.ph-fade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--ph-fade) 55%,transparent) 45%,var(--ph-fade));z-index:3;pointer-events:none}
+.ph-title{position:absolute;left:0;right:0;bottom:30px;padding:0 max(20px,env(safe-area-inset-left,0px));z-index:4;color:var(--ph-title);display:flex;flex-direction:column;gap:4px}
+.ph-title h1{font:800 34px/1.05 var(--fh);letter-spacing:-.01em}
+.ph-role{font:600 12px var(--fb);letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.ph-sub{font-size:14px;opacity:.8}
+.ph-logo{position:absolute;top:calc(18px + env(safe-area-inset-top,0px));left:20px;z-index:5}
+.ph-logo img,.ph-logo svg{height:40px;width:auto;display:block}
+.ph-body{position:relative;z-index:5;background:var(--bg);padding:6px max(16px,env(safe-area-inset-left,0px)) 24px;display:flex;flex-direction:column;gap:12px}
+.ph-handle{display:none}
+.ph-call{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--call-bg);color:var(--call-fg);border-radius:20px;padding:14px 14px 14px 20px}
+.ph-call small{display:block;font-size:12px;font-weight:700;opacity:.75;letter-spacing:.04em}
+.ph-call b{font:800 22px var(--fh);font-variant-numeric:tabular-nums}
+.ph-call .r{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--call-fg) 16%,transparent)}
+.ph-list{display:flex;flex-direction:column;gap:8px}
+.ph-btn{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:var(--btn-bg);color:var(--btn-fg);border:1px solid var(--line);min-height:44px}
+.ph-btn .txt{flex:1;min-width:0}
+.ph-btn .txt b{display:block;font-size:16px}
+.ph-btn .txt span{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-btn .chev{color:var(--mute);flex:none}
+.ph-save{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px;border-radius:18px;border:1.5px dashed var(--line);font-weight:700;color:var(--fg)}
+.L-photo .share{background:var(--btn-bg)}
+.ph-bar{position:sticky;bottom:0;z-index:20;display:flex;gap:8px;padding:10px max(12px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bar-bg) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.ph-bar a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:16px;font-weight:700;font-size:15px}
+.ph-bar .b1{background:var(--call-bg);color:var(--call-fg)}
+.ph-bar .b2{background:#25a95a;color:#fff}
+
+/* 11 Обложка: magazine cover, cool grey, giant name behind the person */
+.t-cover{--bg:#eef1f4;--fg:#10161d;--mute:#5f6a77;--card:#fff;--line:#dce2e8;--acc:#10161d;--acc-fg:#fff;--fh:var(--f-unb);--fb:var(--f-man);--ph-bg:#d9e0e7;--ph-big:#10161d}
+.t-cover .ph-hero:not(.cut):not(.nophoto) .ph-title{color:#fff}
+.t-cover .ph-hero.cut .ph-title,.t-cover .ph-hero.nophoto .ph-title{color:var(--fg)}
+/* 12 Кино: black, cinematic fade, amber accent */
+.t-cinema{--bg:#0a0a0b;--fg:#f4f1ea;--mute:#9a968e;--card:#151517;--line:#26262a;--acc:#f5b301;--acc-fg:#0a0a0b;--fh:var(--f-unb);--fb:var(--f-man);--ph-bg:#1a1a1d;--ph-big:#f5b301}
+.t-cinema .ph-img{filter:contrast(1.08) saturate(.9)}
+.t-cinema .ph-title h1{font-size:38px}
+/* 13 Стекло / 20 Корп. Стекло: photo stays put, glass cards slide over it */
+.t-glass,.t-cglass{--bg:#0e1116;--fg:#fff;--mute:rgba(255,255,255,.72);--card:rgba(255,255,255,.12);--line:rgba(255,255,255,.22);--acc:#fff;--acc-fg:#0e1116;--fh:var(--f-man);--fb:var(--f-man);--ph-bg:#2a3340;--ph-big:#fff;--btn-bg:rgba(255,255,255,.12);--bar-bg:#0e1116}
+.t-glass .ph-hero,.t-cglass .ph-hero{position:sticky;top:0;height:var(--vh,100vh);max-height:none;min-height:0}
+.t-glass .ph-fade,.t-cglass .ph-fade{height:70%;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.55))}
+.t-glass .ph-title,.t-cglass .ph-title{bottom:auto;top:calc(var(--vh,100vh) * .5)}
+.t-glass .ph-body,.t-cglass .ph-body{background:transparent;margin-top:calc(var(--vh,100vh) * -0.3)}
+.t-glass .ph-btn,.t-cglass .ph-btn,.t-glass .share,.t-cglass .share,.t-glass .ph-save,.t-cglass .ph-save{-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.t-glass .ph-save,.t-cglass .ph-save{background:rgba(255,255,255,.08)}
+.t-glass .copy,.t-cglass .copy{color:#fff}
+.t-cglass{--card:color-mix(in srgb,var(--c1) 40%,transparent);--btn-bg:color-mix(in srgb,var(--c1) 45%,rgba(255,255,255,.08));--acc:var(--c2);--acc-fg:var(--c1-deep);--call-bg:var(--c2);--call-fg:var(--c1-deep)}
+/* 14 Закат: warm gradient behind the person */
+.t-sunset{--bg:#fff8f3;--fg:#2a1610;--mute:#8a6457;--card:#fff;--line:#f1dfd3;--acc:#ff6a3d;--acc-fg:#fff;--fh:var(--f-rub);--fb:var(--f-man);--ph-big:rgba(255,255,255,.92)}
+.t-sunset .ph-bg{background:linear-gradient(170deg,#ff6a3d 0%,#ff9a5a 45%,#ffd29a 100%)}
+.t-sunset .ph-hero.cut .ph-title,.t-sunset .ph-hero.nophoto .ph-title{color:var(--fg)}
+.t-sunset .ph-body{border-radius:28px 28px 0 0;margin-top:-26px;padding-top:22px}
+/* 15 Монохром: b/w photo, red accent, sharp */
+.t-mono{--bg:#f3f3f3;--fg:#111;--mute:#6b6b6b;--card:#fff;--line:#dedede;--acc:#e63322;--acc-fg:#fff;--r:6px;--fh:var(--f-unb);--fb:var(--f-man);--ph-bg:#cfcfcf;--ph-big:#e63322}
+.t-mono .ph-img{filter:grayscale(1) contrast(1.15)}
+.t-mono .ph-btn,.t-mono .ph-call,.t-mono .ph-save,.t-mono .ph-bar a,.t-mono .share{border-radius:6px}
+.t-mono .ic{background:#111!important}
+.t-mono .ph-title h1{font-weight:400;font-size:36px;text-transform:uppercase;letter-spacing:.01em}
+.t-mono .ph-hero.cut .ph-title,.t-mono .ph-hero.nophoto .ph-title{color:var(--fg)}
+/* 16 Дуотон: blue/pink duotone */
+.t-duo{--bg:#14123a;--fg:#fff;--mute:#b9b4e6;--card:#1f1c52;--line:#332f74;--acc:#ff5ca8;--acc-fg:#fff;--fh:var(--f-unb);--fb:var(--f-man);--ph-bg:#2b2dff;--ph-big:#ff5ca8;--bar-bg:#14123a}
+.t-duo .ph-img{filter:grayscale(1) contrast(1.2) brightness(1.05)}
+.t-duo .ph-hero:not(.cut) .ph-img{mix-blend-mode:screen}
+.t-duo .ph-hero:not(.cut)::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(160deg,#2b2dff,#ff5ca8);mix-blend-mode:multiply;pointer-events:none}
+.t-duo .ph-hero.cut .ph-img{filter:grayscale(1) contrast(1.2) drop-shadow(0 0 0 #000);mix-blend-mode:luminosity}
+/* 17 Лист: light, photo then a bottom sheet with a handle */
+.t-sheet{--bg:#ffffff;--fg:#16202c;--mute:#66727f;--card:#f4f7fa;--line:#e5eaf0;--acc:#2563eb;--acc-fg:#fff;--fh:var(--f-man);--fb:var(--f-man);--ph-bg:#dfe7f0;--ph-big:#2563eb;--btn-bg:#f4f7fa}
+.t-sheet .ph-body,.t-csheet .ph-body{border-radius:30px 30px 0 0;margin-top:-30px;padding-top:12px;box-shadow:0 -10px 30px rgba(0,0,0,.12)}
+.t-sheet .ph-handle,.t-csheet .ph-handle{display:block;width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 8px}
+.t-sheet .ph-title,.t-csheet .ph-title{bottom:52px}
+.t-sheet .ph-hero.cut .ph-title,.t-sheet .ph-hero.nophoto .ph-title{color:var(--fg)}
+/* 18 Корп. Обложка */
+.t-ccover{--bg:#fff;--fg:#14231d;--mute:#5d6b66;--card:#fff;--line:#e1e9e5;--acc:var(--c1);--acc-fg:#fff;--fh:var(--f-unb);--fb:var(--f-man);--ph-big:var(--c2);--ic-fg:#fff;--wa:var(--c1);--gis:var(--c1);--ig:var(--c1);--tt:var(--c1);--call-bg:var(--c1);--call-fg:#fff}
+.t-ccover .ph-bg{background:radial-gradient(120% 80% at 50% 10%,color-mix(in srgb,var(--c1) 70%,#fff) 0%,var(--c1) 55%,var(--c1-deep) 100%)}
+.t-ccover .ph-fade{background:linear-gradient(to bottom,transparent,var(--c1-deep))}
+.t-ccover .ph-body{border-top:6px solid var(--c2)}
+/* 19 Корп. Лист */
+.t-csheet{--bg:#fff;--fg:#14231d;--mute:#5d6b66;--card:#f1f5f3;--line:#e1e9e5;--acc:var(--c1);--acc-fg:#fff;--fh:var(--f-man);--fb:var(--f-man);--ph-bg:var(--c1);--ph-big:var(--c2);--btn-bg:#f1f5f3;--ic-fg:#fff;--wa:var(--c1);--gis:var(--c1);--ig:var(--c1);--tt:var(--c1);--call-bg:var(--c2);--call-fg:var(--c1-deep)}
+.t-csheet .ph-logo{left:auto;right:20px;background:color-mix(in srgb,var(--c1) 75%,transparent);padding:8px 12px;border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.t-csheet .ph-handle{background:var(--c2)}
+/* Normal (not cut-out) photo: a dark scrim keeps the white title readable on any template */
+.ph-hero:not(.cut):not(.nophoto) .ph-fade{height:60%;background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.42) 50%,rgba(0,0,0,.5) 82%,var(--ph-fade) 100%)}
+.ph-hero:not(.cut):not(.nophoto) .ph-title{color:#fff!important;bottom:44px}
+.t-sheet .ph-hero:not(.cut):not(.nophoto) .ph-title,.t-csheet .ph-hero:not(.cut):not(.nophoto) .ph-title,.t-sunset .ph-hero:not(.cut):not(.nophoto) .ph-title{bottom:60px}
+.t-csheet .ph-hero.cut .ph-title,.t-csheet .ph-hero.nophoto .ph-title{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.ph-img,.ph-big{transform:none!important}}

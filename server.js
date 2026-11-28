@@ -8,7 +8,8 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
 const QR_LIB = "/static/qrcode.js";
-const TEMPLATES = ["minimal", "oyu", "tiles", "graphite", "pastel", "step", "neon", "cwave", "chead", "cbadge"];
+const TEMPLATES = ["minimal", "oyu", "tiles", "graphite", "pastel", "step", "neon", "cwave", "chead", "cbadge",
+  "cover", "cinema", "glass", "sunset", "mono", "duo", "sheet", "ccover", "csheet", "cglass"];
 const RESERVED = new Set(["admin", "api", "static", "favicon.ico", "robots.txt", "health"]);
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$/;
 
@@ -17,7 +18,7 @@ console.log("Storage:", store.kind);
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "4mb" }));
-app.use("/static", express.static(path.join(__dirname, "public"), { maxAge: "1h" }));
+app.use("/static", express.static(path.join(__dirname, "public"), { maxAge: 0 }));
 app.get("/static/qrcode.js", (req, res) => res.sendFile(require.resolve("qrcode-generator/qrcode.js")));
 
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -49,7 +50,7 @@ function cleanCard(body) {
     name: str(d.name, 80), role: str(d.role, 120), dept: str(d.dept, 160), city: str(d.city, 60),
     addr: str(d.addr, 160), tag: str(d.tag, 60), phone: str(d.phone, 30), whatsapp: str(d.whatsapp, 30),
     gis: /^https?:\/\//i.test(str(d.gis, 400)) ? str(d.gis, 400) : "",
-    instagram: str(d.instagram, 120), tiktok: str(d.tiktok, 120), photo: img(d.photo),
+    instagram: str(d.instagram, 120), tiktok: str(d.tiktok, 120), photo: img(d.photo), photo_cut: !!d.photo_cut && !!img(d.photo),
     company: { name: str(co.name, 80), logo_full: img(co.logo_full), logo_mark: img(co.logo_mark), c1: hex(co.c1), c2: hex(co.c2) }
   };
   if (!data.name) throw new Error("Укажите имя");
@@ -85,6 +86,33 @@ app.get("/api/diag", requireAdmin, (req, res) => res.json({ storage: store.kind,
 app.get("/", (req, res) => res.redirect("/admin"));
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
 
+/* "Save contact": a vCard the phone opens straight into its address book. */
+app.get("/:slug.vcf", async (req, res, next) => {
+  const slug = String(req.params.slug).toLowerCase();
+  if (!SLUG_RE.test(slug)) return res.status(404).end();
+  try {
+    const card = await store.get(slug);
+    if (!card) return res.status(404).end();
+    const d = card.data, v = (x) => String(x || "").replace(/([,;\\])/g, "\\$1").replace(/\r?\n/g, " ");
+    const parts = String(d.name || "").trim().split(/\s+/);
+    const tel = String(d.phone || "").replace(/[^\d+]/g, "");
+    const lines = ["BEGIN:VCARD", "VERSION:3.0",
+      "N:" + v(parts.slice(1).join(" ")) + ";" + v(parts[0]) + ";;;", "FN:" + v(d.name)];
+    if (d.role) lines.push("TITLE:" + v(d.role));
+    const org = (d.company && d.company.name) || "";
+    if (org) lines.push("ORG:" + v(org));
+    if (tel) lines.push("TEL;TYPE=CELL:" + tel);
+    if (d.addr || d.city) lines.push("ADR;TYPE=WORK:;;" + v(d.addr) + ";" + v(d.city) + ";;;");
+    lines.push("URL:" + baseUrl(req) + "/" + slug);
+    const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(d.photo || "");
+    if (m && m[2].length < 400000) lines.push("PHOTO;ENCODING=b;TYPE=" + m[1].toUpperCase() + ":" + m[2]);
+    lines.push("END:VCARD");
+    res.set("Content-Type", "text/vcard; charset=utf-8");
+    res.set("Content-Disposition", 'attachment; filename="' + slug + '.vcf"');
+    res.send(lines.join("\r\n"));
+  } catch (e) { next(e); }
+});
+
 app.get("/:slug", async (req, res, next) => {
   const slug = String(req.params.slug).toLowerCase();
   if (!SLUG_RE.test(slug)) return res.status(404).send(notFound());
@@ -103,11 +131,11 @@ app.get("/:slug", async (req, res, next) => {
 <meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(d.role)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/static/card.css">
+<link rel="stylesheet" href="/static/card.css?v=4">
 <script src="${QR_LIB}"></script>
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js"></script>
+<script src="/static/card.js?v=4"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }
