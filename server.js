@@ -54,11 +54,16 @@ function cleanCard(body) {
   // Constructor settings (all optional; unknown values are dropped).
   const cu = d.custom || {}, pick = (v, list) => (list.includes(v) ? v : "");
   data.custom = {
-    intro: pick(cu.intro, ["none", "stack", "blur", "nfc", "curtain", "ink", "ring", "wipe", "counter", "type", "logo"]),
+    intro: pick(cu.intro, ["none", "stack", "blur", "zoom", "slide", "flip", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "dots", "logo"]),
     layout: pick(cu.layout, ["list", "frame", "bento", "hero", "photo", "cwave", "chead", "cbadge"]),
     bg: pick(cu.bg, ["solid", "gradient", "pattern", "photo"]), bg1: hex(cu.bg1), bg2: hex(cu.bg2),
     accent: hex(cu.accent), font: pick(cu.font, ["manrope", "unbounded", "rubik", "playfair", "mono"]),
-    icons: pick(cu.icons, ["accent", "mono"])
+    icons: pick(cu.icons, ["accent", "mono"]),
+    photo: pick(cu.photo, ["circle", "square", "left", "xl", "big", "bg", "none"]),
+    logo: pick(cu.logo, ["left", "center", "right", "bottom", "none"]),
+    shape: pick(cu.shape, ["soft", "pill", "square", "cards", "outline", "shadow"]),
+    icshape: pick(cu.icshape, ["round", "square", "plain", "outline"]),
+    order: Array.isArray(cu.order) ? cu.order.filter((k, i, a) => ["wa", "gis", "ig", "tt", "mail"].includes(k) && a.indexOf(k) === i) : []
   };
   if (data.email && !data.email.includes("@")) data.email = "";
   if (!data.name) throw new Error("Укажите имя");
@@ -93,6 +98,9 @@ app.get("/health", (req, res) => res.send("ok"));
 app.get("/api/diag", requireAdmin, (req, res) => res.json({ storage: store.kind, ...(store.kind === "supabase" ? store.keyInfo() : {}) }));
 app.get("/", (req, res) => res.redirect("/admin"));
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
+// Admin as a phone app: manifest + service worker must live at the site root to cover /admin.
+app.get("/sw.js", (req, res) => { res.set("Cache-Control", "no-cache"); res.set("Service-Worker-Allowed", "/"); res.sendFile(path.join(__dirname, "public", "sw.js")); });
+app.get("/manifest.webmanifest", (req, res) => { res.type("application/manifest+json"); res.sendFile(path.join(__dirname, "public", "manifest.webmanifest")); });
 
 /* "Save contact": a vCard the phone opens straight into its address book. */
 app.get("/:slug.vcf", async (req, res, next) => {
@@ -140,10 +148,10 @@ app.get("/:slug", async (req, res, next) => {
 <meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(d.role)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=10">
+<link rel="stylesheet" href="/static/card.css?v=11">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=10"></script>
+<script src="/static/card.js?v=11"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

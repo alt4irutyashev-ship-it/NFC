@@ -1,16 +1,22 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var KEY = "nfc-admin-key";
+  var KEY = "nfc-admin-key", LAST = "nfc-last-design";
   var key = "";
-  try { key = sessionStorage.getItem(KEY) || ""; } catch (e) {}
+  try { key = sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || ""; } catch (e) {}
   var base = location.origin;
   var current = null;           // slug being edited (null = new card)
   var template = "minimal";
   var img = { photo: "", logo_full: "", logo_mark: "" }, photoCut = false;
-  var cu = {};                   // constructor overrides: intro, layout, bg, bg1, bg2, accent, font, icons
-  var step = 1, cat = "min", thumbsDirty = true, allCards = [];
+  var cu = {};                   // constructor choices, see CU_KEYS
+  var CU_KEYS = ["intro", "layout", "bg", "bg1", "bg2", "accent", "font", "icons", "photo", "logo", "shape", "icshape", "order"];
+  var step = 1, cat = "min", thumbsDirty = true, allCards = [], visited = {};
+  var STEPS = 8;
   var FIELDS = ["name", "role", "city", "dept", "tag", "phone", "whatsapp", "gis", "addr", "instagram", "tiktok", "email"];
+  var SAMPLE = { name: "Айгерим Сапарова", role: "Дизайнер интерьеров", city: "Алматы", phone: "+7 701 234 56 78",
+    gis: "https://2gis.kz/almaty", addr: "пр. Абая, 150", instagram: "@aigerim.interior", tiktok: "@aigerim.design" };
   var phone = function () { return matchMedia("(max-width:820px)").matches; };
+  function store(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   function api(method, url, body) {
     return fetch(url, {
@@ -26,15 +32,15 @@
     });
   }
 
-  /* ---------- login ---------- */
+  /* ---------- login (remembered on this device, so the home-screen app opens straight away) ---------- */
   function showLogin(err) { $("app").hidden = true; $("login").hidden = false; $("loginErr").textContent = err || ""; }
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
     key = $("pw").value;
-    try { sessionStorage.setItem(KEY, key); } catch (err) {}
+    try { sessionStorage.setItem(KEY, key); localStorage.setItem(KEY, key); } catch (err) {}
     start();
   });
-  $("logout").onclick = function () { key = ""; try { sessionStorage.removeItem(KEY); } catch (e) {} showLogin(); };
+  $("logout").onclick = function () { key = ""; try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} showLogin(); };
 
   function start() {
     api("GET", "/api/cards").then(function (j) {
@@ -42,31 +48,50 @@
       $("login").hidden = true; $("app").hidden = false;
       $("base").textContent = base.replace(/^https?:\/\//, "") + "/";
       allCards = j.cards || []; renderList();
-      buildTiles();
+      buildSteps(); buildTiles();
       if (!current) blank();
     }).catch(function (e) { if (e.message !== "auth") showLogin(e.message); });
   }
 
   /* ---------- steps ---------- */
+  function buildSteps() {
+    if ($("steps").childElementCount) return;
+    $("steps").innerHTML = Array.prototype.map.call(document.querySelectorAll(".step"), function (s) {
+      var n = s.getAttribute("data-step");
+      return '<button type="button" data-s="' + n + '"><b>' + n + "</b>" + s.getAttribute("data-name") + "</button>";
+    }).join("");
+  }
   function go(n) {
-    step = n;
-    document.querySelectorAll("#steps button").forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-s") === n); });
-    document.querySelectorAll(".step").forEach(function (s) { s.hidden = +s.getAttribute("data-step") !== n; });
-    $("nextBtn").hidden = n === 3;
-    if (n === 2 && thumbsDirty) drawThumbs();
-    if (n === 3 && !$("slug").value.trim()) $("slug").placeholder = slugify($("name").value) || "aigerim";
-    var top = $("f").getBoundingClientRect().top + window.scrollY - (phone() ? 56 : 80);
-    if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    step = Math.max(1, Math.min(STEPS, n));
+    visited[step] = true;
+    document.querySelectorAll("#steps button").forEach(function (b) {
+      var s = +b.getAttribute("data-s");
+      b.classList.toggle("on", s === step);
+      b.classList.toggle("done", s !== step && !!visited[s]);
+    });
+    document.querySelectorAll(".step").forEach(function (s) { s.hidden = +s.getAttribute("data-step") !== step; });
+    $("prog").style.width = Math.round(step / STEPS * 100) + "%";
+    $("nextBtn").hidden = step === STEPS;
+    $("backBtn").disabled = step === 1;
+    $("nextBtn").textContent = step === STEPS - 1 ? "К ссылке" : "Далее";
+    if (step === 1 && thumbsDirty) drawThumbs();
+    if (step === 7) drawOrder();
+    if (step === STEPS && !$("slug").value.trim()) $("slug").placeholder = slugify($("name").value) || "aigerim";
+    var on = $("steps").querySelector(".on"), bar = $("steps");
+    if (on) bar.scrollTo({ left: on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+    var f = $("f"), top = f.getBoundingClientRect().top + window.scrollY - (phone() ? 0 : 70);
+    if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top) });
   }
   $("steps").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) go(+b.getAttribute("data-s")); });
-  $("nextBtn").onclick = function () { go(Math.min(3, step + 1)); };
+  $("nextBtn").onclick = function () { go(step + 1); };
+  $("backBtn").onclick = function () { go(step - 1); };
 
   /* ---------- card list (drawer on small screens) ---------- */
   function initials(n) { return String(n || "?").trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ""; }).join("").toUpperCase() || "?"; }
   function renderList() {
     var ul = $("cardList"), q = $("search").value.trim().toLowerCase();
     var list = allCards.filter(function (c) { return !q || (String(c.name || "") + " " + c.slug).toLowerCase().indexOf(q) >= 0; });
-    if (!allCards.length) { ul.innerHTML = '<li class="empty">Пока нет визиток. Заполните форму и нажмите «Сохранить».</li>'; return; }
+    if (!allCards.length) { ul.innerHTML = '<li class="empty">Пока нет визиток. Пройдите шаги и нажмите «Сохранить».</li>'; return; }
     if (!list.length) { ul.innerHTML = '<li class="empty">Ничего не найдено.</li>'; return; }
     ul.innerHTML = "";
     list.forEach(function (c) {
@@ -87,15 +112,12 @@
   $("listClose").onclick = closeList;
   $("scrim").onclick = closeList;
 
-  /* ---------- templates: category tabs + live thumbnails ---------- */
+  /* ---------- step 1: templates as live thumbnails ---------- */
   function tplOf(id) { return NFC.templates.filter(function (x) { return x.id === id; })[0]; }
-  function drawCats() {
-    $("cats").innerHTML = NFC.cats.map(function (c) { return '<button type="button" role="tab" data-c="' + c.id + '" class="' + (c.id === cat ? "on" : "") + '">' + c.n + "</button>"; }).join("");
-  }
   function drawThumbs() {
     thumbsDirty = false;
-    drawCats();
-    var box = $("thumbs"), data = collect();
+    $("cats").innerHTML = NFC.cats.map(function (c) { return '<button type="button" role="tab" data-c="' + c.id + '" class="' + (c.id === cat ? "on" : "") + '">' + c.n + "</button>"; }).join("");
+    var box = $("thumbs"), data = previewData();
     data.custom = { intro: "none" };
     box.innerHTML = "";
     NFC.templates.filter(function (t) { return t.cat === cat; }).forEach(function (t, i) {
@@ -104,7 +126,7 @@
       b.innerHTML = '<span class="win"><span class="mini"><main class="stage"></main></span></span><span></span>';
       b.lastChild.textContent = (i + 1) + ". " + t.n;
       box.appendChild(b);
-      var win = b.firstChild, mini = win.firstChild, st = mini.firstChild;
+      var mini = b.firstChild.firstChild, st = mini.firstChild;
       var d = {}; for (var k in data) d[k] = data[k]; d.template = t.id;
       try { NFC.render(st, d, { url: base + "/imya", inBox: true, scroller: mini }); } catch (e) {}
       st.querySelectorAll(".rise").forEach(function (el) { el.style.animation = "none"; });
@@ -124,52 +146,84 @@
     template = b.getAttribute("data-t");
     document.querySelectorAll("#thumbs .thumb").forEach(function (x) { x.classList.toggle("on", x === b); });
     syncTpl(); preview(true, true);
-    if (phone()) flash("Шаблон: " + tplOf(template).n + ". Нажмите «Превью», чтобы посмотреть.");
+    flash("Шаблон «" + tplOf(template).n + "» выбран");
   });
   function syncTpl() {
     var t = tplOf(template) || NFC.templates[0];
     template = t.id;
-    $("corpbox").hidden = !t.corp;
     $("halykNote").hidden = t.preset !== "halyk";
     $("coColors").hidden = t.preset === "halyk";
+    $("logoSub").textContent = t.corp ? "Логотип и цвета компании для этого шаблона." : "Необязательно. Если загрузить логотип и выбрать место, он появится на визитке.";
   }
 
-  /* ---------- constructor tiles ---------- */
-  var INTRO_N = { stack: ["Плавно", "↑"], blur: ["Из размытия", "◌"], nfc: ["NFC-волна", ")))"], curtain: ["Шторка", "▤"], ink: ["Клякса", "●"],
-    ring: ["Кольцо", "◯"], wipe: ["Полоса", "▶"], counter: ["Счётчик", "%"], type: ["Печать имени", "Аа|"], logo: ["Логотип", "★"] };
+  /* ---------- tiles ---------- */
+  var INTRO_N = { stack: ["Плавно", "↑"], blur: ["Из размытия", "◌"], zoom: ["Приближение", "⤢"], slide: ["Снизу вверх", "⇡"], flip: ["Переворот", "⟲"],
+    nfc: ["NFC-волна", ")))"], curtain: ["Шторка", "▤"], ink: ["Клякса", "●"], ring: ["Кольцо", "◯"], wipe: ["Полоса", "▶"], bars: ["Жалюзи", "▥"],
+    counter: ["Счётчик", "%"], type: ["Печать имени", "Аа|"], dots: ["Точки", "•••"], logo: ["Логотип", "★"] };
   var LAYOUT_G = { list: "☰", frame: "▢", bento: "▦", hero: "▀", photo: "◩", cwave: "〰", chead: "▬", cbadge: "◉" };
   var BG_N = { solid: ["Цвет", "■"], gradient: ["Градиент", "◐"], pattern: ["Узор", "▩"], photo: ["Размытое фото", "◫"] };
   var FONTS = { manrope: ["Manrope", "Manrope"], unbounded: ["Unbounded", "Unbounded"], rubik: ["Rubik", "Rubik"], playfair: ["Playfair", "Playfair Display"], mono: ["Моно", "JetBrains Mono"] };
   var ACC = ["#2f5bea", "#0e9f6e", "#009772", "#d63031", "#e67e22", "#8e44ad", "#e84393", "#111827"];
+  var PHOTO_G = {
+    circle: '<span class="g-av" style="width:20px;height:20px"></span>',
+    square: '<span class="g-av" style="width:20px;height:20px;border-radius:5px"></span>',
+    left: '<span style="display:flex;gap:3px;align-items:center"><span class="g-av"></span><span class="g-row"><i style="width:16px"></i><i style="width:11px"></i></span></span>',
+    xl: '<span class="g-av" style="width:28px;height:28px"></span>',
+    big: '<span style="position:absolute;inset:0;background:linear-gradient(#9aa6bd 60%,#fff 60%)"></span>',
+    bg: '<span style="position:absolute;inset:0;background:#9aa6bd;filter:blur(2px)"></span><span class="g-av" style="position:relative;background:#fff"></span>',
+    none: "—"
+  };
+  var LOGO_G = { left: "◧", center: "◫", right: "◨", bottom: "▁", none: "—" };
+  var SHAPE_G = {
+    soft: '<span class="g-row"><i style="border-radius:3px"></i><i style="border-radius:3px"></i></span>',
+    pill: '<span class="g-row"><i style="border-radius:9px"></i><i style="border-radius:9px"></i></span>',
+    square: '<span class="g-row"><i></i><i></i></span>',
+    cards: '<span class="g-row" style="gap:5px"><i style="border-radius:2px"></i><i style="border-radius:2px"></i></span>',
+    outline: '<span class="g-row"><i style="background:none;border:1.5px solid #9aa6bd;border-radius:3px;height:8px"></i><i style="background:none;border:1.5px solid #9aa6bd;border-radius:3px;height:8px"></i></span>',
+    shadow: '<span class="g-row"><i style="background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);border-radius:3px"></i><i style="background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.35);border-radius:3px"></i></span>'
+  };
+  var ICS_G = {
+    round: '<span class="g-ic" style="border-radius:50%"></span>', square: '<span class="g-ic" style="border-radius:3px"></span>',
+    plain: '<svg width="20" height="20" style="color:#25a95a"><use href="#i-wa"/></svg>',
+    outline: '<span class="g-ic" style="background:none;border:2px solid #25a95a;border-radius:6px"></span>'
+  };
+  var SAME = ["", "Как в шаблоне", "✓"];
 
   function tiles(id, prop, items) {
-    // items: [[value, label, glyph, extraClass, glyphStyle]]
     $(id).innerHTML = items.map(function (it) {
       return '<button type="button" class="tile ' + (it[3] || "") + '" data-v="' + it[0] + '"><span class="gl"' + (it[4] ? ' style="' + it[4] + '"' : "") + ">" + it[2] + "</span>" + it[1] + "</button>";
     }).join("");
     $(id).setAttribute("data-prop", prop);
   }
+  function fromMap(map, glyphs) { return Object.keys(map).map(function (k) { return [k, map[k], glyphs[k] || "•"]; }); }
+  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape"];
   function buildTiles() {
     if ($("tIntro").childElementCount) return;
-    var same = ["", "Как в шаблоне", "✓"];
-    tiles("tIntro", "intro", [same, ["none", "Без анимации", "—"]].concat(NFC.intros.map(function (k) { return [k, (INTRO_N[k] || [k])[0], (INTRO_N[k] || ["", "•"])[1]]; })));
-    tiles("tLayout", "layout", [same].concat(Object.keys(NFC.layouts).map(function (k) { return [k, NFC.layouts[k], LAYOUT_G[k] || "▢"]; })));
-    tiles("tBg", "bg", [same].concat(Object.keys(BG_N).map(function (k) { return [k, BG_N[k][0], BG_N[k][1]]; })));
-    tiles("tFont", "font", [same].concat(Object.keys(FONTS).map(function (k) { return [k, FONTS[k][0], "Аа", "font-tile", "font-family:'" + FONTS[k][1] + "'"]; })));
-    tiles("tIcons", "icons", [same, ["accent", "Цветные", "◆"], ["mono", "Одним цветом", "◇"]]);
+    tiles("tIntro", "intro", [SAME, ["none", "Без анимации", "—"]].concat(NFC.intros.map(function (k) { return [k, (INTRO_N[k] || [k])[0], (INTRO_N[k] || ["", "•"])[1]]; })));
+    tiles("tLayout", "layout", [SAME].concat(Object.keys(NFC.layouts).map(function (k) { return [k, NFC.layouts[k], LAYOUT_G[k] || "▢"]; })));
+    tiles("tBg", "bg", [SAME].concat(Object.keys(BG_N).map(function (k) { return [k, BG_N[k][0], BG_N[k][1]]; })));
+    tiles("tFont", "font", [SAME].concat(Object.keys(FONTS).map(function (k) { return [k, FONTS[k][0], "Аа", "font-tile", "font-family:'" + FONTS[k][1] + "'"]; })));
+    tiles("tIcons", "icons", [SAME, ["accent", "Цветом акцента", "◆"], ["mono", "Одним цветом", "◇"]]);
+    tiles("tPhoto", "photo", [SAME].concat(fromMap(NFC.photoPos, PHOTO_G)));
+    tiles("tLogo", "logo", [SAME].concat(fromMap(NFC.logoPos, LOGO_G)));
+    tiles("tShape", "shape", [SAME].concat(fromMap(NFC.shapes, SHAPE_G)));
+    tiles("tIcShape", "icshape", [SAME].concat(fromMap(NFC.iconShapes, ICS_G)));
     $("tAcc").innerHTML = '<button type="button" class="sw none" data-v="" title="Как в шаблоне" aria-label="Как в шаблоне"></button>' +
       ACC.map(function (c) { return '<button type="button" class="sw" data-v="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>'; }).join("") +
       '<label class="sw custom" title="Свой цвет"><input type="color" id="cuAcc" value="#2f5bea" aria-label="Свой цвет"></label>';
     $("cuAcc").addEventListener("input", function () { cu.accent = this.value; syncCu(); preview(); });
   }
-  ["tIntro", "tLayout", "tBg", "tFont", "tIcons"].forEach(function (id) {
+  TILE_IDS.forEach(function (id) {
     $(id).addEventListener("click", function (e) {
       var b = e.target.closest(".tile"); if (!b) return;
       var prop = this.getAttribute("data-prop");
       cu[prop] = b.getAttribute("data-v");
       if (prop === "bg" && cu.bg && !cu.bg1) { cu.bg1 = $("cuBg1").value; cu.bg2 = $("cuBg2").value; }
-      syncCu(); preview(true, prop === "intro");
-      if (prop === "intro" && phone() && cu.intro && cu.intro !== "none") flash("Анимация выбрана. Посмотреть: «Превью».");
+      syncCu();
+      // Show the loading animation only when that is what was picked; other picks redraw quietly.
+      preview(prop === "intro" || prop === "layout" || prop === "photo", prop === "intro");
+      if (prop === "logo" && cu.logo && cu.logo !== "none" && !img.logo_full && !$("coName").value.trim()) flash("Загрузите логотип или впишите название компании");
+      if (prop === "photo" && cu.photo && cu.photo !== "none" && !img.photo) flash("Сначала загрузите фото");
     });
   });
   $("tAcc").addEventListener("click", function (e) {
@@ -179,7 +233,7 @@
   $("cuBg1").addEventListener("input", function () { cu.bg1 = this.value; });
   $("cuBg2").addEventListener("input", function () { cu.bg2 = this.value; });
   function syncCu() {
-    ["tIntro", "tLayout", "tBg", "tFont", "tIcons"].forEach(function (id) {
+    TILE_IDS.forEach(function (id) {
       var v = cu[$(id).getAttribute("data-prop")] || "";
       $(id).querySelectorAll(".tile").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); });
     });
@@ -192,7 +246,66 @@
     $("bg2Row").hidden = cu.bg !== "gradient";
     $("cuBg1").value = cu.bg1 || "#f3f5f8"; $("cuBg2").value = cu.bg2 || "#c9d6ff";
   }
-  $("cuReset").onclick = function () { cu = {}; syncCu(); preview(true); flash("Настройки сброшены к шаблону"); };
+  $("cuReset").onclick = function () { cu = {}; syncCu(); drawOrder(); preview(true); flash("Дизайн сброшен к шаблону"); };
+
+  /* ---------- step 7: button order, drag with a finger or the arrows ---------- */
+  var ORDER_ITEMS = [
+    { k: "wa", n: "WhatsApp", f: ["whatsapp", "phone"], ic: "i-wa", c: "#25a95a" },
+    { k: "gis", n: "2GIS", f: ["gis"], ic: "a-pin", c: "#1e9e3e" },
+    { k: "ig", n: "Instagram", f: ["instagram"], ic: "i-ig", c: "linear-gradient(135deg,#f9a03f,#e1306c 55%,#8a3ab9)" },
+    { k: "tt", n: "TikTok", f: ["tiktok"], ic: "i-tt", c: "#111" },
+    { k: "mail", n: "Почта", f: ["email"], ic: "i-mail", c: "#4f46e5" }
+  ];
+  function orderKeys() {
+    var o = (cu.order || []).filter(function (k) { return ORDER_ITEMS.some(function (x) { return x.k === k; }); });
+    ORDER_ITEMS.forEach(function (x) { if (o.indexOf(x.k) < 0) o.push(x.k); });
+    return o;
+  }
+  function itemValue(it) { return it.f.map(function (f) { return $(f).value.trim(); }).filter(Boolean)[0] || ""; }
+  function drawOrder() {
+    var ul = $("order");
+    ul.innerHTML = orderKeys().map(function (k) {
+      var it = ORDER_ITEMS.filter(function (x) { return x.k === k; })[0];
+      return '<li data-k="' + k + '" class="' + (itemValue(it) ? "" : "off") + '"><button type="button" class="grip" aria-label="Перетащить"><svg><use href="#a-grip"/></svg></button>' +
+        '<span class="oi" style="background:' + it.c + '"><svg><use href="#' + it.ic + '"/></svg></span><span class="onm">' + it.n + "<small></small></span>" +
+        '<span class="ud"><button type="button" data-d="-1" aria-label="Выше"><svg><use href="#a-up"/></svg></button><button type="button" data-d="1" aria-label="Ниже"><svg><use href="#a-down"/></svg></button></span></li>';
+    }).join("");
+    ul.querySelectorAll("li").forEach(function (li) {
+      var it = ORDER_ITEMS.filter(function (x) { return x.k === li.getAttribute("data-k"); })[0];
+      li.querySelector("small").textContent = itemValue(it) || "не заполнено, на визитке не видно";
+    });
+  }
+  function saveOrder() {
+    cu.order = Array.prototype.map.call($("order").children, function (li) { return li.getAttribute("data-k"); });
+    preview();
+  }
+  $("order").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-d]"); if (!b) return;
+    var li = b.closest("li"), d = +b.getAttribute("data-d");
+    if (d < 0 && li.previousElementSibling) li.parentNode.insertBefore(li, li.previousElementSibling);
+    else if (d > 0 && li.nextElementSibling) li.parentNode.insertBefore(li.nextElementSibling, li);
+    saveOrder();
+  });
+  $("order").addEventListener("pointerdown", function (e) {
+    var g = e.target.closest(".grip"); if (!g) return;
+    e.preventDefault();
+    var li = g.closest("li"), ul = this, startY = e.clientY;
+    li.classList.add("drag");
+    try { g.setPointerCapture(e.pointerId); } catch (err) {}
+    function move(ev) {
+      var dy = ev.clientY - startY;
+      var prev = li.previousElementSibling, next = li.nextElementSibling;
+      if (prev && dy < -prev.offsetHeight / 2) { ul.insertBefore(li, prev); startY -= prev.offsetHeight + 8; }
+      else if (next && dy > next.offsetHeight / 2) { ul.insertBefore(next, li); startY += next.offsetHeight + 8; }
+      li.style.transform = "translateY(" + (ev.clientY - startY) + "px)";
+    }
+    function up() {
+      g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
+      li.classList.remove("drag"); li.style.transform = "";
+      saveOrder();
+    }
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+  });
 
   /* ---------- form <-> data ---------- */
   function collect() {
@@ -201,46 +314,84 @@
     d.photo = img.photo; d.photo_cut = photoCut;
     d.company = { name: $("coName").value.trim(), logo_full: img.logo_full, logo_mark: img.logo_mark, c1: $("c1").value, c2: $("c2").value };
     var c = {};
-    ["intro", "layout", "bg", "accent", "font", "icons"].forEach(function (k) { c[k] = cu[k] || ""; });
+    ["intro", "layout", "bg", "accent", "font", "icons", "photo", "logo", "shape", "icshape"].forEach(function (k) { c[k] = cu[k] || ""; });
     c.bg1 = c.bg ? cu.bg1 || $("cuBg1").value : ""; c.bg2 = c.bg === "gradient" ? cu.bg2 || $("cuBg2").value : "";
+    c.order = cu.order && cu.order.length ? cu.order.slice() : [];
     d.custom = c;
     return d;
+  }
+  // Until a name is typed the preview shows an example person, so the design is visible from the first step.
+  function previewData() {
+    var d = collect();
+    if (!d.name) for (var k in SAMPLE) if (!d[k]) d[k] = SAMPLE[k];
+    return d;
+  }
+  function setCu(c) { cu = {}; c = c || {}; CU_KEYS.forEach(function (k) { if (c[k] && (k !== "order" || c[k].length)) cu[k] = k === "order" ? c[k].slice() : c[k]; }); }
+  function fillCompany(co) {
+    co = co || {};
+    $("coName").value = co.name || "";
+    $("c1").value = co.c1 || "#1d3fa8"; $("c2").value = co.c2 || "#ffb547";
+    img.logo_full = co.logo_full || ""; img.logo_mark = co.logo_mark || "";
   }
   function fill(card) {
     var d = card.data || {};
     FIELDS.forEach(function (f) { $(f).value = d[f] || ""; });
-    var co = d.company || {};
-    $("coName").value = co.name || "";
-    $("c1").value = co.c1 || "#009772"; $("c2").value = co.c2 || "#ffd150";
-    img = { photo: d.photo || "", logo_full: co.logo_full || "", logo_mark: co.logo_mark || "" }; photoCut = !!d.photo_cut;
-    $("photoNote").textContent = img.photo ? (photoCut ? "Фото без фона: имя встанет за спиной человека." : "Обычное фото.") : "PNG без фона даёт эффект «имя за спиной» в шаблонах с большим фото.";
+    img.photo = d.photo || ""; photoCut = !!d.photo_cut;
+    fillCompany(d.company);
+    photoNote();
     $("slug").value = card.slug || "";
-    var c = d.custom || {};
-    cu = {}; for (var k in c) if (c[k]) cu[k] = c[k];
-    syncCu();
+    setCu(d.custom); syncCu();
     template = card.template || "minimal";
     var t = tplOf(template); if (t) cat = t.cat;
-    imgThumbs(); syncTpl(); thumbsDirty = true; if (step === 2) drawThumbs();
+    imgThumbs(); syncTpl(); thumbsDirty = true;
     preview(true, true); showResult(card.slug);
     $("danger").hidden = !current;
   }
-  function blank() {
-    current = null;
-    fill({ slug: "", template: "minimal", data: {
-      name: "Айгерим Сапарова", role: "Дизайнер интерьеров", city: "Алматы", phone: "+7 701 234 56 78",
-      gis: "https://2gis.kz/almaty", addr: "пр. Абая, 150", instagram: "@aigerim.interior", tiktok: "@aigerim.design"
-    } });
+
+  /* Last design (template, constructor, company) is remembered on this device for the next new card. */
+  function lastDesign() { try { return JSON.parse(read(LAST) || "null"); } catch (e) { return null; } }
+  function rememberDesign() {
+    var d = collect();
+    var v = JSON.stringify({ template: template, custom: d.custom, company: d.company });
+    if (v.length > 1500000) v = JSON.stringify({ template: template, custom: d.custom, company: { name: d.company.name, c1: d.company.c1, c2: d.company.c2 } });
+    store(LAST, v);
+  }
+  function blank(opts) {
+    opts = opts || {};
+    current = null; visited = {};
+    if (opts.keepDesign) {
+      // Same design, new person: keep template, constructor and company, clear the personal fields.
+      FIELDS.forEach(function (f) { $(f).value = ""; });
+      img.photo = ""; photoCut = false; photoNote(); $("slug").value = "";
+      [1, 4, 5, 6, 7].forEach(function (n) { visited[n] = true; });
+      imgThumbs(); thumbsDirty = true; preview(true); showResult("");
+      $("danger").hidden = true; $("lastNote").hidden = true;
+      msg("Дизайн тот же. Впишите данные нового человека.");
+      renderList(); go(2);
+      return;
+    }
+    var last = opts.fresh ? null : lastDesign();
+    fill({ slug: "", template: last ? last.template : "minimal", data: last ? { custom: last.custom, company: last.company } : {} });
     $("result").hidden = true;
-    msg("Это пример. Замените данные на свои.");
+    $("lastNote").hidden = !last;
+    if (last) [1, 4, 5, 6, 7].forEach(function (n) { visited[n] = true; });
+    msg(last ? "Дизайн как в прошлый раз. Начните с имени." : "Выберите шаблон, потом впишите данные.");
     renderList(); go(1);
   }
+  $("freshBtn").onclick = function () { blank({ fresh: true }); };
+  $("cloneBtn").onclick = function () { blank({ keepDesign: true }); };
   function load(slug) {
     api("GET", "/api/cards/" + encodeURIComponent(slug)).then(function (c) {
-      current = c.slug; fill(c); msg("Редактирование: /" + c.slug); renderList(); go(1);
+      current = c.slug; visited = {}; for (var i = 1; i <= STEPS; i++) visited[i] = true;
+      fill(c); $("lastNote").hidden = true; msg("Редактирование: /" + c.slug); renderList(); go(2);
     }).catch(function (e) { msg(e.message, true); });
   }
   $("newBtn").onclick = function () { blank(); closeList(); };
 
+  function photoNote() {
+    $("photoNote").textContent = img.photo ? (photoCut ? "Фото без фона: в шаблонах с большим фото имя встанет за спиной." : "Обычное фото. PNG без фона даёт эффект «имя за спиной».")
+      : "Подойдёт любое фото. PNG без фона даёт эффект «имя за спиной».";
+  }
   function imgThumbs() {
     $("photoTh").style.backgroundImage = img.photo ? "url(" + img.photo + ")" : "";
     $("photoTh").classList.toggle("has", !!img.photo);
@@ -248,6 +399,7 @@
     $("photoPick").textContent = img.photo ? "Заменить" : "Загрузить";
     $("fullTh").style.backgroundImage = img.logo_full ? "url(" + img.logo_full + ")" : "";
     $("markTh").style.backgroundImage = img.logo_mark ? "url(" + img.logo_mark + ")" : "";
+    $("fullClear").hidden = !img.logo_full; $("markClear").hidden = !img.logo_mark;
     $("fullTh").style.backgroundColor = $("markTh").style.backgroundColor = $("c1").value;
   }
 
@@ -273,7 +425,11 @@
   function bindFile(id, field, max, type) {
     $(id).addEventListener("change", function () {
       var f = this.files[0]; if (!f) return;
-      readImage(f, max, type).then(function (u) { img[field] = u; imgThumbs(); thumbsDirty = true; preview(true); }).catch(function () { msg("Не удалось прочитать картинку", true); });
+      readImage(f, max, type).then(function (u) {
+        img[field] = u; imgThumbs(); thumbsDirty = true;
+        if (field === "logo_full" && !cu.logo && !(tplOf(template) || {}).corp) { cu.logo = "center"; syncCu(); flash("Логотип поставлен по центру. Место можно поменять ниже."); }
+        preview(true);
+      }).catch(function () { msg("Не удалось прочитать картинку", true); });
     });
   }
   $("photo").addEventListener("change", function () {
@@ -294,8 +450,7 @@
         photoCut = cut;
         img.photo = cut ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.82);
         if (img.photo.length > 1400000) { var k2 = 0.7; c.width *= k2; c.height *= k2; g.drawImage(im, 0, 0, c.width, c.height); img.photo = cut ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.8); }
-        $("photoNote").textContent = cut ? "Фото без фона: имя встанет за спиной человека." : "Обычное фото. Для эффекта «имя за спиной» загрузите PNG без фона.";
-        imgThumbs(); thumbsDirty = true; preview(true);
+        photoNote(); imgThumbs(); thumbsDirty = true; preview(true);
       };
       im.onerror = function () { msg("Не удалось прочитать фото", true); };
       im.src = fr.result;
@@ -307,11 +462,9 @@
   $("photoPick").onclick = function () { $("photo").click(); };
   $("fullPick").onclick = function () { $("logoFull").click(); };
   $("markPick").onclick = function () { $("logoMark").click(); };
-  $("photoClear").onclick = function () {
-    img.photo = ""; photoCut = false; $("photo").value = "";
-    $("photoNote").textContent = "PNG без фона даёт эффект «имя за спиной» в шаблонах с большим фото.";
-    imgThumbs(); thumbsDirty = true; preview(true);
-  };
+  $("photoClear").onclick = function () { img.photo = ""; photoCut = false; $("photo").value = ""; photoNote(); imgThumbs(); thumbsDirty = true; preview(true); };
+  $("fullClear").onclick = function () { img.logo_full = ""; $("logoFull").value = ""; imgThumbs(); preview(true); };
+  $("markClear").onclick = function () { img.logo_mark = ""; $("logoMark").value = ""; imgThumbs(); preview(); };
 
   /* ---------- preview ---------- */
   var pt;
@@ -319,12 +472,12 @@
   function preview(top, play) {
     clearTimeout(pt);
     pt = setTimeout(function () {
-      var data = collect(); data.template = template;
+      var data = previewData(); data.template = template;
       if (!play) { var c = {}; for (var k in data.custom) c[k] = data.custom[k]; c.intro = "none"; data.custom = c; }
       var y = $("scroll").scrollTop;
       NFC.render($("stage"), data, { url: base + "/" + ($("slug").value.trim() || "imya"), inBox: true, scroller: $("scroll") });
       $("scroll").scrollTop = top ? 0 : y;
-    }, top ? 30 : 200);
+    }, top ? 30 : 160);
   }
   $("f").addEventListener("input", function (e) {
     var t = e.target;
@@ -333,9 +486,15 @@
     if (t.id !== "slug") thumbsDirty = true;
     preview(t.id === "cuBg1" || t.id === "cuBg2" || t.id === "c1" || t.id === "c2");
   });
-  $("replay").onclick = function () { preview(true, true); };
-  $("pvBtn").onclick = function () { document.body.classList.add("pv-open"); preview(true, true); };
+  $("replay").onclick = $("replay2").onclick = function () { preview(true, true); };
+  $("pvFull").onclick = function () { document.body.classList.add("pv-open"); preview(true, true); };
   $("pvClose").onclick = function () { document.body.classList.remove("pv-open"); };
+  $("pvMin").onclick = function () { document.body.classList.add("pv-min"); store("nfc-pv-min", "1"); };
+  $("pvShow").onclick = function () { document.body.classList.remove("pv-min"); store("nfc-pv-min", null); };
+  if (read("nfc-pv-min")) document.body.classList.add("pv-min");
+  // While typing on a phone the pinned preview gets smaller so the field stays visible above the keyboard.
+  document.addEventListener("focusin", function (e) { if (e.target.matches("#f input[type=text],#f input[type=tel],#f input[type=email],#f input[type=url]")) document.body.classList.add("typing"); });
+  document.addEventListener("focusout", function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches("#f input")) document.body.classList.remove("typing"); }, 50); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { document.body.classList.remove("pv-open"); closeList(); } });
 
   /* ---------- link: auto from the name ---------- */
@@ -349,7 +508,7 @@
 
   /* ---------- save / delete ---------- */
   var ft;
-  // On a phone the message floats above the bar as a toast, so plain notes fade out on their own.
+  // On a phone the message floats above the bar, so plain notes fade out on their own.
   function msg(t, err) {
     clearTimeout(ft); $("msg").textContent = t; $("msg").className = "msg" + (err ? " err" : t === "Сохранено" ? " ok" : "");
     if (!err && t !== "Сохраняю…" && phone()) ft = setTimeout(function () { $("msg").textContent = ""; }, 3500);
@@ -360,16 +519,16 @@
   }
   $("f").addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!$("name").value.trim()) { go(1); $("name").focus(); return msg("Укажите имя", true); }
+    if (!$("name").value.trim()) { go(2); $("name").focus(); return msg("Впишите имя", true); }
     if (!$("slug").value.trim()) $("slug").value = slugify($("name").value);
     var slug = $("slug").value.trim();
     $("save").disabled = true; msg("Сохраняю…");
     api("POST", "/api/cards", { slug: slug, original: current, template: template, data: collect() })
       .then(function () {
-        current = slug; msg("Сохранено");
-        showResult(current); refreshList(); go(3); $("danger").hidden = false;
+        current = slug; msg("Сохранено"); rememberDesign();
+        showResult(current); refreshList(); go(STEPS); $("danger").hidden = false;
       })
-      .catch(function (err) { if (err.message === "auth") return; msg(err.message, true); if (/Ссылк|Адрес/.test(err.message)) go(3); })
+      .catch(function (err) { if (err.message === "auth") return; msg(err.message, true); if (/Ссылк|Адрес/.test(err.message)) go(STEPS); })
       .then(function () { $("save").disabled = false; });
   });
   $("del").onclick = function () {
@@ -386,7 +545,7 @@
     $("result").hidden = false; $("link").href = url; $("link").textContent = url.replace(/^https?:\/\//, ""); $("openCard").href = url;
     $("copyLink").onclick = function () {
       var done = function () { $("copyLink").textContent = "Скопировано"; setTimeout(function () { $("copyLink").textContent = "Скопировать ссылку"; }, 1500); };
-      try { navigator.clipboard.writeText(url).then(done, function () { prompt("Ссылка:", url); }); } catch (e) { prompt("Ссылка:", url); }
+      try { navigator.clipboard.writeText(url).then(done, function () { msg(url); }); } catch (e) { msg(url); }
     };
     if (typeof qrcode !== "function") return;
     var q = qrcode(0, "M"); q.addData(url); q.make();
@@ -400,6 +559,23 @@
       for (var r = 0; r < m; r++) for (var c = 0; c < m; c++) if (q.isDark(r, c)) g.fillRect((c + pad) * px, (r + pad) * px, px, px);
       var a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "qr-" + slug + ".png"; a.click();
     };
+  }
+
+  /* ---------- install as an app ---------- */
+  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+  var installEvt = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; $("installBtn").hidden = false; });
+  $("installBtn").onclick = function () {
+    if (!installEvt) return;
+    installEvt.prompt();
+    installEvt.userChoice.then(function () { installEvt = null; $("installBtn").hidden = true; });
+  };
+  if (!standalone) {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    $("instHint").hidden = false;
+    $("instHint").textContent = ios ? "Как приложение: в Safari нажмите «Поделиться», затем «На экран Домой»."
+      : "Как приложение: в меню браузера выберите «Установить приложение» или «Добавить на главный экран».";
   }
 
   if (key) start(); else showLogin();

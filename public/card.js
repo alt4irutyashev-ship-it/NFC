@@ -228,7 +228,7 @@
       var sub = [p.dept || "", p.city].filter(Boolean).join(" · ");
       var hero = '<header class="ph-hero' + (p.photo && p.cut ? " cut" : "") + (p.photo ? "" : " nophoto") + '">' +
         '<div class="ph-bg"></div>' +
-        (t.corp ? '<div class="ph-logo">' + logoFull(p) + "</div>" : "") +
+        (t.logo ? '<div class="ph-logo">' + logoFull(p) + "</div>" : "") +
         '<div class="ph-big" aria-hidden="true" style="font-size:' + fs + 'px">' + big + "</div>" +
         (p.photo ? '<img class="ph-img" src="' + esc(p.photo) + '" alt="' + p.name + '">' : '<div class="ph-ini">' + p.ini + "</div>") +
         '<div class="ph-fade"></div>' +
@@ -247,8 +247,12 @@
         (p.waDigits ? '<a class="b2" href="https://wa.me/' + p.waDigits + '" target="_blank" rel="noopener">' + I("wa", 20) + "WhatsApp</a>" : "") + "</nav>" : "";
       return hero + body + bar;
     };
-    var top = t.corp && /^(list|frame|bento|hero)$/.test(t.L) ? '<div class="corp-top rise" style="--i:0">' + logoFull(p) + "</div>" : "";
-    return top + L[t.L]();
+    var top = t.logo && /^(list|frame|bento|hero)$/.test(t.L) ? '<div class="corp-top rise" style="--i:0">' + logoFull(p) + "</div>" : "";
+    var foot = t.logo && t.logoPos === "bottom" ? '<div class="corp-foot">' + logoFull(p) + "</div>" : "";
+    var out = top + L[t.L]();
+    // Footer logo: in the photo layout it goes inside the sheet, before the sticky bar.
+    if (foot && t.L === "photo") return out.replace("</section>", foot + "</section>");
+    return out + foot;
   }
 
   function drawQR(root) {
@@ -278,13 +282,29 @@
     var t = {}; for (var tk in t0) t[tk] = t0[tk];
     if (LAYOUTS[cu.layout]) t.L = cu.layout;
     if (INTRO_MS.hasOwnProperty(cu.intro) || cu.intro === "none") t.intro = cu.intro === "none" ? "stack" : cu.intro;
+    // Photo place: "big" = photo layout; round/square/left need a layout with an avatar.
+    var ph = PHOTO_POS[cu.photo] ? cu.photo : "";
+    if (ph === "big") t.L = "photo";
+    else if (/^(circle|square|left|xl)$/.test(ph) && t.L === "photo" && !LAYOUTS[cu.layout]) t.L = t.corp ? "cwave" : "list";
     var d2 = {}; for (var k in data) d2[k] = data[k]; d2._preset = t.preset;
+    if (ph === "none") d2.photo = "";
     var p = model(d2, opts.url || location.href);
-    stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id;
+    // Button order chosen in the constructor; unknown keys keep their place at the end.
+    if (cu.order && cu.order.length) {
+      var pos = function (l, i) { var j = cu.order.indexOf(l.k); return j < 0 ? 100 + i : j; };
+      p.links = p.links.map(function (l, i) { return { l: l, o: pos(l, i) }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.l; });
+    }
+    var lp = LOGO_POS[cu.logo] ? cu.logo : "";
+    t.logoPos = lp;
+    t.logo = lp === "none" ? false : !!(t.corp || (lp && (p.co.full || p.co.name)));
+    var cuBg = cu;
+    if (ph === "bg" && !cu.bg) { cuBg = {}; for (var ck in cu) cuBg[ck] = cu[ck]; cuBg.bg = "photo"; }
+    stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id +
+      (ph ? " pp-" + ph : "") + (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "");
     stage.removeAttribute("style");
     corpTokens(stage, p.co.c1, p.co.c2);
     if (t.v) for (var vk in t.v) stage.style.setProperty(vk, t.v[vk]);
-    var bgLayer = applyCustom(stage, cu, p);
+    var bgLayer = applyCustom(stage, cuBg, p);
     stage.innerHTML = bgLayer + '<div class="wrap">' + build(t, p) + "</div>";
     bindParallax(stage, t, opts);
     drawQR(stage);
@@ -335,6 +355,10 @@
   }
 
   /* ---------- Constructor ---------- */
+  var PHOTO_POS = { circle: "Круг", square: "Квадрат", left: "Слева от имени", xl: "Крупный круг", big: "Большое сверху", bg: "Фоном", none: "Без фото" };
+  var LOGO_POS = { left: "Слева", center: "По центру", right: "Справа", bottom: "Внизу", none: "Без логотипа" };
+  var SHAPES = { soft: "Мягкие", pill: "Круглые", square: "Строгие", cards: "Отдельные", outline: "Контур", shadow: "С тенью" };
+  var ICON_SHAPES = { round: "Круглые", square: "Квадратные", plain: "Без подложки", outline: "Контурные" };
   var LAYOUTS = { list: "Список", frame: "Рамка", bento: "Плитки", hero: "Шапка с цветом", photo: "Большое фото", cwave: "Волна (с логотипом)", chead: "Шапка (с логотипом)", cbadge: "Бейдж (с логотипом)" };
   var FONTS = { manrope: '"Manrope",system-ui,sans-serif', unbounded: '"Unbounded","Manrope",sans-serif', rubik: '"Rubik",system-ui,sans-serif', playfair: '"Playfair Display",Georgia,serif', mono: '"JetBrains Mono",ui-monospace,monospace' };
   var LIGHT_SET = { "--fg": "#151a24", "--mute": "#5b6474", "--card": "#ffffff", "--line": "rgba(0,0,0,.09)", "--btn": "#ffffff", "--btn-bg": "#ffffff", "--btn-fg": "#151a24", "--ph-title": "#151a24", "--ava": "#eef1f5", "--ava-fg": "#151a24" };
@@ -376,18 +400,19 @@
   }
 
   /* ---------- Loading animations ---------- */
-  var INTRO_MS = { logo: 1800, nfc: 1600, curtain: 1300, ink: 1300, ring: 1500, wipe: 1200, counter: 1500, type: 1500, blur: 0, stack: 0 };
+  var INTRO_MS = { logo: 1800, nfc: 1600, curtain: 1300, ink: 1300, ring: 1500, wipe: 1200, counter: 1500, type: 1500, bars: 1300, dots: 1400, blur: 0, stack: 0, zoom: 0, slide: 0, flip: 0 };
+  var CSS_INTROS = ["blur", "zoom", "slide", "flip"];
   function playIntro(stage, t, p, opts) {
     var host = stage.parentNode;
     var old = host.querySelector(":scope > .intro"); if (old) old.remove();
     clearTimeout(stage._t); clearInterval(stage._iv);
-    stage.classList.remove("intro-blur");
+    CSS_INTROS.forEach(function (c) { stage.classList.remove("intro-" + c); });
     stage.style.visibility = "";
     var type = t.intro || "stack";
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     function replayRise() { stage.querySelectorAll(".rise").forEach(function (e) { e.style.animation = "none"; void e.offsetWidth; e.style.animation = ""; }); }
     if (reduce || type === "stack") { replayRise(); return; }
-    if (type === "blur") { void stage.offsetWidth; stage.classList.add("intro-blur"); replayRise(); return; }
+    if (CSS_INTROS.indexOf(type) >= 0) { void stage.offsetWidth; stage.classList.add("intro-" + type); replayRise(); return; }
 
     var cs = getComputedStyle(stage);
     var g = function (n, f) { var v = cs.getPropertyValue(n).trim(); return v || f; };
@@ -407,6 +432,8 @@
       ring: '<div class="spin"></div><div class="core">' + mark + "</div>",
       wipe: '<div class="panel"><div class="w-name">' + name + "</div></div>",
       counter: '<div class="cnt"><b>0</b><span>%</span></div><div class="bar"><i></i></div><small>' + name + "</small>",
+      bars: '<div class="strips"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="b-name">' + name + "</div>",
+      dots: '<div class="dots"><i></i><i></i><i></i></div><small>' + name + "</small>",
       type: '<div class="tw"><span class="tx"></span><span class="caret"></span></div>' + (t.corp && p.co.mark ? '<img class="i-logo sm" src="' + esc(p.co.mark) + '" alt="">' : "")
     }[type] || "";
     ov.innerHTML = html;
@@ -430,5 +457,6 @@
     stage._t = setTimeout(finish, ms);
   }
 
-  window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "nfc", "curtain", "ink", "ring", "wipe", "counter", "type", "logo"], render: render };
+  window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "dots", "logo"],
+    photoPos: PHOTO_POS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, render: render };
 })();
