@@ -15,7 +15,7 @@ if (!ADMIN_PASSWORD) console.warn("ADMIN_PASSWORD is not set: the admin page wil
 console.log("Storage:", store.kind);
 
 app.disable("x-powered-by");
-app.use(express.json({ limit: "4mb" }));
+app.use(express.json({ limit: "16mb" }));
 app.use("/static", express.static(path.join(__dirname, "public"), { maxAge: 0 }));
 app.get("/static/qrcode.js", (req, res) => res.sendFile(require.resolve("qrcode-generator/qrcode.js")));
 
@@ -33,8 +33,27 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+// Google Fonts families per constructor font (all checked for Kazakh, Russian and English letters).
+const FONT_CSS = {
+  manrope: "Manrope:wght@400;500;700;800", unbounded: "Unbounded:wght@400;600;700", rubik: "Rubik:wght@400;500;700;800",
+  playfair: "Playfair+Display:wght@600;700", mono: "JetBrains+Mono:wght@400;600", montserrat: "Montserrat:wght@400;500;700;800",
+  inter: "Inter:wght@400;500;700;800", golos: "Golos+Text:wght@400;500;700;800", onest: "Onest:wght@400;500;700;800",
+  raleway: "Raleway:wght@400;500;700;800", nunito: "Nunito:wght@400;600;800", comfortaa: "Comfortaa:wght@500;700",
+  oswald: "Oswald:wght@400;500;600", exo: "Exo+2:wght@400;600;800", tektur: "Tektur:wght@400;600;800", lora: "Lora:wght@500;700",
+  ptserif: "PT+Serif:wght@400;700", cormorant: "Cormorant+Garamond:wght@500;700", prata: "Prata", yeseva: "Yeseva+One",
+  philosopher: "Philosopher:wght@400;700", plexmono: "IBM+Plex+Mono:wght@400;600"
+};
+// Base set used by the templates, plus full-coverage fallbacks for Kazakh (Onest, Montserrat, Playfair, IBM Plex Mono).
+const FONT_BASE = ["manrope", "unbounded", "rubik", "comfortaa", "mono", "playfair", "onest", "montserrat", "plexmono"];
+function fontLink(cu) {
+  const keys = new Set(FONT_BASE);
+  if (cu && FONT_CSS[cu.font]) keys.add(cu.font);
+  if (cu && FONT_CSS[cu.fontb]) keys.add(cu.fontb);
+  return "https://fonts.googleapis.com/css2?" + [...keys].map((k) => "family=" + FONT_CSS[k]).concat(["family=Playfair:wght@600;700"]).join("&") + "&display=swap";
+}
 const str = (v, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-const img = (v) => (typeof v === "string" && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(v) && v.length < 1_500_000 ? v : "");
+const img = (v) => (typeof v === "string" && /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,/i.test(v) && v.length < 5_000_000 ? v : "");
+const imgSm = (v) => (typeof v === "string" && /^data:image\/(png|jpeg);base64,/i.test(v) && v.length < 400_000 ? v : "");
 const hex = (v) => (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : "");
 
 function cleanCard(body) {
@@ -48,7 +67,7 @@ function cleanCard(body) {
     name: str(d.name, 80), role: str(d.role, 120), dept: str(d.dept, 160), city: str(d.city, 60),
     addr: str(d.addr, 160), tag: str(d.tag, 60), phone: str(d.phone, 30), whatsapp: str(d.whatsapp, 30),
     gis: /^https?:\/\//i.test(str(d.gis, 400)) ? str(d.gis, 400) : "",
-    instagram: str(d.instagram, 120), tiktok: str(d.tiktok, 120), email: /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(str(d.email, 120)) ? str(d.email, 120) : "", photo: img(d.photo), photo_cut: !!d.photo_cut && !!img(d.photo),
+    instagram: str(d.instagram, 120), tiktok: str(d.tiktok, 120), email: /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(str(d.email, 120)) ? str(d.email, 120) : "", photo: img(d.photo), photo_sm: img(d.photo) ? imgSm(d.photo_sm) : "", photo_cut: !!d.photo_cut && !!img(d.photo),
     company: { name: str(co.name, 80), logo_full: img(co.logo_full), logo_mark: img(co.logo_mark), c1: hex(co.c1), c2: hex(co.c2) }
   };
   // Constructor settings (all optional; unknown values are dropped).
@@ -56,13 +75,15 @@ function cleanCard(body) {
   data.custom = {
     intro: pick(cu.intro, ["none", "stack", "blur", "zoom", "slide", "flip", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "dots", "logo"]),
     layout: pick(cu.layout, ["list", "frame", "bento", "hero", "photo", "cwave", "chead", "cbadge"]),
-    bg: pick(cu.bg, ["solid", "gradient", "pattern", "photo"]), bg1: hex(cu.bg1), bg2: hex(cu.bg2),
-    accent: hex(cu.accent), font: pick(cu.font, ["manrope", "unbounded", "rubik", "playfair", "mono"]),
+    bg: pick(cu.bg, ["solid", "gradient", "pattern", "mesh", "grid", "photo"]), bg1: hex(cu.bg1), bg2: hex(cu.bg2),
+    accent: hex(cu.accent), font: pick(cu.font, Object.keys(FONT_CSS)), fontb: pick(cu.fontb, Object.keys(FONT_CSS)),
     icons: pick(cu.icons, ["accent", "mono"]),
     photo: pick(cu.photo, ["circle", "square", "left", "xl", "big", "bg", "none"]),
     logo: pick(cu.logo, ["left", "center", "right", "bottom", "none"]),
     shape: pick(cu.shape, ["soft", "pill", "square", "cards", "outline", "shadow"]),
     icshape: pick(cu.icshape, ["round", "square", "plain", "outline"]),
+    bar: pick(cu.bar, ["bottom", "inline"]), barBtns: pick(cu.barBtns, ["call", "wa"]), save: pick(cu.save, ["on", "off"]),
+    labels: pick(cu.labels, ["short"]), align: pick(cu.align, ["left", "center"]), frame: pick(cu.frame, ["ring", "shadow"]),
     order: Array.isArray(cu.order) ? cu.order.filter((k, i, a) => ["wa", "gis", "ig", "tt", "mail"].includes(k) && a.indexOf(k) === i) : []
   };
   if (data.email && !data.email.includes("@")) data.email = "";
@@ -121,7 +142,7 @@ app.get("/:slug.vcf", async (req, res, next) => {
     if (d.email) lines.push("EMAIL;TYPE=WORK:" + v(d.email));
     if (d.addr || d.city) lines.push("ADR;TYPE=WORK:;;" + v(d.addr) + ";" + v(d.city) + ";;;");
     lines.push("URL:" + baseUrl(req) + "/" + slug);
-    const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(d.photo || "");
+    const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(d.photo_sm || d.photo || "");
     if (m && m[2].length < 400000) lines.push("PHOTO;ENCODING=b;TYPE=" + m[1].toUpperCase() + ":" + m[2]);
     lines.push("END:VCARD");
     res.set("Content-Type", "text/vcard; charset=utf-8");
@@ -147,11 +168,11 @@ app.get("/:slug", async (req, res, next) => {
 <meta name="description" content="${esc([d.role, d.city].filter(Boolean).join(", "))}">
 <meta property="og:title" content="${esc(d.name)}"><meta property="og:description" content="${esc(d.role)}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=11">
+<link rel="stylesheet" href="${esc(fontLink(d.custom))}">
+<link rel="stylesheet" href="/static/card.css?v=12">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=11"></script>
+<script src="/static/card.js?v=12"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

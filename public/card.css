@@ -543,3 +543,41 @@ p{margin:0}
 .intro-dots small{text-transform:none;letter-spacing:.01em;font-size:16px;font-weight:700}
 @keyframes dot{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-16px);opacity:1}}
 @media (prefers-reduced-motion:reduce){.stage:is(.intro-zoom,.intro-slide,.intro-flip) .wrap{animation:none}}
+
+/* ===================== v12: smooth scrolling, bottom bar everywhere, Kazakh fonts, more options ===================== */
+/* Kazakh letters: swap to fonts that have all of them (Manrope/Unbounded/Playfair Display/JetBrains Mono do not). */
+:root{--f-man:"Manrope","Onest",system-ui,sans-serif;--f-unb:"Unbounded","Montserrat",system-ui,sans-serif;--f-mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,monospace}
+.kz{--f-man:"Onest",system-ui,sans-serif;--f-unb:"Montserrat",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+
+/* lighter effects while scrolling: no backdrop blur on the sticky bar, smaller blur on glass buttons */
+.ph-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--bar-bg,var(--bg)) 96%,transparent)}
+.t-glass .ph-btn,.t-cglass .ph-btn,.t-glass .share,.t-cglass .share,.t-glass .ph-save,.t-cglass .ph-save{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.bg-blur{will-change:transform;backface-visibility:hidden}
+.ph-img,.ph-big{backface-visibility:hidden}
+.ph-title{will-change:opacity}
+
+/* bottom bar on any layout */
+.stage:not(.L-photo) > .wrap > .ph-bar{margin:6px -16px -40px;padding-left:16px;padding-right:16px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 96%,transparent)}
+.stage:not(.L-photo) .ph-bar .b1{background:var(--acc);color:var(--acc-fg)}
+.ph-save{color:var(--fg)}
+
+/* button captions only */
+.lb-short :is(.row .txt span,.ph-btn .txt span,.L-chead .btn span,.L-bento .t span){display:none}
+.lb-short :is(.row,.ph-btn){min-height:56px}
+
+/* text alignment */
+.al-left :is(.L-list .head,.L-frame .frame,.L-cwave .card,.L-cbadge .badge){align-items:flex-start;text-align:left}
+.al-left :is(.L-frame .role,.L-frame h1,.L-frame .city){text-align:left}
+.al-left.L-frame .ava{margin-left:0}
+.al-left.L-cbadge .idrow{justify-content:space-between}
+.al-center :is(.L-hero .hero,.ph-title,.L-chead .who){align-items:center;text-align:center}
+.al-center .L-bento .top,.al-center.L-bento .top{flex-direction:column;text-align:center}
+
+/* photo frame */
+.fr-ring :is(.ava,.photo,.ph-img){box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--acc)}
+.fr-ring .ph-img{box-shadow:none}
+.fr-shadow :is(.ava,.photo){box-shadow:0 14px 34px rgba(16,24,40,.28)}
+/* bar sits at the bottom of the screen even when the card is short */
+.stage.has-bar:not(.L-photo){display:flex;flex-direction:column}
+.stage.has-bar:not(.L-photo) > .wrap{flex:1;width:100%}
+.stage.has-bar:not(.L-photo) > .wrap > .ph-bar{margin-top:auto}

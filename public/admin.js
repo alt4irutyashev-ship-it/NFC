@@ -8,7 +8,8 @@
   var template = "minimal";
   var img = { photo: "", logo_full: "", logo_mark: "" }, photoCut = false;
   var cu = {};                   // constructor choices, see CU_KEYS
-  var CU_KEYS = ["intro", "layout", "bg", "bg1", "bg2", "accent", "font", "icons", "photo", "logo", "shape", "icshape", "order"];
+  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame"];
+  var CU_KEYS = SIMPLE_KEYS.concat(["bg1", "bg2", "order"]);
   var step = 1, cat = "min", thumbsDirty = true, allCards = [], visited = {};
   var STEPS = 8;
   var FIELDS = ["name", "role", "city", "dept", "tag", "phone", "whatsapp", "gis", "addr", "instagram", "tiktok", "email"];
@@ -145,7 +146,7 @@
     var b = e.target.closest(".thumb"); if (!b) return;
     template = b.getAttribute("data-t");
     document.querySelectorAll("#thumbs .thumb").forEach(function (x) { x.classList.toggle("on", x === b); });
-    syncTpl(); preview(true, true);
+    syncTpl(); syncCu(); preview(true, true);
     flash("Шаблон «" + tplOf(template).n + "» выбран");
   });
   function syncTpl() {
@@ -161,8 +162,10 @@
     nfc: ["NFC-волна", ")))"], curtain: ["Шторка", "▤"], ink: ["Клякса", "●"], ring: ["Кольцо", "◯"], wipe: ["Полоса", "▶"], bars: ["Жалюзи", "▥"],
     counter: ["Счётчик", "%"], type: ["Печать имени", "Аа|"], dots: ["Точки", "•••"], logo: ["Логотип", "★"] };
   var LAYOUT_G = { list: "☰", frame: "▢", bento: "▦", hero: "▀", photo: "◩", cwave: "〰", chead: "▬", cbadge: "◉" };
-  var BG_N = { solid: ["Цвет", "■"], gradient: ["Градиент", "◐"], pattern: ["Узор", "▩"], photo: ["Размытое фото", "◫"] };
-  var FONTS = { manrope: ["Manrope", "Manrope"], unbounded: ["Unbounded", "Unbounded"], rubik: ["Rubik", "Rubik"], playfair: ["Playfair", "Playfair Display"], mono: ["Моно", "JetBrains Mono"] };
+  var BG_N = { solid: ["Цвет", "■"], gradient: ["Градиент", "◐"], mesh: ["Мягкие пятна", "◍"], pattern: ["Точки", "▩"], grid: ["Сетка", "▦"], photo: ["Размытое фото", "◫"] };
+  var FONT_N = { manrope: "Manrope", unbounded: "Unbounded", rubik: "Rubik", playfair: "Playfair", mono: "JetBrains Mono", montserrat: "Montserrat",
+    inter: "Inter", golos: "Golos", onest: "Onest", raleway: "Raleway", nunito: "Nunito", comfortaa: "Comfortaa", oswald: "Oswald", exo: "Exo 2",
+    tektur: "Tektur", lora: "Lora", ptserif: "PT Serif", cormorant: "Cormorant", prata: "Prata", yeseva: "Yeseva", philosopher: "Philosopher", plexmono: "Plex Mono" };
   var ACC = ["#2f5bea", "#0e9f6e", "#009772", "#d63031", "#e67e22", "#8e44ad", "#e84393", "#111827"];
   var PHOTO_G = {
     circle: '<span class="g-av" style="width:20px;height:20px"></span>',
@@ -196,13 +199,21 @@
     $(id).setAttribute("data-prop", prop);
   }
   function fromMap(map, glyphs) { return Object.keys(map).map(function (k) { return [k, map[k], glyphs[k] || "•"]; }); }
-  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape"];
+  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tFontB", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape", "tAlign", "tFrame", "tBar", "tBarBtns", "tLabels", "tSave"];
   function buildTiles() {
     if ($("tIntro").childElementCount) return;
     tiles("tIntro", "intro", [SAME, ["none", "Без анимации", "—"]].concat(NFC.intros.map(function (k) { return [k, (INTRO_N[k] || [k])[0], (INTRO_N[k] || ["", "•"])[1]]; })));
     tiles("tLayout", "layout", [SAME].concat(Object.keys(NFC.layouts).map(function (k) { return [k, NFC.layouts[k], LAYOUT_G[k] || "▢"]; })));
     tiles("tBg", "bg", [SAME].concat(Object.keys(BG_N).map(function (k) { return [k, BG_N[k][0], BG_N[k][1]]; })));
-    tiles("tFont", "font", [SAME].concat(Object.keys(FONTS).map(function (k) { return [k, FONTS[k][0], "Аа", "font-tile", "font-family:'" + FONTS[k][1] + "'"]; })));
+    var fontTiles = Object.keys(NFC.fonts).map(function (k) { return [k, FONT_N[k] || k, "Әқ Aa", "font-tile", "font-family:" + NFC.fonts[k].replace(/"/g, "'")]; });
+    tiles("tFont", "font", [SAME].concat(fontTiles));
+    tiles("tFontB", "fontb", [SAME].concat(fontTiles));
+    tiles("tAlign", "align", [SAME, ["left", "По левому краю", "⫷"], ["center", "По центру", "☰"]]);
+    tiles("tFrame", "frame", [SAME, ["ring", "Цветное кольцо", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 0 0 2px #fff,0 0 0 4px #2f5bea"></span>'], ["shadow", "С тенью", '<span class="g-av" style="width:20px;height:20px;box-shadow:0 4px 8px rgba(0,0,0,.35)"></span>']]);
+    tiles("tBar", "bar", [SAME, ["bottom", "Закреплены внизу экрана", "▁"], ["inline", "Внутри визитки", "☰"]]);
+    tiles("tBarBtns", "barBtns", [["", "Внизу оба", "☎ ◉"], ["call", "Внизу только звонок", "☎"], ["wa", "Внизу только WhatsApp", "◉"]]);
+    tiles("tLabels", "labels", [["", "Название и подпись", '<span class="g-row"><i style="width:22px"></i><i style="width:14px;height:4px"></i></span>'], ["short", "Только название", '<span class="g-row"><i style="width:22px"></i></span>']]);
+    tiles("tSave", "save", [SAME, ["on", "Показывать", "＋"], ["off", "Скрыть", "—"]]);
     tiles("tIcons", "icons", [SAME, ["accent", "Цветом акцента", "◆"], ["mono", "Одним цветом", "◇"]]);
     tiles("tPhoto", "photo", [SAME].concat(fromMap(NFC.photoPos, PHOTO_G)));
     tiles("tLogo", "logo", [SAME].concat(fromMap(NFC.logoPos, LOGO_G)));
@@ -243,7 +254,10 @@
     custom.classList.toggle("on", !!acc && !matched);
     if (acc && !matched) { custom.style.background = acc; $("cuAcc").value = acc; } else custom.style.background = "";
     $("bgColors").hidden = !cu.bg || cu.bg === "photo";
-    $("bg2Row").hidden = cu.bg !== "gradient";
+    $("bg2Row").hidden = cu.bg !== "gradient" && cu.bg !== "mesh";
+    var t = tplOf(template) || {};
+    var barOn = cu.bar === "bottom" || (!cu.bar && (cu.layout || t.L) === "photo") || (!cu.bar && cu.photo === "big");
+    $("tBarBtns").hidden = !barOn;
     $("cuBg1").value = cu.bg1 || "#f3f5f8"; $("cuBg2").value = cu.bg2 || "#c9d6ff";
   }
   $("cuReset").onclick = function () { cu = {}; syncCu(); drawOrder(); preview(true); flash("Дизайн сброшен к шаблону"); };
@@ -295,27 +309,27 @@
     function move(ev) {
       var dy = ev.clientY - startY;
       var prev = li.previousElementSibling, next = li.nextElementSibling;
-      if (prev && dy < -prev.offsetHeight / 2) { ul.insertBefore(li, prev); startY -= prev.offsetHeight + 8; }
-      else if (next && dy > next.offsetHeight / 2) { ul.insertBefore(next, li); startY += next.offsetHeight + 8; }
+      if (prev && dy < -prev.offsetHeight / 2) { ul.insertBefore(li, prev); startY -= prev.offsetHeight + 8; saveOrder(); }
+      else if (next && dy > next.offsetHeight / 2) { ul.insertBefore(next, li); startY += next.offsetHeight + 8; saveOrder(); }
       li.style.transform = "translateY(" + (ev.clientY - startY) + "px)";
     }
     function up() {
-      g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); g.removeEventListener("pointercancel", up);
+      window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up);
       li.classList.remove("drag"); li.style.transform = "";
       saveOrder();
     }
-    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up);
+    window.addEventListener("pointermove", move); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up);
   });
 
   /* ---------- form <-> data ---------- */
   function collect() {
     var d = {};
     FIELDS.forEach(function (f) { d[f] = $(f).value.trim(); });
-    d.photo = img.photo; d.photo_cut = photoCut;
+    d.photo = img.photo; d.photo_sm = img.photo_sm || ""; d.photo_cut = photoCut;
     d.company = { name: $("coName").value.trim(), logo_full: img.logo_full, logo_mark: img.logo_mark, c1: $("c1").value, c2: $("c2").value };
     var c = {};
-    ["intro", "layout", "bg", "accent", "font", "icons", "photo", "logo", "shape", "icshape"].forEach(function (k) { c[k] = cu[k] || ""; });
-    c.bg1 = c.bg ? cu.bg1 || $("cuBg1").value : ""; c.bg2 = c.bg === "gradient" ? cu.bg2 || $("cuBg2").value : "";
+    SIMPLE_KEYS.forEach(function (k) { c[k] = cu[k] || ""; });
+    c.bg1 = c.bg ? cu.bg1 || $("cuBg1").value : ""; c.bg2 = c.bg === "gradient" || c.bg === "mesh" ? cu.bg2 || $("cuBg2").value : "";
     c.order = cu.order && cu.order.length ? cu.order.slice() : [];
     d.custom = c;
     return d;
@@ -336,7 +350,7 @@
   function fill(card) {
     var d = card.data || {};
     FIELDS.forEach(function (f) { $(f).value = d[f] || ""; });
-    img.photo = d.photo || ""; photoCut = !!d.photo_cut;
+    img.photo = d.photo || ""; img.photo_sm = d.photo_sm || ""; photoCut = !!d.photo_cut;
     fillCompany(d.company);
     photoNote();
     $("slug").value = card.slug || "";
@@ -362,7 +376,7 @@
     if (opts.keepDesign) {
       // Same design, new person: keep template, constructor and company, clear the personal fields.
       FIELDS.forEach(function (f) { $(f).value = ""; });
-      img.photo = ""; photoCut = false; photoNote(); $("slug").value = "";
+      img.photo = ""; img.photo_sm = ""; photoCut = false; photoNote(); $("slug").value = "";
       [1, 4, 5, 6, 7].forEach(function (n) { visited[n] = true; });
       imgThumbs(); thumbsDirty = true; preview(true); showResult("");
       $("danger").hidden = true; $("lastNote").hidden = true;
@@ -403,29 +417,52 @@
     $("fullTh").style.backgroundColor = $("markTh").style.backgroundColor = $("c1").value;
   }
 
-  /* ---------- image upload: shrink on a canvas ---------- */
-  function readImage(file, max, type) {
+  /* ---------- image upload: keep quality ----------
+     Small enough files are stored as they are (no re-compression). Big ones are scaled down in halves with
+     high-quality smoothing (sharp edges, no jaggies) to a size that is still sharp on 3x phone screens. */
+  function loadImage(file) {
     return new Promise(function (resolve, reject) {
       var fr = new FileReader();
-      fr.onload = function () {
-        if (/svg/.test(file.type)) return resolve(fr.result);
-        var im = new Image();
-        im.onload = function () {
-          var k = Math.min(1, max / Math.max(im.width, im.height));
-          var c = document.createElement("canvas");
-          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-          c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-          resolve(c.toDataURL(type, 0.85));
-        };
-        im.onerror = reject; im.src = fr.result;
-      };
+      fr.onload = function () { var im = new Image(); im.onload = function () { resolve({ im: im, url: fr.result }); }; im.onerror = reject; im.src = fr.result; };
       fr.onerror = reject; fr.readAsDataURL(file);
     });
   }
-  function bindFile(id, field, max, type) {
+  function scaled(im, max) {
+    var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+    var tw = Math.max(1, Math.round(w * k)), th = Math.max(1, Math.round(h * k));
+    var src = im, cw = w, ch = h;
+    while (cw / 2 >= tw && ch / 2 >= th) {          // halve step by step for a clean downscale
+      var c2 = document.createElement("canvas"); c2.width = Math.round(cw / 2); c2.height = Math.round(ch / 2);
+      var g2 = c2.getContext("2d"); g2.imageSmoothingQuality = "high"; g2.drawImage(src, 0, 0, c2.width, c2.height);
+      src = c2; cw = c2.width; ch = c2.height;
+    }
+    var c = document.createElement("canvas"); c.width = tw; c.height = th;
+    var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, tw, th);
+    return c;
+  }
+  function encode(c, alpha, q) {
+    if (alpha) {
+      var webp = c.toDataURL("image/webp", q);
+      if (/^data:image\/webp/.test(webp)) { var png = c.toDataURL("image/png"); return png.length <= webp.length * 1.15 ? png : webp; }
+      return c.toDataURL("image/png");
+    }
+    return c.toDataURL("image/jpeg", q);
+  }
+  var LIMIT = 3600000;   // characters of base64 per image (the server accepts up to 5 MB)
+  function readLogo(file, max) {
+    if (/svg/.test(file.type)) return loadImage(file).then(function (r) { return r.url; });
+    return loadImage(file).then(function (r) {
+      var big = Math.max(r.im.naturalWidth, r.im.naturalHeight);
+      if (big <= max && r.url.length < 900000 && /png|webp/.test(file.type)) return r.url;   // already fine: keep the original
+      var c = scaled(r.im, max), out = encode(c, true, 0.95);
+      for (var m = max; out.length > LIMIT && m > 400; ) { m = Math.round(m * 0.8); out = encode(scaled(r.im, m), true, 0.92); }
+      return out;
+    });
+  }
+  function bindFile(id, field, max) {
     $(id).addEventListener("change", function () {
       var f = this.files[0]; if (!f) return;
-      readImage(f, max, type).then(function (u) {
+      readLogo(f, max).then(function (u) {
         img[field] = u; imgThumbs(); thumbsDirty = true;
         if (field === "logo_full" && !cu.logo && !(tplOf(template) || {}).corp) { cu.logo = "center"; syncCu(); flash("Логотип поставлен по центру. Место можно поменять ниже."); }
         preview(true);
@@ -434,35 +471,35 @@
   }
   $("photo").addEventListener("change", function () {
     var f = this.files[0]; if (!f) return;
-    var fr = new FileReader();
-    fr.onload = function () {
-      var im = new Image();
-      im.onload = function () {
-        var k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas");
-        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-        var g = c.getContext("2d"); g.drawImage(im, 0, 0, c.width, c.height);
-        // Transparent corners = photo without background -> name behind the person.
-        var cut = false;
-        try {
-          var a = g.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height, pts = [[2, 2], [w - 3, 2], [2, Math.round(h / 2)], [w - 3, Math.round(h / 2)]];
-          cut = pts.every(function (p) { return a[(p[1] * w + p[0]) * 4 + 3] < 20; });
-        } catch (e) {}
-        photoCut = cut;
-        img.photo = cut ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.82);
-        if (img.photo.length > 1400000) { var k2 = 0.7; c.width *= k2; c.height *= k2; g.drawImage(im, 0, 0, c.width, c.height); img.photo = cut ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.8); }
-        photoNote(); imgThumbs(); thumbsDirty = true; preview(true);
-      };
-      im.onerror = function () { msg("Не удалось прочитать фото", true); };
-      im.src = fr.result;
-    };
-    fr.readAsDataURL(f);
+    msg("Обрабатываю фото…");
+    loadImage(f).then(function (r) {
+      var im = r.im;
+      // Transparent corners = photo without background -> name behind the person.
+      var probe = scaled(im, 200), g = probe.getContext("2d"), cut = false;
+      try {
+        var a = g.getImageData(0, 0, probe.width, probe.height).data, w = probe.width, h = probe.height, pts = [[1, 1], [w - 2, 1], [1, Math.round(h / 2)], [w - 2, Math.round(h / 2)]];
+        cut = pts.every(function (p) { return a[(p[1] * w + p[0]) * 4 + 3] < 20; });
+      } catch (e) {}
+      photoCut = cut;
+      var max = 1800, big = Math.max(im.naturalWidth, im.naturalHeight);
+      var keep = big <= max && r.url.length < LIMIT && (cut ? /png|webp/.test(f.type) : /jpe?g|webp/.test(f.type));
+      var out = keep ? r.url : encode(scaled(im, max), cut, 0.92);
+      for (var m = max; out.length > LIMIT && m > 700; ) { m = Math.round(m * 0.85); out = encode(scaled(im, m), cut, 0.9); }
+      img.photo = out;
+      // Small copy for "Save to contacts" (phones want a small JPEG there).
+      var sm = scaled(im, 480);
+      if (cut) { var bgc = document.createElement("canvas"); bgc.width = sm.width; bgc.height = sm.height; var bg = bgc.getContext("2d"); bg.fillStyle = "#e9edf3"; bg.fillRect(0, 0, sm.width, sm.height); bg.drawImage(sm, 0, 0); sm = bgc; }
+      img.photo_sm = sm.toDataURL("image/jpeg", 0.85);
+      photoNote(); imgThumbs(); thumbsDirty = true; preview(true);
+      msg(keep ? "Фото сохранено без сжатия" : "Фото готово (" + Math.round(out.length * 0.75 / 1024) + " КБ)");
+    }).catch(function () { msg("Не удалось прочитать фото", true); });
   });
-  bindFile("logoFull", "logo_full", 640, "image/png");
-  bindFile("logoMark", "logo_mark", 320, "image/png");
+  bindFile("logoFull", "logo_full", 1400);
+  bindFile("logoMark", "logo_mark", 800);
   $("photoPick").onclick = function () { $("photo").click(); };
   $("fullPick").onclick = function () { $("logoFull").click(); };
   $("markPick").onclick = function () { $("logoMark").click(); };
-  $("photoClear").onclick = function () { img.photo = ""; photoCut = false; $("photo").value = ""; photoNote(); imgThumbs(); thumbsDirty = true; preview(true); };
+  $("photoClear").onclick = function () { img.photo = ""; img.photo_sm = ""; photoCut = false; $("photo").value = ""; photoNote(); imgThumbs(); thumbsDirty = true; preview(true); };
   $("fullClear").onclick = function () { img.logo_full = ""; $("logoFull").value = ""; imgThumbs(); preview(true); };
   $("markClear").onclick = function () { img.logo_mark = ""; $("logoMark").value = ""; imgThumbs(); preview(); };
 

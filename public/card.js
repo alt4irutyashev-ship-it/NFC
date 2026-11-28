@@ -240,19 +240,21 @@
       var body = '<section class="ph-body"><div class="ph-handle"></div>' +
         (p.tel ? '<a class="ph-call' + R() + " " + telA() + '><span class="l"><small>Позвонить</small><b>' + p.phone + '</b></span><span class="r">' + I("phone", 24) + "</span></a>" : "") +
         (btns ? '<div class="ph-list' + R() + ">" + btns + "</div>" : "") +
-        '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + "Сохранить в контакты</a>" +
+        (t.save !== false ? '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + "Сохранить в контакты</a>" : "") +
         share() + "</section>";
-      var bar = p.tel || p.waDigits ? '<nav class="ph-bar">' +
-        (p.tel ? '<a class="b1" ' + telA() + ">" + I("phone", 20) + "Позвонить</a>" : "") +
-        (p.waDigits ? '<a class="b2" href="https://wa.me/' + p.waDigits + '" target="_blank" rel="noopener">' + I("wa", 20) + "WhatsApp</a>" : "") + "</nav>" : "";
-      return hero + body + bar;
+      return hero + body;
     };
     var top = t.logo && /^(list|frame|bento|hero)$/.test(t.L) ? '<div class="corp-top rise" style="--i:0">' + logoFull(p) + "</div>" : "";
     var foot = t.logo && t.logoPos === "bottom" ? '<div class="corp-foot">' + logoFull(p) + "</div>" : "";
-    var out = top + L[t.L]();
-    // Footer logo: in the photo layout it goes inside the sheet, before the sticky bar.
-    if (foot && t.L === "photo") return out.replace("</section>", foot + "</section>");
-    return out + foot;
+    var save = t.save === true && t.L !== "photo" ? '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + "Сохранить в контакты</a>" : "";
+    // Sticky bottom bar: call and/or WhatsApp. Whatever is in the bar is left out of the card body (no duplicates).
+    var bar = p.barTel || p.barWa ? '<nav class="ph-bar">' +
+      (p.barTel ? '<a class="b1" href="tel:' + p.barTel + '">' + I("phone", 20) + "Позвонить</a>" : "") +
+      (p.barWa ? '<a class="b2" href="https://wa.me/' + p.barWa + '" target="_blank" rel="noopener">' + I("wa", 20) + "WhatsApp</a>" : "") + "</nav>" : "";
+    var out = top + L[t.L]() + save;
+    if (t.L === "photo") return (foot ? out.replace("</section>", foot + "</section>") : out) + bar;
+    return out + foot + bar;
+
   }
 
   function drawQR(root) {
@@ -294,13 +296,25 @@
       var pos = function (l, i) { var j = cu.order.indexOf(l.k); return j < 0 ? 100 + i : j; };
       p.links = p.links.map(function (l, i) { return { l: l, o: pos(l, i) }; }).sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.l; });
     }
+    // Bottom bar: photo templates have it by default, others can switch it on.
+    var barMode = cu.bar === "bottom" || cu.bar === "inline" ? cu.bar : (t.L === "photo" ? "bottom" : "inline");
+    p.barTel = ""; p.barWa = "";
+    if (barMode === "bottom") {
+      var bb = cu.barBtns === "call" || cu.barBtns === "wa" ? cu.barBtns : "both";
+      if (bb !== "wa" && p.tel) { p.barTel = p.tel; p.tel = ""; }
+      if (bb !== "call" && p.waDigits) { p.barWa = p.waDigits; p.links = p.links.filter(function (l) { return l.k !== "wa"; }); }
+    }
+    t.save = cu.save === "on" ? true : cu.save === "off" ? false : (t.L === "photo" ? undefined : false);
     var lp = LOGO_POS[cu.logo] ? cu.logo : "";
     t.logoPos = lp;
     t.logo = lp === "none" ? false : !!(t.corp || (lp && (p.co.full || p.co.name)));
     var cuBg = cu;
     if (ph === "bg" && !cu.bg) { cuBg = {}; for (var ck in cu) cuBg[ck] = cu[ck]; cuBg.bg = "photo"; }
     stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id +
-      (ph ? " pp-" + ph : "") + (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "");
+      (ph ? " pp-" + ph : "") + (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "") +
+      (cu.labels === "short" ? " lb-short" : "") + (cu.align === "left" || cu.align === "center" ? " al-" + cu.align : "") +
+      (cu.frame === "ring" || cu.frame === "shadow" ? " fr-" + cu.frame : "") + (barMode === "bottom" && (p.barTel || p.barWa) ? " has-bar" : "") +
+      (KZ_RE.test([data.name, data.role, data.dept, data.city, data.addr, data.tag, (data.company || {}).name].join(" ")) ? " kz" : "");
     stage.removeAttribute("style");
     corpTokens(stage, p.co.c1, p.co.c2);
     if (t.v) for (var vk in t.v) stage.style.setProperty(vk, t.v[vk]);
@@ -326,10 +340,11 @@
   /* Photo templates: hero height follows the screen, photo drifts slower than the page. */
   function bindParallax(stage, t, opts) {
     var sc = opts.scroller || window;
-    if (stage._px) { stage._px.sc.removeEventListener("scroll", stage._px.fn); window.removeEventListener("resize", stage._px.fn); stage._px = null; }
+    if (stage._px) { stage._px.sc.removeEventListener("scroll", stage._px.fn); window.removeEventListener("resize", stage._px.rs); stage._px = null; }
     if (t.L !== "photo") return;
     var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var img = stage.querySelector(".ph-img, .ph-ini"), big = stage.querySelector(".ph-big"), title = stage.querySelector(".ph-title");
+    var img = stage.querySelector(".ph-img, .ph-ini"), big = stage.querySelector(".ph-big"), title = stage.querySelector(".ph-title"), hero = stage.querySelector(".ph-hero");
+    var still = reduce || /glass$/.test(t.base || t.id);
     function vh() { return sc === window ? window.innerHeight : sc.clientHeight; }
     function fit() {
       if (!big || !big.parentNode) return;
@@ -337,30 +352,59 @@
       var w = big.parentNode.clientWidth * 0.94, sw = big.scrollWidth;
       if (sw > 0) big.style.fontSize = Math.max(36, Math.min(140, Math.floor(140 * w / sw))) + "px";
     }
-    function fn(e) {
+    // Screen height is fixed once (and on rotation): mobile browsers change innerHeight while the address bar
+    // hides, which used to resize the hero during scrolling and made the page jump.
+    var lastW = 0, heroH = 0, ticking = false, lastY = -1;
+    function measure(force) {
+      var w = sc === window ? window.innerWidth : sc.clientWidth;
+      if (!force && w === lastW) return;
+      lastW = w;
       stage.style.setProperty("--vh", vh() + "px");
-      if (!e || e.type === "resize") fit();
-      var y = Math.max(0, sc === window ? window.scrollY : sc.scrollTop);
-      if (title) title.style.opacity = String(Math.max(0, 1 - y / (vh() * 0.3)));
-      if (reduce || /glass$/.test(t.base || t.id)) return;
-      if (img) img.style.transform = "translate3d(0," + (y * 0.35) + "px,0) scale(" + (1 + y * 0.0004) + ")";
-      if (big) big.style.transform = "translate3d(0," + (y * 0.15) + "px,0)";
+      fit();
+      heroH = hero ? hero.offsetHeight : 0;
     }
+    function frame() {
+      ticking = false;
+      var y = Math.max(0, sc === window ? window.scrollY : sc.scrollTop);
+      if (y === lastY) return;
+      if (heroH && y > heroH && lastY > heroH) { lastY = y; return; }   // hero is off screen: nothing to move
+      lastY = y;
+      if (title) title.style.opacity = String(Math.max(0, 1 - y / (heroH * 0.45 || 300)));
+      if (still) return;
+      if (img) img.style.transform = "translate3d(0," + (y * 0.35).toFixed(1) + "px,0) scale(" + (1 + y * 0.0004).toFixed(4) + ")";
+      if (big) big.style.transform = "translate3d(0," + (y * 0.15).toFixed(1) + "px,0)";
+    }
+    function fn() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    function rs() { measure(false); fn(); }
     if (big) { big.style.left = "0"; big.style.right = "0"; }
     sc.addEventListener("scroll", fn, { passive: true });
-    window.addEventListener("resize", fn);
-    stage._px = { sc: sc, fn: fn };
-    fn();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener("resize", rs);
+    stage._px = { sc: sc, fn: fn, rs: rs };
+    measure(true); frame();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); heroH = hero ? hero.offsetHeight : 0; });
   }
 
+
   /* ---------- Constructor ---------- */
+  // Kazakh letters: Manrope / Unbounded / Playfair Display / JetBrains Mono lack some of them, so .kz swaps to full fonts.
+  var KZ_RE = /[ӘәҒғҚқҢңӨөҰұҮүҺһ]/;
   var PHOTO_POS = { circle: "Круг", square: "Квадрат", left: "Слева от имени", xl: "Крупный круг", big: "Большое сверху", bg: "Фоном", none: "Без фото" };
   var LOGO_POS = { left: "Слева", center: "По центру", right: "Справа", bottom: "Внизу", none: "Без логотипа" };
   var SHAPES = { soft: "Мягкие", pill: "Круглые", square: "Строгие", cards: "Отдельные", outline: "Контур", shadow: "С тенью" };
   var ICON_SHAPES = { round: "Круглые", square: "Квадратные", plain: "Без подложки", outline: "Контурные" };
   var LAYOUTS = { list: "Список", frame: "Рамка", bento: "Плитки", hero: "Шапка с цветом", photo: "Большое фото", cwave: "Волна (с логотипом)", chead: "Шапка (с логотипом)", cbadge: "Бейдж (с логотипом)" };
-  var FONTS = { manrope: '"Manrope",system-ui,sans-serif', unbounded: '"Unbounded","Manrope",sans-serif', rubik: '"Rubik",system-ui,sans-serif', playfair: '"Playfair Display",Georgia,serif', mono: '"JetBrains Mono",ui-monospace,monospace' };
+  // All fonts below are checked for Kazakh, Russian and English letters (Manrope, Unbounded, Playfair Display and
+  // JetBrains Mono get a full-coverage fallback right after them).
+  var FONTS = {
+    manrope: '"Manrope","Onest",system-ui,sans-serif', unbounded: '"Unbounded","Montserrat",sans-serif', rubik: '"Rubik",system-ui,sans-serif',
+    playfair: '"Playfair Display","Playfair",Georgia,serif', mono: '"JetBrains Mono","IBM Plex Mono",ui-monospace,monospace',
+    montserrat: '"Montserrat",system-ui,sans-serif', inter: '"Inter",system-ui,sans-serif', golos: '"Golos Text",system-ui,sans-serif',
+    onest: '"Onest",system-ui,sans-serif', raleway: '"Raleway",system-ui,sans-serif', nunito: '"Nunito",system-ui,sans-serif',
+    comfortaa: '"Comfortaa",system-ui,sans-serif', oswald: '"Oswald",system-ui,sans-serif', exo: '"Exo 2",system-ui,sans-serif',
+    tektur: '"Tektur",system-ui,sans-serif', lora: '"Lora",Georgia,serif', ptserif: '"PT Serif",Georgia,serif',
+    cormorant: '"Cormorant Garamond",Georgia,serif', prata: '"Prata",Georgia,serif', yeseva: '"Yeseva One",Georgia,serif',
+    philosopher: '"Philosopher",system-ui,sans-serif', plexmono: '"IBM Plex Mono",ui-monospace,monospace'
+  };
   var LIGHT_SET = { "--fg": "#151a24", "--mute": "#5b6474", "--card": "#ffffff", "--line": "rgba(0,0,0,.09)", "--btn": "#ffffff", "--btn-bg": "#ffffff", "--btn-fg": "#151a24", "--ph-title": "#151a24", "--ava": "#eef1f5", "--ava-fg": "#151a24" };
   var DARK_SET = { "--fg": "#f4f6f9", "--mute": "rgba(255,255,255,.74)", "--card": "rgba(255,255,255,.09)", "--line": "rgba(255,255,255,.16)", "--btn": "rgba(255,255,255,.06)", "--btn-bg": "rgba(255,255,255,.1)", "--btn-fg": "#f4f6f9", "--ph-title": "#ffffff", "--ava": "rgba(255,255,255,.12)", "--ava-fg": "#ffffff" };
   function setVars(el, o) { for (var k in o) el.style.setProperty(k, o[k]); }
@@ -377,6 +421,16 @@
       stage.style.backgroundImage = "radial-gradient(" + (dark ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.09)") + " 1.2px,transparent 1.6px)";
       stage.style.backgroundSize = "18px 18px";
       setVars(stage, { "--bg": c1, "--ph-fade": c1, "--bar-bg": c1 });
+    } else if (cu.bg === "mesh" && c1) {
+      dark = (lum(c1) + lum(c2)) / 2 < 0.3;
+      stage.style.backgroundImage = "radial-gradient(60% 45% at 10% 0%," + c2 + " 0%,transparent 70%),radial-gradient(55% 40% at 100% 35%," + (hexOk(cu.accent) || c2) + "55 0%,transparent 70%),radial-gradient(70% 50% at 30% 100%," + c2 + "aa 0%,transparent 70%)";
+      setVars(stage, { "--bg": c1, "--ph-fade": c1, "--bar-bg": c1 });
+    } else if (cu.bg === "grid" && c1) {
+      dark = lum(c1) < 0.3;
+      var gl = dark ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.06)";
+      stage.style.backgroundImage = "linear-gradient(" + gl + " 1px,transparent 1px),linear-gradient(90deg," + gl + " 1px,transparent 1px)";
+      stage.style.backgroundSize = "24px 24px";
+      setVars(stage, { "--bg": c1, "--ph-fade": c1, "--bar-bg": c1 });
     } else if (cu.bg === "photo" && p.photo) {
       layer = '<div class="bg-blur" style="background-image:url(' + esc(p.photo) + ')"></div>';
       setVars(stage, { "--bg": "#14161b", "--ph-fade": "rgba(20,22,27,.9)", "--bar-bg": "#14161b" }); dark = true;
@@ -390,6 +444,7 @@
       setVars(stage, { "--acc": acc, "--acc-fg": af, "--call-bg": acc, "--call-fg": af, "--tag": "color-mix(in srgb," + acc + " 30%,#fff)", "--tag-fg": "#151a24", "--ph-big": acc, "--hero": "linear-gradient(160deg," + darken(acc, 0.25) + "," + acc + ")" });
     }
     if (FONTS[cu.font]) stage.style.setProperty("--fh", FONTS[cu.font]);
+    if (FONTS[cu.fontb]) { stage.style.setProperty("--fb", FONTS[cu.fontb]); stage.style.fontFamily = FONTS[cu.fontb]; }
     if (cu.icons === "accent") {
       var ic = acc ? ink(acc, acc) : "var(--acc)";
       setVars(stage, { "--wa": ic, "--gis": ic, "--ig": ic, "--tt": ic, "--mail": ic, "--ic-fg": "#fff" });
@@ -419,7 +474,7 @@
     var bg = t.corp ? p.co.c1 : g("--acc", "#111"), fg = t.corp ? g("--on-c1", "#fff") : g("--acc-fg", "#fff");
     var acc = t.corp ? g("--c2-on-c1", "#fff") : g("--fg", "#fff"), page = cs.backgroundColor;
     var ov = document.createElement("div");
-    ov.className = "intro intro-" + type + (opts.inBox ? " inbox" : "");
+    ov.className = "intro intro-" + type + (opts.inBox ? " inbox" : "") + (stage.classList.contains("kz") ? " kz" : "");
     ov.setAttribute("aria-hidden", "true");
     ov.style.setProperty("--i-bg", bg); ov.style.setProperty("--i-fg", fg); ov.style.setProperty("--i-acc", acc); ov.style.setProperty("--i-page", page);
     var mark = t.corp && p.co.mark ? '<img class="i-logo" src="' + esc(p.co.mark) + '" alt="">' : '<span class="i-ini">' + p.ini + "</span>";
@@ -458,5 +513,5 @@
   }
 
   window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "dots", "logo"],
-    photoPos: PHOTO_POS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, render: render };
+    photoPos: PHOTO_POS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, render: render };
 })();

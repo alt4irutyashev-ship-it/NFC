@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Визитки">
 <title>Конструктор визиток</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&display=swap">
-<link rel="stylesheet" href="/static/card.css?v=11">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;600;700&family=Rubik:wght@400;500;700;800&family=Comfortaa:wght@500;700&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@600;700&family=Playfair:wght@600;700&family=Onest:wght@400;500;700;800&family=Montserrat:wght@400;500;700;800&family=Inter:wght@400;500;700;800&family=Golos+Text:wght@400;500;700;800&family=Raleway:wght@400;500;700;800&family=Nunito:wght@400;600;800&family=Oswald:wght@400;500;600&family=Exo+2:wght@400;600;800&family=Tektur:wght@400;600;800&family=Lora:wght@500;700&family=PT+Serif:wght@400;700&family=Cormorant+Garamond:wght@500;700&family=Prata&family=Yeseva+One&family=Philosopher:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="/static/card.css?v=12">
 <script src="/static/qrcode.js"></script>
 <style>
 /* Admin classes are prefixed (abtn, apanel, clist...) because card.css styles .list/.btn/.phone/.row globally. */
@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{min-height:100%}
-body{margin:0;overflow-x:hidden;background:var(--a-bg);color:var(--a-fg);font:15px/1.45 "Manrope",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow-x:hidden;background:var(--a-bg);color:var(--a-fg);font:15px/1.45 "Manrope","Onest",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:inherit;cursor:pointer;color:inherit}
 input,select{font:inherit}
 .abtn{border:1px solid var(--a-line);background:var(--a-panel);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:44px;color:var(--a-fg);text-decoration:none}
@@ -133,7 +133,7 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
 .tile .gl{width:40px;height:36px;border-radius:10px;background:var(--a-bg);display:grid;place-items:center;font-size:17px;line-height:1;position:relative;overflow:hidden}
 .tile.on{border-color:var(--a-acc);background:var(--a-acc-soft)}
 .tile.on .gl{background:#fff}
-.font-tile .gl{font-size:20px;width:auto;padding:0 8px;background:none}
+.font-tile .gl{font-size:19px;width:auto;padding:0 8px;background:none;font-weight:700}
 /* tiny drawings inside tiles */
 .g-av{width:14px;height:14px;background:#9aa6bd;border-radius:50%}
 .g-row{display:flex;flex-direction:column;gap:3px;width:26px}
@@ -356,6 +356,7 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
           </div>
         </div>
         <div class="grp"><h3>Где фото</h3><div class="tiles" id="tPhoto"></div></div>
+        <div class="grp"><h3>Обводка фото</h3><div class="tiles" id="tFrame"></div></div>
       </section>
 
       <section class="step" data-step="5" data-name="Логотип" hidden>
@@ -381,12 +382,18 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
         <div class="grp"><h3>Фон</h3><div class="tiles" id="tBg"></div>
           <div class="colors" id="bgColors" hidden><label>Цвет <input type="color" id="cuBg1" value="#f3f5f8"></label><label id="bg2Row">Второй <input type="color" id="cuBg2" value="#c9d6ff"></label></div></div>
         <div class="grp"><h3>Цвет акцента <small>кнопка звонка и выделения</small></h3><div class="swatches" id="tAcc"></div></div>
-        <div class="grp"><h3>Шрифт заголовков</h3><div class="tiles" id="tFont"></div></div>
+        <div class="grp"><h3>Шрифт имени и заголовков <small>все с казахскими буквами</small></h3><div class="tiles" id="tFont"></div></div>
+        <div class="grp"><h3>Шрифт текста</h3><div class="tiles" id="tFontB"></div></div>
+        <div class="grp"><h3>Выравнивание</h3><div class="tiles" id="tAlign"></div></div>
       </section>
 
       <section class="step" data-step="7" data-name="Кнопки" hidden>
         <h2>Кнопки<small>Перетащите за ⠿ или нажмите стрелки, чтобы поменять порядок.</small></h2>
+        <div class="grp"><h3>Позвонить и WhatsApp</h3><div class="tiles" id="tBar"></div>
+          <div class="tiles" id="tBarBtns"></div></div>
         <div class="grp"><h3>Порядок</h3><ul class="order" id="order"></ul></div>
+        <div class="grp"><h3>Подписи на кнопках</h3><div class="tiles" id="tLabels"></div></div>
+        <div class="grp"><h3>Кнопка «Сохранить в контакты»</h3><div class="tiles" id="tSave"></div></div>
         <div class="grp"><h3>Форма ячеек</h3><div class="tiles" id="tShape"></div></div>
         <div class="grp"><h3>Форма иконок</h3><div class="tiles" id="tIcShape"></div></div>
         <div class="grp"><h3>Цвет иконок</h3><div class="tiles" id="tIcons"></div>
@@ -439,7 +446,7 @@ label.f small,div.f small{font-weight:500;color:var(--a-mute)}
   </div>
 </div>
 
-<script src="/static/card.js?v=11"></script>
-<script src="/static/admin.js?v=11"></script>
+<script src="/static/card.js?v=12"></script>
+<script src="/static/admin.js?v=12"></script>
 </body>
 </html>
