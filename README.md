@@ -11,7 +11,7 @@
 ### 1. Supabase (база для визиток)
 1. Создайте проект на supabase.com.
 2. SQL Editor → New query → вставьте содержимое `supabase/schema.sql` → Run.
-3. Project Settings → API: скопируйте **Project URL** и ключ **service_role** (секретный, никому не показывать).
+3. Project Settings → API: скопируйте **Project URL** и ключ **service_role** или **secret** (sb_secret_…), он секретный, никому не показывать.
 
 ### 2. GitHub
 Загрузите все файлы этой папки в репозиторий (кроме `node_modules`, если она есть).

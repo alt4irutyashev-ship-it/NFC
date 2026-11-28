@@ -118,7 +118,9 @@ function notFound() {
 
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ error: "Ошибка сервера. Попробуйте ещё раз." });
+  // Admin API: show the real cause so setup problems are easy to fix. Public pages stay generic.
+  if (req.path.startsWith("/api/")) return res.status(500).json({ error: err.expose ? err.message : "Ошибка сервера: " + err.message });
+  res.status(500).send("Ошибка сервера. Попробуйте ещё раз.");
 });
 
 app.listen(PORT, () => console.log("NFC cards on http://localhost:" + PORT));
