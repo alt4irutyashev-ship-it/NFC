@@ -40,7 +40,7 @@
     { id: "min", n: "Минимал" }, { id: "prem", n: "Премиум" }, { id: "bright", n: "Яркие" },
     { id: "biz", n: "Бизнес" }, { id: "halyk", n: "Halyk Bank" },
     { id: "med", n: "Медицина" }, { id: "beauty", n: "Красота" }, { id: "auto", n: "Авто" },
-    { id: "realty", n: "Недвижимость" }, { id: "food", n: "Кафе и еда" }
+    { id: "realty", n: "Недвижимость" }, { id: "food", n: "Кафе и еда" }, { id: "trend", n: "Тренды" }
   ];
   var CORPV = { "--acc": "var(--c1-ink)", "--acc-fg": "#fff", "--wa": "var(--c1-ink)", "--gis": "var(--c1-ink)", "--ig": "var(--c1-ink)", "--tt": "var(--c1-ink)", "--ic-fg": "#fff",
     "--ava": "color-mix(in srgb,var(--c1) 16%,#fff)", "--ava-fg": "var(--c1-ink)" };
@@ -174,7 +174,21 @@
     ["fd-chef", "food", "Шеф", "sheet", "photo", "type", { "--acc": "#b91c1c", "--acc-fg": "#fff", "--ph-big": "#b91c1c", "--ph-bg": "#f5e9e0", "--bg": "#fdf8f4" }, { font: "playfair" }],
     ["fd-bar", "food", "Бар", "neon", "frame", "flip", FR("#12091f", "#fff", "#c7b3e0", "#1c0f30", "rgba(255,46,147,.45)", "#ff2e93", "#fff", "#2a1548"), { font: "unbounded" }],
     ["fd-menu", "food", "Меню", "minimal", "list", "ring", LL("#fffbeb", "#b45309", "#fde9c4", "#78350f", "#f3e2bb"), { font: "yeseva", bg: "pattern", bg1: "#fffbeb" }],
-    ["fd-sunset", "food", "Вечер", "sunset", "photo", "wipe", { "--acc": "#ea580c" }, { font: "golos" }]
+    ["fd-sunset", "food", "Вечер", "sunset", "photo", "wipe", { "--acc": "#ea580c" }, { font: "golos" }],
+    // Тренды: 13 styles (brutalism, glass, eco, cyber, swiss grid, neumorphism, pastel beauty, fintech, pop art, press, clean, gold, fresh).
+    ["tr-brutal", "trend", "Необрутализм", "pastel", "bento", "bars", mix({ "--card": "#fff", "--line": "#000" }, BT("#fffdf3", "#000", "#222", "#ff6b6b", "#6fd6ff", "#000", "#000", "#3ef08f", "#fff", "#fff", "#fff", "#000", "#fff")), { font: "rubik", save: "on", bg: "pattern", bg1: "#fffdf3" }],
+    ["tr-glass", "trend", "Гласс", "minimal", "list", "blur", LL("#3b2f9a", "#ffffff", "rgba(255,255,255,.18)", "#fff", "rgba(255,255,255,.16)", { "--acc-fg": "#3b2f9a", "--fg": "#fff", "--mute": "rgba(255,255,255,.74)", "--card": "rgba(255,255,255,.1)", "--wa": "rgba(255,255,255,.16)", "--gis": "rgba(255,255,255,.16)", "--ig": "rgba(255,255,255,.16)", "--tt": "rgba(255,255,255,.16)", "--mail": "rgba(255,255,255,.16)" }), { font: "manrope", save: "on" }],
+    ["tr-eco", "trend", "Эко", "pastel", "bento", "ink", mix({ "--card": "#fffaf0", "--line": "#e7dcc8" }, BT("#f3eee3", "#3a3a28", "#7a7560", "#e8e0cd", "#4f6b3a", "#fff", "#3a3a28", "#fffaf0", "#fffaf0", "#fffaf0", "#fffaf0", "#d9774f", "#fff")), { font: "lora", fontb: "manrope", save: "on" }],
+    ["tr-cyber", "trend", "Киберпанк", "graphite", "list", "type", DL("#070b10", "#0b131b", "#16303d", "#22e4ff", "#00151c", "#e6fbff", "#7ea3b2", "#0d1d27"), { font: "tektur", fontb: "plexmono", bg: "grid", bg1: "#070b10", save: "on" }],
+    ["tr-swiss", "trend", "Швейцарская сетка", "minimal", "list", "wipe", LL("#ffffff", "#e5262b", "#111", "#fff", "#111", { "--fg": "#111", "--mute": "#555", "--card": "#fff" }), { font: "inter", save: "on", shape: "square", icshape: "plain", icons: "mono" }],
+    ["tr-neu", "trend", "Неоморфизм", "pastel", "bento", "zoom", mix({ "--card": "#e8edf4", "--line": "transparent" }, BT("#e8edf4", "#2d3a52", "#6b7a93", "#e8edf4", "#e8edf4", "#2563eb", "#2d3a52", "#e8edf4", "#e8edf4", "#e8edf4", "#e8edf4", "#2563eb", "#fff")), { font: "manrope", save: "on" }],
+    ["tr-beauty", "trend", "Пастель бьюти", "minimal", "list", "ring", LL("#fdf1f4", "#c4577a", "#f8d9e2", "#c4577a", "#f3dbe2", { "--fg": "#3d1f2b", "--mute": "#9a6b7c", "--card": "#fff" }), { font: "montserrat", align: "center", save: "on", shape: "pill", icshape: "plain" }],
+    ["tr-fintech", "trend", "Финтех", "step", "hero", "slide", mix(HR("#0d1b3a", "#16306a", "#2563eb", "#f1f4f9"), { "--card": "#fff", "--line": "#e3e8f0", "--fg": "#0d1b3a", "--mute": "#5d6b82" }), { font: "inter", save: "on" }],
+    ["tr-pop", "trend", "Поп-арт", "pastel", "bento", "flip", mix({ "--card": "#fff", "--line": "#1b1b1b" }, BT("#fff3d6", "#1b1b1b", "#333", "#ff5d73", "#ff5d73", "#fff", "#1b1b1b", "#ffd23f", "#fff", "#fff", "#fff", "#1b1b1b", "#fff")), { font: "rubik", save: "on" }],
+    ["tr-press", "trend", "Пресса", "minimal", "list", "curtain", LL("#ffffff", "#111", "#fff", "#111", "#111", { "--fg": "#111", "--mute": "#444", "--card": "#fff" }), { font: "oswald", fontb: "inter", save: "on", shape: "square", icshape: "plain", icons: "mono" }],
+    ["tr-clean", "trend", "Чистый", "minimal", "list", "stack", LL("#f6f6f3", "#151515", "#e3f3ec", "#0e9f6e", "#e6e6e1", { "--fg": "#151515", "--mute": "#666", "--card": "#f6f6f3", "--wa": "#0e9f6e", "--gis": "#0e9f6e", "--ig": "#0e9f6e", "--tt": "#0e9f6e", "--mail": "#0e9f6e" }), { font: "inter", save: "on", icshape: "plain", frame: "ring" }],
+    ["tr-gold", "trend", "Золото", "cinema", "photo", "curtain", { "--acc": "#d9b45a", "--acc-fg": "#1a1408", "--ph-big": "#d9b45a" }, { font: "manrope" }],
+    ["tr-fresh", "trend", "Свежий", "pastel", "bento", "dots", mix({ "--card": "#fff", "--line": "#e4ece8" }, BT("#f3f6f4", "#12302a", "#5f7570", "#e4f5ee", "#ffd23f", "#1a1400", "#12302a", "#fff", "#fff", "#fff", "#fff", "#12302a", "#fff")), { font: "manrope", save: "on" }]
   ].forEach(function (a) {
     TEMPLATES.push({ id: a[0], cat: a[1], n: a[2], base: a[3], L: a[4], intro: a[5], v: a[6], cu0: a[7], orn: a[8] || 0 });
   });

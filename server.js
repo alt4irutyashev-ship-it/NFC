@@ -374,10 +374,10 @@ app.get("/:slug", async (req, res, next) => {
 ${ogImg ? `<meta property="og:image" content="${esc(/^\//.test(ogImg) ? base + ogImg : ogImg)}">${d.og ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta name="twitter:card" content="${d.og ? "summary_large_image" : "summary"}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="${esc(fontLink(d.custom))}">
-<link rel="stylesheet" href="/static/card.css?v=20">
+<link rel="stylesheet" href="/static/card.css?v=21">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=20"></script>
+<script src="/static/card.js?v=21"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }
