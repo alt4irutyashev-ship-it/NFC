@@ -925,3 +925,6 @@ video.ph-img{background:transparent}
 .stage.icb.L-bento .t:not(.call) span{color:inherit}
 .tz-s.L-bento .t:not(.call) > div{min-width:0;flex:1} .tz-s.L-bento .t:not(.call) :is(b,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icb.bg-dark:not(.L-chead) .k-mail,.icb.dk .k-mail{--b:#a9b6c8}
+/* "Только название": details stay hidden in every layout and tile size */
+.stage.lb-short :is(.row .txt span,.ph-btn .txt span,.L-chead .btn span,.L-bento .t:not(.call) span){display:none!important}
+.stage.lb-short.L-bento .t:not(.call) br{display:none}
