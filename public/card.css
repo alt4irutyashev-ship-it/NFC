@@ -1083,3 +1083,27 @@ video.ph-img{background:transparent}
 /* v21: brand colours win over trend tile styling */
 .stage.icb:is(.tpl-tr-eco,.tpl-tr-fresh,.tpl-tr-neu,.tpl-tr-brutal,.tpl-tr-pop) .t:not(.call) > svg:first-child{color:#fff;background:rgba(255,255,255,.16);box-shadow:none}
 .stage.icb:is(.tpl-tr-eco,.tpl-tr-neu,.tpl-tr-fresh) .t:not(.call) span{color:rgba(255,255,255,.85)}
+/* v22: particle and orbit intros (EUSS animation) */
+.intro-swarm,.intro-orbit,.intro-galaxy{gap:0}
+.intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.intro .pi-mk{position:absolute;opacity:0;object-fit:contain;will-change:transform,opacity;pointer-events:none}
+.intro .pi-tx{display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-weight:800;line-height:1;white-space:nowrap}
+/* Logo animation "orbit": two tilted rings, a bright arc runs along the front one */
+.lorb{position:relative;display:inline-flex;max-width:100%;isolation:isolate;vertical-align:middle}
+.lorb::before,.lorb::after{content:"";position:absolute;left:50%;top:50%;width:132%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+  border:1.5px solid color-mix(in srgb,var(--c2,var(--acc)) 38%,transparent);transform:translate(-50%,-50%) rotate(-14deg) scaleY(.3) rotate(0deg)}
+.lorb::after{border-color:transparent;border-top-color:var(--c2,var(--acc));border-width:2.5px;animation:lorb 3.4s linear infinite;will-change:transform}
+.lorb::before{width:112%;animation:lorb 6s linear infinite reverse}
+@keyframes lorb{to{transform:translate(-50%,-50%) rotate(-14deg) scaleY(.3) rotate(360deg)}}
+.lorb > *{position:relative;z-index:1}
+.la-orbit :is(.corp-top,.ph-logo,.logo-full,.corp-foot){overflow:visible}
+/* Background "orbits": tilted rings with running light, a few dots drifting up */
+.fx-orbits .ob{position:absolute;left:50%;top:26%;width:150vmax;height:150vmax;transform:translate(-50%,-50%) rotate(-16deg) scaleY(.32)}
+.fx-orbits :is(.or,.oa){position:absolute;inset:calc(var(--i) * 16% + 18%);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--fxc) 22%,transparent)}
+.fx-orbits .oa{border-color:transparent;border-top-color:color-mix(in srgb,var(--fxc) 75%,#fff);border-width:3px;animation:fxob calc(9s + var(--i) * 4s) linear infinite;animation-delay:calc(var(--i) * -2.3s);will-change:transform}
+.fx-light.fx-orbits .oa{border-top-color:var(--fxc)}
+@keyframes fxob{to{transform:rotate(360deg)}}
+.fx-orbits .od,.fx-stream .sp{position:absolute;left:var(--x);bottom:-12px;width:var(--s);height:var(--s);border-radius:50%;background:var(--fxc);opacity:0;animation:fxsp var(--d) linear infinite;animation-delay:var(--dl);will-change:transform,opacity}
+.fx-stream .sp:nth-child(3n+1){background:color-mix(in srgb,var(--fxc) 55%,#fff)} .fx-stream .sp:nth-child(3n){background:var(--c2,var(--fxc))}
+@keyframes fxsp{0%{transform:translate(0,0);opacity:0}12%{opacity:.55}50%{transform:translate(calc(var(--dx) * .4 + var(--w,0px)),-55vh)}85%{opacity:.4}100%{transform:translate(var(--dx),-112vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lorb::before,.lorb::after,.fx-orbits .oa,.fx-orbits .od,.fx-stream .sp{animation:none!important}.fx-stream .sp,.fx-orbits .od{opacity:0}}

@@ -133,20 +133,20 @@ function cleanCard(body) {
   // Constructor settings (all optional; unknown values are dropped).
   const cu = d.custom || {}, pick = (v, list) => (list.includes(v) ? v : "");
   data.custom = {
-    intro: pick(cu.intro, ["none", "stack", "blur", "zoom", "slide", "flip", "reveal", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "letters", "dots", "logo"]),
+    intro: pick(cu.intro, ["none", "stack", "blur", "zoom", "slide", "flip", "reveal", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "letters", "dots", "logo", "swarm", "orbit", "galaxy"]),
     layout: pick(cu.layout, ["list", "frame", "bento", "hero", "photo", "cwave", "chead", "cbadge"]),
     bg: pick(cu.bg, ["solid", "gradient", "pattern", "mesh", "grid", "photo"]), bg1: hex(cu.bg1), bg2: hex(cu.bg2),
     accent: hex(cu.accent), font: pick(cu.font, Object.keys(FONT_CSS)), fontb: pick(cu.fontb, Object.keys(FONT_CSS)),
     icons: pick(cu.icons, ["accent", "mono", "brand"]), tsize: pick(cu.tsize, ["l", "m", "s", "xs"]),
     photo: pick(cu.photo, ["avatar", "left", "big", "half", "card", "bg", "none", "circle", "square", "xl"]),
     pshape: pick(cu.pshape, ["circle", "rounded", "square", "arch", "blob", "hex"]), psize: pick(cu.psize, ["s", "m", "l", "xl"]),
-    icsize: pick(cu.icsize, ["s", "m", "l"]), logoanim: pick(cu.logoanim, ["appear", "float", "shine", "pulse", "glow", "swing", "coin"]),
+    icsize: pick(cu.icsize, ["s", "m", "l"]), logoanim: pick(cu.logoanim, ["appear", "float", "shine", "pulse", "glow", "swing", "coin", "orbit"]),
     logo: pick(cu.logo, ["left", "center", "right", "phl", "phc", "bottom", "none"]),
     shape: pick(cu.shape, ["soft", "pill", "square", "cards", "outline", "shadow"]),
     icshape: pick(cu.icshape, ["round", "square", "squircle", "soft", "gradient", "raised", "glass", "badge", "hex", "plain", "outline"]),
     bar: pick(cu.bar, ["bottom", "inline"]), barBtns: pick(cu.barBtns, ["call", "wa"]), save: pick(cu.save, ["on", "off"]),
     labels: pick(cu.labels, ["short"]), align: pick(cu.align, ["left", "center"]), frame: pick(cu.frame, ["ring", "shadow", "story", "glow"]),
-    anim: pick(cu.anim, ["none", "blobs", "aurora", "particles", "waves", "stars", "bokeh", "petals", "snow", "newyear"]),
+    anim: pick(cu.anim, ["none", "blobs", "aurora", "particles", "waves", "stars", "bokeh", "petals", "snow", "newyear", "orbits", "stream"]),
     zn: pct(cu.zn, 70, 160), zt: pct(cu.zt, 85, 130), zi: pct(cu.zi, 70, 160), zl: pct(cu.zl, 50, 200), zp: pct(cu.zp, 70, 150),
     dark: pick(cu.dark, ["auto", "on"]), lang: pick(cu.lang, ["ru", "kz", "en"]), langsw: pick(cu.langsw, ["on"]),
     order: Array.isArray(cu.order) ? cu.order.filter((k, i, a) => /^(wa|gis|ig|tt|mail|c[0-5])$/.test(k) && a.indexOf(k) === i) : []
@@ -374,10 +374,10 @@ app.get("/:slug", async (req, res, next) => {
 ${ogImg ? `<meta property="og:image" content="${esc(/^\//.test(ogImg) ? base + ogImg : ogImg)}">${d.og ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta name="twitter:card" content="${d.og ? "summary_large_image" : "summary"}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="${esc(fontLink(d.custom))}">
-<link rel="stylesheet" href="/static/card.css?v=21">
+<link rel="stylesheet" href="/static/card.css?v=22">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=21"></script>
+<script src="/static/card.js?v=22"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

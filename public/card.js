@@ -38,7 +38,7 @@
      intro = loading animation, preset = brand data filled in automatically. Old ids stay valid. */
   var CATS = [
     { id: "min", n: "Минимал" }, { id: "prem", n: "Премиум" }, { id: "bright", n: "Яркие" },
-    { id: "biz", n: "Бизнес" }, { id: "halyk", n: "Halyk Bank" },
+    { id: "biz", n: "Бизнес" }, { id: "halyk", n: "Halyk Bank" }, { id: "euss", n: "EUSS" },
     { id: "med", n: "Медицина" }, { id: "beauty", n: "Красота" }, { id: "auto", n: "Авто" },
     { id: "realty", n: "Недвижимость" }, { id: "food", n: "Кафе и еда" }, { id: "trend", n: "Тренды" }
   ];
@@ -59,6 +59,11 @@
   ];
   var BIZ_IDS = { wave: "cwave", head: "chead", badge: "cbadge", cover: "ccover", sheet: "csheet", glass: "cglass" };
   var HALYK_INTRO = ["logo", "nfc", "curtain", "ink", "ring", "logo", "wipe", "counter", "type", "ring"];
+  var EUSS_INTRO = ["swarm", "orbit", "galaxy", "swarm", "orbit", "galaxy", "swarm", "orbit", "galaxy", "swarm"];
+  // EUSS: Montserrat like the logo letters, orbit and particle motion from the brand animation.
+  var EUSS_CU = [{ font: "montserrat", logoanim: "orbit" }, { font: "montserrat", anim: "orbits" }, { font: "montserrat", logoanim: "orbit" },
+    { font: "montserrat", anim: "stream" }, { font: "montserrat", anim: "stream" }, { font: "montserrat", anim: "orbits" }, { font: "montserrat", logoanim: "orbit" },
+    { font: "montserrat", anim: "orbits", logoanim: "orbit" }, { font: "montserrat", anim: "stream" }, { font: "montserrat", logoanim: "orbit" }];
   var BIZ_INTRO = ["logo", "logo", "ring", "logo", "curtain", "blur", "logo", "ink", "nfc", "wipe"];
   var TEMPLATES = [
     // Минимал
@@ -101,6 +106,9 @@
   });
   BIZ.forEach(function (b, i) {
     TEMPLATES.push({ id: "h-" + b.s, cat: "halyk", n: b.n, base: b.base, L: b.L, v: b.v, corp: 1, preset: "halyk", intro: HALYK_INTRO[i] });
+  });
+  BIZ.forEach(function (b, i) {
+    TEMPLATES.push({ id: "e-" + b.s, cat: "euss", n: b.n, base: b.base, L: b.L, v: b.v, corp: 1, preset: "euss", intro: EUSS_INTRO[i], cu0: EUSS_CU[i] });
   });
   /* 5 more categories. cu0 = constructor defaults of the template (font, shapes, background...); the user's own picks win. */
   function DL(bg, card, line, acc, accFg, fg, mute, tile) {   // dark list (graphite base)
@@ -193,7 +201,9 @@
     TEMPLATES.push({ id: a[0], cat: a[1], n: a[2], base: a[3], L: a[4], intro: a[5], v: a[6], cu0: a[7], orn: a[8] || 0 });
   });
 
-  var PRESETS = { halyk: { name: "Halyk Bank", logo_full: "/static/brand/halyk-full.png", logo_mark: "/static/brand/halyk-mark.png", c1: "#009772", c2: "#ffd150" } };
+  var PRESETS = { halyk: { name: "Halyk Bank", logo_full: "/static/brand/halyk-full.png", logo_mark: "/static/brand/halyk-mark.png", c1: "#009772", c2: "#ffd150" },
+    // EUSS logos sit on navy in every template, so the card uses the white logo; the coloured one is for light loading screens.
+    euss: { name: "EUSS", logo_full: "/static/brand/euss-full-w.png", logo_mark: "/static/brand/euss-full-w.png", logo_c: "/static/brand/euss-full.png", c1: "#0a2030", c2: "#0e89ab" } };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -279,13 +289,13 @@
       p.links.push({ k: id, c: "x-" + type, icon: "x-" + type, t: title, s: T.open, sub: sub, h: h });
     });
     var co = d.company || {}, pre = PRESETS[d._preset] || null;
-    if (pre) co = { name: co.name || pre.name, logo_full: co.logo_full || pre.logo_full, logo_mark: co.logo_mark || (co.logo_full ? "" : pre.logo_mark), c1: pre.c1, c2: pre.c2 };
+    if (pre) co = { name: co.name || pre.name, logo_full: co.logo_full || pre.logo_full, logo_mark: co.logo_mark || (co.logo_full ? "" : pre.logo_mark), c1: pre.c1, c2: pre.c2, logo_c: co.logo_full ? "" : pre.logo_c };
     p.gallery = (Array.isArray(d.gallery) ? d.gallery : []).map(safeImg).filter(Boolean).slice(0, 6);
     p.reviews = (Array.isArray(d.reviews) ? d.reviews : []).filter(function (r) { return r && String(r.text || "").trim(); }).slice(0, 5)
       .map(function (r) { return { name: esc(r.name || ""), text: esc(r.text) }; });
     p.co = {
       name: esc(co.name || ""),
-      full: safeImg(co.logo_full), mark: safeImg(co.logo_mark) || safeImg(co.logo_full),
+      full: safeImg(co.logo_full), fullC: safeImg(co.logo_c), mark: safeImg(co.logo_mark) || safeImg(co.logo_full),
       c1: hexOk(co.c1) || "#1d3fa8", c2: hexOk(co.c2) || "#ffb547"
     };
     return p;
@@ -529,6 +539,10 @@
         var sp = document.createElement("span"); sp.className = "corp-name"; sp.innerHTML = p.co.name || ""; if (im.parentNode) im.parentNode.replaceChild(sp, im);
       });
     });
+    // Orbit around the logo: a holder the size of the logo carries the two rings.
+    if (cu.logoanim === "orbit") Array.prototype.forEach.call(stage.querySelectorAll(":is(.corp-top,.ph-logo,.logo-full,.corp-foot) :is(img.co-img,.corp-name)"), function (el) {
+      var w = document.createElement("span"); w.className = "lorb"; el.parentNode.insertBefore(w, el); w.appendChild(el);
+    });
     playVideos(stage);
     bindParallax(stage, t, opts);
     drawQR(stage);
@@ -596,7 +610,7 @@
 
   /* Animated backgrounds. Behind the content: blobs, aurora, particles, waves, stars. In front (does not block taps):
      snow (winter) and New Year (garland + snow + gold sparkles). Pure CSS motion, stops for "reduce motion". */
-  var FX = { blobs: "Пятна", aurora: "Сияние", particles: "Частицы", waves: "Волны", stars: "Звёзды", bokeh: "Огоньки", petals: "Лепестки", snow: "Зима", newyear: "Новый год" };
+  var FX = { blobs: "Пятна", aurora: "Сияние", particles: "Частицы", waves: "Волны", stars: "Звёзды", bokeh: "Огоньки", petals: "Лепестки", snow: "Зима", newyear: "Новый год", orbits: "Орбиты", stream: "Поток частиц" };
   function rnd(seed) { var x = Math.sin(seed * 9301 + 49297) * 233280; return x - Math.floor(x); }
   function dots(n, cls, f) { var h = ""; for (var i = 0; i < n; i++) h += '<i class="' + cls + '" style="' + f(i, rnd(i + 1), rnd(i + 101), rnd(i + 201)) + '"></i>'; return h; }
   function snowHtml(n) {
@@ -617,6 +631,11 @@
     if (type === "bokeh") h = dots(14, "bk", function (i, a, b, c) { return "left:" + (a * 100).toFixed(1) + "%;top:" + (b * 100).toFixed(1) + "%;--s:" + (40 + c * 90).toFixed(0) + "px;--d:" + (9 + c * 10).toFixed(1) + "s;--dl:-" + (a * 12).toFixed(1) + "s;--h:" + (i % 3); });
     if (type === "petals") h = dots(18, "pl", function (i, a, b, c) {
       return "--x:" + (a * 100).toFixed(1) + "%;--s:" + (9 + b * 9).toFixed(1) + "px;--d:" + (10 + c * 10).toFixed(1) + "s;--dl:-" + (a * 20).toFixed(1) + "s;--dx:" + ((b - 0.5) * 140).toFixed(0) + "px;--r:" + Math.round(c * 360) + "deg;--h:" + (i % 3);
+    });
+    if (type === "orbits") h = '<div class="ob">' + [0, 1, 2].map(function (i) { return '<i class="or" style="--i:' + i + '"></i><i class="oa" style="--i:' + i + '"></i>'; }).join("") + "</div>" +
+      dots(12, "od", function (i, a, b, c) { return "--x:" + (a * 100).toFixed(1) + "%;--s:" + (2 + b * 3).toFixed(1) + "px;--d:" + (9 + c * 8).toFixed(1) + "s;--dl:-" + (b * 16).toFixed(1) + "s;--dx:" + (30 + c * 90).toFixed(0) + "px"; });
+    if (type === "stream") h = dots(34, "sp", function (i, a, b, c) {
+      return "--x:" + (a * 90 - 10).toFixed(1) + "%;--s:" + (2 + b * 3.5).toFixed(1) + "px;--d:" + (6 + c * 7).toFixed(1) + "s;--dl:-" + (b * 13).toFixed(1) + "s;--dx:" + (40 + c * 120).toFixed(0) + "px;--w:" + ((a - 0.5) * 36).toFixed(0) + "px;--h:" + (i % 3);
     });
     if (type === "snow") h = snowHtml(42) + '<i class="drift"></i>';
     if (type === "newyear") h = '<div class="garland">' + dots(16, "bulb", function (i) { return "--i:" + i; }) + "</div>" + snowHtml(30) +
@@ -718,7 +737,7 @@
   var LEGACY_PHOTO = { circle: ["avatar", "circle", ""], square: ["avatar", "rounded", ""], xl: ["avatar", "", "xl"] };
   var ICON_SIZES = { s: "Мелкие", m: "Обычные", l: "Крупные" };
   var TILE_SIZES = { l: "Крупные", m: "Средние", s: "Компактные", xs: "Маленькие, по 3 в ряд" };
-  var LOGO_ANIMS = { appear: "Появление", float: "Парит", shine: "Блик", pulse: "Пульс", glow: "Свечение", swing: "Покачивание", coin: "Монетка" };
+  var LOGO_ANIMS = { appear: "Появление", float: "Парит", shine: "Блик", pulse: "Пульс", glow: "Свечение", swing: "Покачивание", coin: "Монетка", orbit: "Орбиты" };
   var LOGO_POS = { left: "Слева", center: "По центру", right: "Справа", phl: "На фото, слева в углу", phc: "На фото, по центру", bottom: "Внизу", none: "Без логотипа" };
   var SHAPES = { soft: "Мягкие", pill: "Круглые", square: "Строгие", cards: "Отдельные", outline: "Контур", shadow: "С тенью" };
   var ICON_SHAPES = { round: "Круглые", square: "Квадратные", squircle: "Мягкий квадрат", soft: "Светлая подложка", gradient: "Градиент",
@@ -821,7 +840,7 @@
   }
 
   /* ---------- Loading animations ---------- */
-  var INTRO_MS = { logo: 1800, nfc: 1600, curtain: 1300, ink: 1300, ring: 1500, wipe: 1200, counter: 1500, type: 1500, bars: 1300, dots: 1400, blur: 0, stack: 0, zoom: 0, slide: 0, flip: 0, reveal: 0, letters: 1600 };
+  var INTRO_MS = { logo: 1800, nfc: 1600, curtain: 1300, ink: 1300, ring: 1500, wipe: 1200, counter: 1500, type: 1500, bars: 1300, dots: 1400, blur: 0, stack: 0, zoom: 0, slide: 0, flip: 0, reveal: 0, letters: 1600, swarm: 2100, orbit: 1900, galaxy: 3100 };
   var CSS_INTROS = ["blur", "zoom", "slide", "flip", "reveal"];
   function playIntro(stage, t, p, opts) {
     var host = stage.parentNode;
@@ -858,8 +877,22 @@
       letters: '<div class="lt"></div><i class="ln"></i>',
       type: '<div class="tw"><span class="tx"></span><span class="caret"></span></div>' + (t.corp && p.co.mark ? '<img class="i-logo sm" src="' + esc(p.co.mark) + '" alt="">' : "")
     }[type] || "";
+    var orb = /^(swarm|orbit|galaxy)$/.test(type);
+    if (orb) {
+      html = '<canvas></canvas><img class="pi-mk" alt="">';
+      if (rgbLum(page) > 0.99 && !/rgb\(255, 255, 255\)/.test(page)) page = g("--bg", "#ffffff");   // see-through page: use the design's own background
+      ov.style.background = page;
+    }
     ov.innerHTML = html;
     host.insertBefore(ov, stage.nextSibling);
+    if (orb) {
+      var pl = rgbLum(getComputedStyle(ov).backgroundColor), rc = t.corp ? p.co.c2 : g("--acc", "#0e89ab");
+      var rgb = /^#[0-9a-f]{6}$/i.test(rc) ? [1, 3, 5].map(function (j) { return parseInt(rc.substr(j, 2), 16); }) : [14, 137, 171];
+      var hi = rgb.map(function (v) { return Math.round(v + (255 - v) * 0.55); });
+      orbitIntro(ov, type, { ms: INTRO_MS[type], pageLum: pl, font: g("--fh", "sans-serif"), text: t.corp ? "" : p.ini, c1: t.corp ? p.co.c1 : g("--acc", "#111"),
+        src: t.corp ? ((pl >= 0.3 && p.co.fullC) || p.co.full || p.co.mark) : "",
+        ring: function (a) { return "rgba(" + rgb.join(",") + "," + a.toFixed(3) + ")"; }, ringHi: function (a) { return "rgba(" + hi.join(",") + "," + a.toFixed(3) + ")"; } });
+    }
     var ms = INTRO_MS[type] || 1400;
     if (type === "counter") {
       var b = ov.querySelector(".cnt b"), t0 = Date.now();
@@ -889,7 +922,112 @@
     stage._t = setTimeout(finish, ms);
   }
 
-  window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "reveal", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "letters", "dots", "logo"],
+  /* Particle and orbit intros (from the EUSS brand animation), drawn on one canvas.
+     swarm: dots swirl in from the centre and settle into the logo (or initials), then the sharp logo shows.
+     orbit: the logo with glowing tilted orbits opening around it and a stream of dots rising away.
+     galaxy: both in a row, the logo shrinks into the orbits at the end. Logos keep their own colours. */
+  function eio(k) { return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+  function eo(k) { return 1 - Math.pow(1 - k, 3); }
+  function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function orbitIntro(ov, type, o) {
+    var cv = ov.querySelector("canvas"), mk = ov.querySelector(".pi-mk");
+    var W = ov.clientWidth || innerWidth, H = ov.clientHeight || innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var dark = o.pageLum < 0.3, pts = [], ready = false, t0 = 0, bw = 0, bh = 0;
+    var cx = W / 2, cy = H / 2 - 12, ms = o.ms;
+    function lift(r, g, b) {   // a dark logo part on a dark page is lifted so it stays visible
+      if (dark && (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.28) { r = r + (255 - r) * 0.7; g = g + (255 - g) * 0.7; b = b + (255 - b) * 0.7; }
+      return "rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")";
+    }
+    function sample(img) {
+      var maxW = Math.min(W * 0.66, 300), maxH = Math.min(H * 0.22, 170), iw = img ? img.naturalWidth : 0, ih = img ? img.naturalHeight : 0;
+      var off = document.createElement("canvas"), oc = off.getContext("2d"), data = null;
+      if (iw && ih) {
+        var k = Math.min(maxW / iw, maxH / ih); bw = Math.round(iw * k); bh = Math.round(ih * k);
+        off.width = bw; off.height = bh; oc.drawImage(img, 0, 0, bw, bh);
+        try { data = oc.getImageData(0, 0, bw, bh).data; } catch (e) { data = null; }
+      }
+      if (!data) {   // no logo, or a logo from another site: initials
+        var txt = o.text || "•"; bh = Math.round(Math.min(maxH, 120)); off.height = bh;
+        oc.font = "800 " + bh * 0.82 + "px " + o.font; bw = Math.min(Math.ceil(oc.measureText(txt).width) + 8, Math.round(W * 0.8)); off.width = bw;
+        oc.font = "800 " + bh * 0.82 + "px " + o.font; oc.textBaseline = "middle"; oc.textAlign = "center"; oc.fillStyle = o.c1; oc.fillText(txt, bw / 2, bh / 2 + 2, bw);
+        data = oc.getImageData(0, 0, bw, bh).data;
+        mk.outerHTML = '<span class="pi-mk pi-tx" style="color:' + o.c1 + ';width:' + bw + 'px;height:' + bh + 'px;font-size:' + bh * 0.82 + 'px">' + esc(txt) + "</span>";
+        mk = ov.querySelector(".pi-mk");
+      } else { mk.style.width = bw + "px"; mk.style.height = bh + "px"; }
+      mk.style.left = (cx - bw / 2) + "px"; mk.style.top = (cy - bh / 2) + "px";
+      var step = Math.max(3, Math.round(Math.sqrt(bw * bh / 2600))), n = 0;
+      for (var y = 0; y < bh && n <= 1500; y += step) for (var x = 0; x < bw; x += step) {
+        var i = (y * bw + x) * 4; if (data[i + 3] < 140 || Math.random() > 0.8) continue;
+        var a = Math.random() * 6.283, r = 10 + Math.random() * Math.min(bw, bh) * 0.7;
+        pts.push({ tx: cx - bw / 2 + x + (Math.random() - 0.5) * 2, ty: cy - bh / 2 + y + (Math.random() - 0.5) * 2,
+          sx: cx + Math.cos(a) * r, sy: cy + Math.sin(a) * r, c: lift(data[i], data[i + 1], data[i + 2]), s: 1.8 + Math.random() * 1.7,
+          dir: Math.random() > 0.5 ? 1 : -1, ph: Math.random() * 6.283, dl: Math.random() * 0.45, up: 180 + Math.random() * 260, dx: 50 + Math.random() * 120, wf: 2 + Math.random() * 3, wa: 5 + Math.random() * 12 });
+        if (++n > 1500) break;
+      }
+      ready = true; t0 = performance.now();
+    }
+    function rings(k, scale) {   // k: 0..1 life of the orbits
+      var ap = eo(cl(k / 0.3)), fo = 1 - Math.pow(cl((k - 0.7) / 0.3), 3), m = ap * fo; if (m < 0.01) return;
+      var R = Math.max(bw, 120) * 0.42 * scale;
+      ctx.save(); ctx.translate(cx, cy + bh * 0.18 * scale); ctx.rotate(-0.22); ctx.scale(1, 0.34);
+      for (var j = 0; j < 4; j++) {
+        var r = R * (1 + j * 0.42) * (0.75 + 0.4 * eo(k)), al = m * (0.9 - j * 0.17);
+        ctx.lineWidth = 7 - j; ctx.strokeStyle = o.ring(al * 0.22); ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.stroke();
+        ctx.lineWidth = 1.8; ctx.strokeStyle = o.ring(al * 0.85); ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.stroke();
+        var pa = k * (5 - j * 0.6) + j * 1.4; ctx.lineWidth = 3; ctx.strokeStyle = o.ringHi(al); ctx.beginPath(); ctx.arc(0, 0, r, pa, pa + 1.1); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    var plan = {   // seconds: g = gather end, s = sharp logo shows, r0/r1 = orbits and rising dots
+      swarm: { g: 1.25, s: 1.0, r0: 9, r1: 9, shrink: 0 },
+      orbit: { g: 0, s: 0, r0: 0.05, r1: 1.75, shrink: 0 },
+      galaxy: { g: 1.25, s: 1.0, r0: 1.75, r1: 3.0, shrink: 0.4 }
+    }[type];
+    function frame(now) {
+      if (!ov.isConnected || ov.classList.contains("out")) return;
+      requestAnimationFrame(frame);
+      if (!ready) return;
+      var t = (now - t0) / 1000, pr = plan.r1 > plan.r0 ? cl((t - plan.r0) / (plan.r1 - plan.r0)) : 0;
+      var sc = 1 - plan.shrink * eio(cl(pr / 0.55));
+      ctx.clearRect(0, 0, W, H);
+      if (pr > 0) rings(pr, sc);
+      var g = plan.g ? eio(cl(t / plan.g)) : 1;
+      var sharp = plan.g ? eo(cl((t - plan.s) / 0.45)) : eo(cl(t / 0.5));
+      var fade = plan.shrink ? 1 - eio(cl((pr - 0.2) / 0.45)) : 1;
+      mk.style.opacity = (sharp * fade).toFixed(3);
+      mk.style.transform = "scale(" + (sc * (plan.g ? 0.96 + 0.04 * sharp : 0.9 + 0.1 * sharp)).toFixed(4) + ")";
+      var gatherA = plan.g ? 1 - cl((t - plan.g + 0.05) / 0.4) : 0;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i], x, y, a = 0, s = p.s;
+        if (gatherA > 0 && t < plan.g + 0.4) {
+          var sw = (1 - g) * 40, ang = (1 - g) * 7.5 * p.dir + p.ph;
+          x = p.sx + (p.tx - p.sx) * g + Math.cos(ang) * sw; y = p.sy + (p.ty - p.sy) * g + Math.sin(ang) * sw;
+          a = cl(t / 0.25) * gatherA;
+        } else if (pr > 0.06) {
+          var lt = cl((pr - 0.06 - p.dl * 0.3) / 0.72);
+          if (lt > 0) {
+            var e = lt * lt * lt, bx = cx + (p.tx - cx) * sc, by = cy + (p.ty - cy) * sc;
+            x = bx + p.dx * e + Math.sin(lt * p.wf * 3.14 + p.ph) * p.wa * lt; y = by - p.up * e;
+            a = cl((pr - 0.06) / 0.2) * (1 - Math.pow(cl((lt - 0.5) / 0.5), 2)) * (type === "orbit" ? 0.8 : 0.95); s = p.s * (1 - lt * 0.4);
+          }
+        }
+        if (a > 0.02) { ctx.globalAlpha = a; ctx.fillStyle = p.c; ctx.fillRect(x - s / 2, y - s / 2, s, s); }
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+    if (!o.src) { sample(null); return; }
+    var img = new Image(), done = false;
+    function go(ok) { if (done) return; done = true; if (ok && mk.tagName === "IMG") mk.src = o.src; sample(ok ? img : null); }
+    if (!/^data:|^\//.test(o.src)) img.crossOrigin = "anonymous";
+    img.onload = function () { go(true); }; img.onerror = function () { go(false); };
+    img.src = o.src;
+    setTimeout(function () { go(img.complete && img.naturalWidth > 0); }, 600);
+  }
+
+  window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "reveal", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "letters", "dots", "logo", "swarm", "orbit", "galaxy"],
     photoPos: PHOTO_POS, photoShapes: PHOTO_SHAPES, photoSizes: PHOTO_SIZES, iconSizes: ICON_SIZES, tileSizes: TILE_SIZES, logoAnims: LOGO_ANIMS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, linkTypes: LINK_TYPES, linkColors: LINK_COLORS,
     i18n: I18N, langs: LANG_N, anims: FX, render: render };
 })();

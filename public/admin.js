@@ -154,15 +154,16 @@
   function syncTpl() {
     var t = tplOf(template) || NFC.templates[0];
     template = t.id;
-    $("halykNote").hidden = t.preset !== "halyk";
-    $("coColors").hidden = t.preset === "halyk";
+    $("halykNote").hidden = !t.preset;
+    $("halykNote").textContent = "Логотип и цвета " + (t.preset === "euss" ? "EUSS" : "Halyk Bank") + " подставляются сами. Можно ничего не менять.";
+    $("coColors").hidden = !!t.preset;
     $("logoSub").textContent = t.corp ? "Логотип и цвета компании для этого шаблона." : "Необязательно. Если загрузить логотип и выбрать место, он появится на визитке.";
   }
 
   /* ---------- tiles ---------- */
   var INTRO_N = { stack: ["Плавно", "↑"], blur: ["Из размытия", "◌"], zoom: ["Приближение", "⤢"], slide: ["Снизу вверх", "⇡"], flip: ["Переворот", "⟲"],
     nfc: ["NFC-волна", ")))"], curtain: ["Шторка", "▤"], ink: ["Клякса", "●"], ring: ["Кольцо", "◯"], wipe: ["Полоса", "▶"], bars: ["Жалюзи", "▥"],
-    counter: ["Счётчик", "%"], type: ["Печать имени", "Аа|"], dots: ["Точки", "•••"], logo: ["Логотип", "★"],
+    counter: ["Счётчик", "%"], type: ["Печать имени", "Аа|"], dots: ["Точки", "•••"], logo: ["Логотип", "★"], swarm: ["Сборка из частиц", "⁘"], orbit: ["Орбиты", "◎"], galaxy: ["Частицы и орбиты", "✺"],
     reveal: ["Раскрытие кругом", "◎"], letters: ["Имя по буквам", "A↑"] };
   var LAYOUT_G = { list: "☰", frame: "▢", bento: "▦", hero: "▀", photo: "◩", cwave: "〰", chead: "▬", cbadge: "◉" };
   var BG_N = { solid: ["Цвет", "■"], gradient: ["Градиент", "◐"], mesh: ["Мягкие пятна", "◍"], pattern: ["Точки", "▩"], grid: ["Сетка", "▦"], photo: ["Размытое фото", "◫"] };
@@ -236,7 +237,7 @@
       s: '<span class="g-row" style="gap:2px;flex-direction:row;width:auto;align-items:center"><i style="width:14px;height:6px;border-radius:2px"></i><i style="width:14px;height:6px;border-radius:2px"></i></span>',
       xs: '<span class="g-row" style="gap:2px;flex-direction:row;width:auto;align-items:center"><i style="width:8px;height:8px;border-radius:2px"></i><i style="width:8px;height:8px;border-radius:2px"></i><i style="width:8px;height:8px;border-radius:2px"></i></span>' };
     tiles("tTSize", "tsize", [SAME].concat(fromMap(NFC.tileSizes, TS_G)));
-    var ANIM_G = { blobs: "◍", aurora: "≋", particles: "∴", waves: "〰", stars: "✦", bokeh: "◌", petals: "❀", snow: "❄", newyear: "🎄" };
+    var ANIM_G = { blobs: "◍", aurora: "≋", particles: "∴", waves: "〰", stars: "✦", bokeh: "◌", petals: "❀", snow: "❄", newyear: "🎄", orbits: "◎", stream: "⁖" };
     tiles("tAnim", "anim", [["", "Без анимации", "—"]].concat(Object.keys(NFC.anims).map(function (k) { return [k, NFC.anims[k], ANIM_G[k] || "•"]; })));
     tiles("tDark", "dark", [["", "Не включать", "☀"], ["auto", "Как на телефоне", "◐"], ["on", "Всегда тёмная", "●"]]);
     tiles("tLang", "lang", [["", "Русский", "РУС", "", "font-size:12px;font-weight:800"], ["kz", "Қазақша", "ҚАЗ", "", "font-size:12px;font-weight:800"], ["en", "English", "ENG", "", "font-size:12px;font-weight:800"]]);
@@ -249,7 +250,7 @@
     tiles("tPSize", "psize", [SAME].concat(Object.keys(NFC.photoSizes).map(function (k) { return [k, NFC.photoSizes[k], '<span class="g-av" style="width:' + SZ[k] + 'px;height:' + SZ[k] + 'px"></span>']; })));
     var IZ = { s: 11, m: 15, l: 20 };
     tiles("tIcSize", "icsize", [SAME].concat(Object.keys(NFC.iconSizes).map(function (k) { return [k, NFC.iconSizes[k], '<span class="g-ic" style="width:' + IZ[k] + 'px;height:' + IZ[k] + 'px;border-radius:4px"></span>']; })));
-    var LA_G = { appear: "↥", float: "↕", shine: "✧", pulse: "◉", glow: "☀", swing: "⟲", coin: "◐" };
+    var LA_G = { appear: "↥", float: "↕", shine: "✧", pulse: "◉", glow: "☀", swing: "⟲", coin: "◐", orbit: "◎" };
     tiles("tLogoAnim", "logoanim", [["", "Без анимации", "—"]].concat(Object.keys(NFC.logoAnims).map(function (k) { return [k, NFC.logoAnims[k], LA_G[k]]; })));
     tiles("tLogo", "logo", [SAME].concat(fromMap(NFC.logoPos, LOGO_G)));
     tiles("tShape", "shape", [SAME].concat(fromMap(NFC.shapes, SHAPE_G)));
