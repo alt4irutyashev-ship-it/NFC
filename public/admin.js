@@ -180,7 +180,9 @@
     bg: '<span style="position:absolute;inset:0;background:#9aa6bd;filter:blur(2px)"></span><span class="g-av" style="position:relative;background:#fff"></span>',
     none: "—"
   };
-  var LOGO_G = { left: "◧", center: "◫", right: "◨", bottom: "▁", none: "—" };
+  var LOGO_G = { left: "◧", center: "◫", right: "◨", bottom: "▁", none: "—",
+    phl: '<span style="position:relative;width:26px;height:20px;border-radius:4px;background:#9aa6bd;display:block"><i style="position:absolute;left:3px;top:3px;width:9px;height:5px;border-radius:2px;background:#fff"></i></span>',
+    phc: '<span style="position:relative;width:26px;height:20px;border-radius:4px;background:#9aa6bd;display:block"><i style="position:absolute;left:8px;top:3px;width:10px;height:5px;border-radius:2px;background:#fff"></i></span>' };
   var SHAPE_G = {
     soft: '<span class="g-row"><i style="border-radius:3px"></i><i style="border-radius:3px"></i></span>',
     pill: '<span class="g-row"><i style="border-radius:9px"></i><i style="border-radius:9px"></i></span>',

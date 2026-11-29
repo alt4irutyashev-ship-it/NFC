@@ -928,3 +928,19 @@ video.ph-img{background:transparent}
 /* "Только название": details stay hidden in every layout and tile size */
 .stage.lb-short :is(.row .txt span,.ph-btn .txt span,.L-chead .btn span,.L-bento .t:not(.call) span){display:none!important}
 .stage.lb-short.L-bento .t:not(.call) br{display:none}
+
+/* ===== v20 ===== */
+/* Logo on the top photo (top-left corner or centre); the usual logo spot is then left empty */
+.lg-onph :is(.cover .logo-full,.wrap > .logo-full,.strap .logo-full){display:none!important}
+.top-ph .tp-logo{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;z-index:3}
+.top-ph:is(.tp-big,.tp-half) .tp-logo{top:calc(40px + env(safe-area-inset-top,0px))}
+.lg-center .top-ph .tp-logo{left:50%;transform:translateX(-50%)}
+.top-ph .tp-logo img{height:38px}
+/* The top photo melts into the page: its lower part fades out, so whatever is under it (colour, gradient, pattern) shows through */
+.top-ph.tp-big::after{display:none}
+.top-ph:is(.tp-big,.tp-half){background:transparent;-webkit-mask-image:linear-gradient(#000 0,#000 58%,rgba(0,0,0,.55) 78%,transparent 100%);mask-image:linear-gradient(#000 0,#000 58%,rgba(0,0,0,.55) 78%,transparent 100%)}
+.top-ph.tp-half{border-radius:0}
+.has-tp .top-ph:is(.tp-big,.tp-half) + *{position:relative}
+/* Video plays by itself: no system play button on top of it */
+.stage video::-webkit-media-controls,.stage video::-webkit-media-controls-start-playback-button,.stage video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
+.stage video{pointer-events:none}

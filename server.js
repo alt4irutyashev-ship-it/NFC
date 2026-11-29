@@ -141,7 +141,7 @@ function cleanCard(body) {
     photo: pick(cu.photo, ["avatar", "left", "big", "half", "card", "bg", "none", "circle", "square", "xl"]),
     pshape: pick(cu.pshape, ["circle", "rounded", "square", "arch", "blob", "hex"]), psize: pick(cu.psize, ["s", "m", "l", "xl"]),
     icsize: pick(cu.icsize, ["s", "m", "l"]), logoanim: pick(cu.logoanim, ["appear", "float", "shine", "pulse", "glow", "swing", "coin"]),
-    logo: pick(cu.logo, ["left", "center", "right", "bottom", "none"]),
+    logo: pick(cu.logo, ["left", "center", "right", "phl", "phc", "bottom", "none"]),
     shape: pick(cu.shape, ["soft", "pill", "square", "cards", "outline", "shadow"]),
     icshape: pick(cu.icshape, ["round", "square", "squircle", "soft", "gradient", "raised", "glass", "badge", "hex", "plain", "outline"]),
     bar: pick(cu.bar, ["bottom", "inline"]), barBtns: pick(cu.barBtns, ["call", "wa"]), save: pick(cu.save, ["on", "off"]),
@@ -374,10 +374,10 @@ app.get("/:slug", async (req, res, next) => {
 ${ogImg ? `<meta property="og:image" content="${esc(/^\//.test(ogImg) ? base + ogImg : ogImg)}">${d.og ? '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' : ""}<meta name="twitter:card" content="${d.og ? "summary_large_image" : "summary"}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="${esc(fontLink(d.custom))}">
-<link rel="stylesheet" href="/static/card.css?v=19">
+<link rel="stylesheet" href="/static/card.css?v=20">
 </head><body>
 <main id="stage" class="stage"></main>
-<script src="/static/card.js?v=19"></script>
+<script src="/static/card.js?v=20"></script>
 <script>NFC.render(document.getElementById("stage"), ${payload}, {url: ${JSON.stringify(url)}, onBg: function (c) { document.body.style.background = c; var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = c; }});</script>
 </body></html>`);
   } catch (e) { next(e); }

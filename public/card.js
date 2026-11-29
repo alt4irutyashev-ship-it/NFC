@@ -394,14 +394,15 @@
         share() + "</section>";
       return hero + body;
     };
-    var top = t.logo && /^(list|frame|bento|hero)$/.test(t.L) ? '<div class="corp-top rise" style="--i:0">' + logoFull(p) + "</div>" : "";
+    var top = t.logo && !t.logoOnPh && /^(list|frame|bento|hero)$/.test(t.L) ? '<div class="corp-top rise" style="--i:0">' + logoFull(p) + "</div>" : "";
     var foot = t.logo && t.logoPos === "bottom" ? '<div class="corp-foot">' + logoFull(p) + "</div>" : "";
     var save = t.save === true && t.L !== "photo" ? '<a class="ph-save' + R() + ' href="' + esc(p.url) + '.vcf">' + I("user", 20) + TX.save + "</a>" : "";
     // Sticky bottom bar: call and/or WhatsApp. Whatever is in the bar is left out of the card body (no duplicates).
     var bar = p.barTel || p.barWa ? '<nav class="ph-bar">' +
       (p.barTel ? '<a class="b1" href="tel:' + p.barTel + '">' + I("phone", 20) + TX.call + "</a>" : "") +
       (p.barWa ? '<a class="b2" href="https://wa.me/' + p.barWa + '" target="_blank" rel="noopener">' + I("wa", 20) + "WhatsApp</a>" : "") + "</nav>" : "";
-    var tp = t.L !== "photo" && t.place && (p.photo || p.video) ? '<div class="top-ph tp-' + t.place + '">' + (p.video ? vid(p) : '<img src="' + esc(p.photo) + '" alt="">') + "</div>" : "";
+    var tp = t.L !== "photo" && t.place && (p.photo || p.video) ? '<div class="top-ph tp-' + t.place + '">' + (p.video ? vid(p) : '<img src="' + esc(p.photo) + '" alt="">') +
+      (t.logo && t.logoOnPh ? '<div class="ph-logo tp-logo">' + logoFull(p) + "</div>" : "") + "</div>" : "";
     var out = tp + top + L[t.L]() + (t.L === "photo" ? "" : blocks()) + save;
     if (t.L === "photo") return (foot ? out.replace("</section>", foot + "</section>") : out) + bar;
     return out + foot + bar;
@@ -469,12 +470,16 @@
     t.save = cu.save === "on" ? true : cu.save === "off" ? false : (t.L === "photo" ? undefined : false);
     var lp = LOGO_POS[cu.logo] ? cu.logo : "";
     t.logoPos = lp;
+    // Logo on the photo: over the top photo when there is one, otherwise it simply goes to the left or the centre.
+    var tpOn = !!(t.place && t.L !== "photo" && (d2.photo || d2.video));
+    t.logoOnPh = (lp === "phl" || lp === "phc") && tpOn;
+    if (lp === "phl" || lp === "phc") lp = lp === "phl" ? "left" : "center";
     t.logo = lp === "none" ? false : !!(t.corp || (lp && (p.co.full || p.co.name)));
     var cuBg = cu;
     if (ph === "bg" && !cu.bg) { cuBg = {}; for (var ck in cu) cuBg[ck] = cu[ck]; cuBg.bg = "photo"; }
     stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id +
       (ph ? " pp-" + ph : "") + (pshape ? " ps-" + pshape : "") + (psize ? " pz-" + psize : "") + (t.place && t.L !== "photo" && (d2.photo || d2.video) ? " has-tp" : "") +
-      (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "") +
+      (lp ? " lg-" + lp : "") + (t.logoOnPh ? " lg-onph" : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "") +
       (ICON_SIZES[cu.icsize] ? " icz-" + cu.icsize : "") + (TILE_SIZES[cu.tsize] ? " tz-" + cu.tsize : "") + (cu.icons === "brand" ? " icb" : "") + (LOGO_ANIMS[cu.logoanim] ? " la-" + cu.logoanim : "") +
       (cu.labels === "short" ? " lb-short" : "") + (cu.align === "left" || cu.align === "center" ? " al-" + cu.align : "") +
       (/^(ring|shadow|story|glow)$/.test(cu.frame || "") ? " fr-" + cu.frame : "") + (barMode === "bottom" && (p.barTel || p.barWa) ? " has-bar" : "") +
@@ -510,6 +515,7 @@
         var sp = document.createElement("span"); sp.className = "corp-name"; sp.innerHTML = p.co.name || ""; if (im.parentNode) im.parentNode.replaceChild(sp, im);
       });
     });
+    playVideos(stage);
     bindParallax(stage, t, opts);
     drawQR(stage);
     if (opts.onBg) opts.onBg(getComputedStyle(stage).backgroundColor);
@@ -622,6 +628,25 @@
   }
 
   /* Photo templates: hero height follows the screen, photo drifts slower than the page. */
+  // Phones (iPhone above all) start a looping video only when it is muted and inline, and in power saving mode
+  // only after any touch. So: set it up in code, try right away, and try again on the first touch or scroll anywhere.
+  function playVideos(stage) {
+    var vs = stage.querySelectorAll("video");
+    // A video inside a hidden element (avatar hidden by the top photo) is stopped, so the phone decodes only one.
+    function go() { Array.prototype.forEach.call(stage.querySelectorAll("video"), function (v) { if (!v.getClientRects().length) { if (!v.paused) v.pause(); return; } if (v.paused) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } }); }
+    Array.prototype.forEach.call(vs, function (v) {
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+      v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.removeAttribute("controls");
+      if (!v.getClientRects().length) { v.autoplay = false; v.preload = "none"; v.pause(); }
+      v.addEventListener("loadeddata", go); v.addEventListener("canplay", go);
+    });
+    if (!vs.length || stage._vk) { if (vs.length) go(); return; }
+    stage._vk = go;
+    ["touchstart", "touchend", "click", "scroll", "keydown"].forEach(function (ev) { (ev === "scroll" ? window : document).addEventListener(ev, function () { stage._vk(); }, { passive: true, capture: true }); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) stage._vk(); });
+    go();
+  }
+
   function bindParallax(stage, t, opts) {
     var sc = opts.scroller || window;
     if (stage._px) { stage._px.sc.removeEventListener("scroll", stage._px.fn); window.removeEventListener("resize", stage._px.rs); stage._px = null; }
@@ -680,7 +705,7 @@
   var ICON_SIZES = { s: "Мелкие", m: "Обычные", l: "Крупные" };
   var TILE_SIZES = { l: "Крупные", m: "Средние", s: "Компактные", xs: "Маленькие, по 3 в ряд" };
   var LOGO_ANIMS = { appear: "Появление", float: "Парит", shine: "Блик", pulse: "Пульс", glow: "Свечение", swing: "Покачивание", coin: "Монетка" };
-  var LOGO_POS = { left: "Слева", center: "По центру", right: "Справа", bottom: "Внизу", none: "Без логотипа" };
+  var LOGO_POS = { left: "Слева", center: "По центру", right: "Справа", phl: "На фото, слева в углу", phc: "На фото, по центру", bottom: "Внизу", none: "Без логотипа" };
   var SHAPES = { soft: "Мягкие", pill: "Круглые", square: "Строгие", cards: "Отдельные", outline: "Контур", shadow: "С тенью" };
   var ICON_SHAPES = { round: "Круглые", square: "Квадратные", squircle: "Мягкий квадрат", soft: "Светлая подложка", gradient: "Градиент",
     raised: "Объёмные", glass: "Стекло", badge: "Белые кружки", hex: "Шестиугольник", plain: "Без подложки", outline: "Контурные" };
