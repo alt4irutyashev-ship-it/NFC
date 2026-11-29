@@ -9,7 +9,7 @@
   var img = { photo: "", logo_full: "", logo_mark: "", video: "" }, photoCut = false, posterAuto = false;
   var links = [], gallery = [], reviews = [];   // own buttons, gallery pictures, reviews
   var cu = {};                   // constructor choices, see CU_KEYS
-  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw", "anim", "pshape", "psize", "icsize", "logoanim", "zn", "zt", "zi", "zl", "zp"];
+  var SIMPLE_KEYS = ["intro", "layout", "bg", "accent", "font", "fontb", "icons", "photo", "logo", "shape", "icshape", "bar", "barBtns", "save", "labels", "align", "frame", "dark", "lang", "langsw", "anim", "pshape", "psize", "icsize", "logoanim", "zn", "zt", "zi", "zl", "zp", "tsize"];
   var CU_KEYS = SIMPLE_KEYS.concat(["bg1", "bg2", "order"]);
   var step = 1, cat = "min", thumbsDirty = true, allCards = [], visited = {};
   var STEPS = 9;
@@ -210,7 +210,7 @@
     $(id).setAttribute("data-prop", prop);
   }
   function fromMap(map, glyphs) { return Object.keys(map).map(function (k) { return [k, map[k], glyphs[k] || "•"]; }); }
-  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tFontB", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape", "tAlign", "tFrame", "tBar", "tBarBtns", "tLabels", "tSave", "tDark", "tLang", "tLangSw", "tAnim", "tPShape", "tPSize", "tIcSize", "tLogoAnim"];
+  var TILE_IDS = ["tIntro", "tLayout", "tBg", "tFont", "tFontB", "tIcons", "tPhoto", "tLogo", "tShape", "tIcShape", "tAlign", "tFrame", "tBar", "tBarBtns", "tLabels", "tSave", "tDark", "tLang", "tLangSw", "tAnim", "tPShape", "tPSize", "tIcSize", "tLogoAnim", "tTSize"];
   function buildTiles() {
     if ($("tIntro").childElementCount) return;
     tiles("tIntro", "intro", [SAME, ["none", "Без анимации", "—"]].concat(NFC.intros.map(function (k) { return [k, (INTRO_N[k] || [k])[0], (INTRO_N[k] || ["", "•"])[1]]; })));
@@ -227,7 +227,13 @@
     tiles("tBarBtns", "barBtns", [["", "Внизу оба", "☎ ◉"], ["call", "Внизу только звонок", "☎"], ["wa", "Внизу только WhatsApp", "◉"]]);
     tiles("tLabels", "labels", [["", "Название и подпись", '<span class="g-row"><i style="width:22px"></i><i style="width:14px;height:4px"></i></span>'], ["short", "Только название", '<span class="g-row"><i style="width:22px"></i></span>']]);
     tiles("tSave", "save", [SAME, ["on", "Показывать", "＋"], ["off", "Скрыть", "—"]]);
-    tiles("tIcons", "icons", [SAME, ["accent", "Цветом акцента", "◆"], ["mono", "Одним цветом", "◇"]]);
+    tiles("tIcons", "icons", [SAME, ["brand", "Оригинальные цвета сервисов", '<span style="display:flex;gap:2px"><i style="width:8px;height:16px;border-radius:3px;background:#25d366"></i><i style="width:8px;height:16px;border-radius:3px;background:linear-gradient(45deg,#fa7e1e,#d62976,#4f5bd5)"></i><i style="width:8px;height:16px;border-radius:3px;background:#229ed9"></i></span>'],
+      ["accent", "Цветом акцента", "◆"], ["mono", "Одним цветом", "◇"]]);
+    var TS_G = { l: '<span class="g-row" style="gap:2px;flex-direction:row;width:auto;align-items:center"><i style="width:14px;height:16px;border-radius:3px"></i><i style="width:14px;height:16px;border-radius:3px"></i></span>',
+      m: '<span class="g-row" style="gap:2px;flex-direction:row;width:auto;align-items:center"><i style="width:14px;height:11px;border-radius:3px"></i><i style="width:14px;height:11px;border-radius:3px"></i></span>',
+      s: '<span class="g-row" style="gap:2px;flex-direction:row;width:auto;align-items:center"><i style="width:14px;height:6px;border-radius:2px"></i><i style="width:14px;height:6px;border-radius:2px"></i></span>',
+      xs: '<span class="g-row" style="gap:2px;flex-direction:row;width:auto;align-items:center"><i style="width:8px;height:8px;border-radius:2px"></i><i style="width:8px;height:8px;border-radius:2px"></i><i style="width:8px;height:8px;border-radius:2px"></i></span>' };
+    tiles("tTSize", "tsize", [SAME].concat(fromMap(NFC.tileSizes, TS_G)));
     var ANIM_G = { blobs: "◍", aurora: "≋", particles: "∴", waves: "〰", stars: "✦", bokeh: "◌", petals: "❀", snow: "❄", newyear: "🎄" };
     tiles("tAnim", "anim", [["", "Без анимации", "—"]].concat(Object.keys(NFC.anims).map(function (k) { return [k, NFC.anims[k], ANIM_G[k] || "•"]; })));
     tiles("tDark", "dark", [["", "Не включать", "☀"], ["auto", "Как на телефоне", "◐"], ["on", "Всегда тёмная", "●"]]);

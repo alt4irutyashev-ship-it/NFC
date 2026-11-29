@@ -887,3 +887,41 @@ video.ph-img{background:transparent}
 .stage.stage.has-zt.L-frame .btn{zoom:1}
 .stage.stage.has-zi.L-frame .btn > svg{zoom:min(var(--zi),1.1)}
 .stage.has-zi.L-cbadge .round .c{zoom:min(var(--zi),1.25)}
+
+/* ===== v18: tile sizes for the "Плитки" layout ===== */
+.tz-m.L-bento .t:not(.call){min-height:92px;padding:14px}
+.tz-m.L-bento .t .big{width:52px;height:52px}
+.tz-s.L-bento .t:not(.call){min-height:0;padding:12px 14px;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
+.tz-s.L-bento .t:not(.call) > svg:first-child{width:24px;height:24px;flex:none}
+.tz-s.L-bento .t:not(.call) b{font-size:15px;line-height:1.2} .tz-s.L-bento .t:not(.call) span{font-size:12px}
+.tz-s.L-bento .t:not(.call) br{display:none} .tz-s.L-bento .t:not(.call) span{display:block}
+.tz-s.L-bento .t .big,.tz-xs.L-bento .t .big{display:none}
+.tz-s.L-bento .t.call{min-height:76px;padding:12px 14px}
+.tz-xs.L-bento .bento{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tz-xs.L-bento .t:not(.call){min-height:0;aspect-ratio:1;padding:12px 8px;align-items:center;justify-content:center;text-align:center;gap:8px}
+.tz-xs.L-bento .t:not(.call) > svg:first-child{width:26px;height:26px}
+.tz-xs.L-bento .t:not(.call) b{font-size:13px;line-height:1.15;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tz-xs.L-bento .t:not(.call) :is(br,span){display:none}
+.tz-xs.L-bento .t:not(.call) > div{max-width:100%}
+.tz-xs.L-bento .t.call{min-height:72px;padding:12px 14px}
+.tz-xs.L-bento .bento > .t.call ~ .t:last-child:nth-child(even){grid-column:auto;min-height:0}
+.tz-s.L-bento .bento > .t.call ~ .t:last-child:nth-child(even){min-height:0}
+/* original service look: TikTok's cyan and red edges */
+.icb :is(.ic.tt,.L-bento .t.tt) svg:not(.big){filter:drop-shadow(-1.2px -1px 0 #25f4ee) drop-shadow(1.2px 1px 0 #fe2c55)}
+.icb.L-bento .t:not(.call){--tile-fg:#fff;color:#fff}
+.icb .k-wa{--b:var(--wa)} .icb .k-gis{--b:var(--gis)} .icb .k-ig{--b:#d62976;--bb:var(--ig)} .icb .k-tt{--b:#010101} .icb .k-mail{--b:var(--mail)}
+.icb .k-x-site{--b:var(--x-site)} .icb .k-x-telegram{--b:var(--x-telegram)} .icb .k-x-pay{--b:var(--x-pay)} .icb .k-x-doc{--b:var(--x-doc)}
+.icb .k-x-menu{--b:var(--x-menu)} .icb .k-x-youtube{--b:var(--x-youtube)} .icb .k-x-link{--b:var(--x-link)}
+.icb.bg-dark:not(.L-chead) .k-tt,.icb.dk .k-tt{--b:#fff}
+.stage.icb:is(.L-frame,.L-chead) [class*="k-"] > svg{color:var(--b)!important}
+.stage.icb.L-cbadge .round [class*="k-"] .c{background:var(--bb,var(--b))!important;color:#fff;box-shadow:none}
+.stage.icb.L-cbadge .round [class*="k-"] .c svg{color:#fff!important}
+.icb .L-chead .k-tt > svg,.stage.icb.L-chead .k-tt > svg,.stage.icb.L-frame .k-tt > svg,.stage.icb.L-cbadge .k-tt .c svg{filter:drop-shadow(-1.2px -1px 0 #25f4ee) drop-shadow(1.2px 1px 0 #fe2c55)}
+.stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.wa{background:var(--wa)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.gis{background:var(--gis)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.ig{background:var(--ig)!important}
+.stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.tt{background:var(--tt)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.mail{background:var(--mail)!important}
+.stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.x-site{background:var(--x-site)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.x-telegram{background:var(--x-telegram)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.x-pay{background:var(--x-pay)!important}
+.stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.x-doc{background:var(--x-doc)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.x-menu{background:var(--x-menu)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.x-youtube{background:var(--x-youtube)!important} .stage.icb:not(.ics-plain,.ics-outline,.ics-soft,.ics-glass,.ics-badge) .ic.x-link{background:var(--x-link)!important}
+.stage.icb.bg-dark .ic.tt{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.stage.icb.L-bento .t:not(.call) span{color:inherit}
+.tz-s.L-bento .t:not(.call) > div{min-width:0;flex:1} .tz-s.L-bento .t:not(.call) :is(b,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icb.bg-dark:not(.L-chead) .k-mail,.icb.dk .k-mail{--b:#a9b6c8}

@@ -331,7 +331,7 @@
         return '<div class="frame' + R() + ">" + o + '<div class="ava"><div>' + ava(p) + '</div></div><p class="role">' + p.role + "</p><h1>" + p.name + '</h1><p class="city">' +
           [p.city, p.addr].filter(Boolean).join(" · ") + "</p>" +
           (p.tel ? '<a class="phone" ' + telA() + "><small>" + TX.call + "</small>" + p.phone + "</a>" : "") +
-          '<div class="grid">' + p.links.map(function (l) { return '<a class="btn" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(l.icon || l.k) + l.t + "</a>"; }).join("") + "</div>" +
+          '<div class="grid">' + p.links.map(function (l) { return '<a class="btn k-' + (l.c || l.k) + '" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(l.icon || l.k) + l.t + "</a>"; }).join("") + "</div>" +
           share(true) + "</div>";
       },
       bento: function () {
@@ -359,12 +359,12 @@
         return '<div class="logo-full' + R() + ">" + logoFull(p) + '</div><div class="who' + R() + "><h1>" + p.name + '</h1><p class="r">' + p.role + '</p><p class="d">' + p.dept + "</p></div>" +
           '<div class="sheet' + R() + ">" +
           (p.tel ? '<a class="call" ' + telA() + '><div><small>' + TX.call + '</small><div class="n">' + p.phone + '</div></div><span class="ph">' + I("phone", 22) + "</span></a>" : "") +
-          '<div class="grid">' + p.links.map(function (l) { return '<a class="btn" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(l.icon || l.k, 24) + "<div>" + l.t + "<span>" + l.s + "</span></div></a>"; }).join("") +
+          '<div class="grid">' + p.links.map(function (l) { return '<a class="btn k-' + (l.c || l.k) + '" href="' + esc(l.h) + '" target="_blank" rel="noopener">' + I(l.icon || l.k, 24) + "<div>" + l.t + "<span>" + l.s + "</span></div></a>"; }).join("") +
           "</div>" + share(true) + "</div>";
       },
       cbadge: function () {
         var items = (p.tel ? ['<a ' + telA() + '><span class="c">' + I("phone") + "</span>" + TX.callShort + "</a>"] : []).concat(p.links.map(function (l) {
-          return '<a href="' + esc(l.h) + '" target="_blank" rel="noopener"><span class="c">' + I(l.icon || l.k) + "</span>" + l.t.replace("Instagram", "Insta") + "</a>";
+          return '<a class="k-' + (l.c || l.k) + '" href="' + esc(l.h) + '" target="_blank" rel="noopener"><span class="c">' + I(l.icon || l.k) + "</span>" + l.t.replace("Instagram", "Insta") + "</a>";
         }));
         return '<div class="badge' + R() + '><div class="strap"><div class="slot"></div><div class="logo-full">' + logoFull(p) + '</div></div><div class="photo">' + ava(p) + "</div><h1>" + p.name +
           '</h1><p class="r">' + p.role + '</p><p class="d">' + p.dept + '</p><div class="idrow"><span>' + TX.staff + '</span><span>' + (p.co.name || "") + "</span></div></div>" +
@@ -475,7 +475,7 @@
     stage.className = "stage t-" + (t.base || t.id) + " L-" + t.L + (t.corp ? " is-corp" : "") + " tpl-" + t.id +
       (ph ? " pp-" + ph : "") + (pshape ? " ps-" + pshape : "") + (psize ? " pz-" + psize : "") + (t.place && t.L !== "photo" && (d2.photo || d2.video) ? " has-tp" : "") +
       (lp ? " lg-" + lp : "") + (SHAPES[cu.shape] ? " sh-" + cu.shape : "") + (ICON_SHAPES[cu.icshape] ? " ics-" + cu.icshape : "") +
-      (ICON_SIZES[cu.icsize] ? " icz-" + cu.icsize : "") + (LOGO_ANIMS[cu.logoanim] ? " la-" + cu.logoanim : "") +
+      (ICON_SIZES[cu.icsize] ? " icz-" + cu.icsize : "") + (TILE_SIZES[cu.tsize] ? " tz-" + cu.tsize : "") + (cu.icons === "brand" ? " icb" : "") + (LOGO_ANIMS[cu.logoanim] ? " la-" + cu.logoanim : "") +
       (cu.labels === "short" ? " lb-short" : "") + (cu.align === "left" || cu.align === "center" ? " al-" + cu.align : "") +
       (/^(ring|shadow|story|glow)$/.test(cu.frame || "") ? " fr-" + cu.frame : "") + (barMode === "bottom" && (p.barTel || p.barWa) ? " has-bar" : "") +
       (lang === "kz" || KZ_RE.test([data.name, data.role, data.dept, data.city, data.addr, data.tag, data.about, (data.company || {}).name].join(" ")) ? " kz" : "");
@@ -678,6 +678,7 @@
   var PHOTO_SIZES = { s: "Маленькое", m: "Среднее", l: "Большое", xl: "Очень большое" };
   var LEGACY_PHOTO = { circle: ["avatar", "circle", ""], square: ["avatar", "rounded", ""], xl: ["avatar", "", "xl"] };
   var ICON_SIZES = { s: "Мелкие", m: "Обычные", l: "Крупные" };
+  var TILE_SIZES = { l: "Крупные", m: "Средние", s: "Компактные", xs: "Маленькие, по 3 в ряд" };
   var LOGO_ANIMS = { appear: "Появление", float: "Парит", shine: "Блик", pulse: "Пульс", glow: "Свечение", swing: "Покачивание", coin: "Монетка" };
   var LOGO_POS = { left: "Слева", center: "По центру", right: "Справа", bottom: "Внизу", none: "Без логотипа" };
   var SHAPES = { soft: "Мягкие", pill: "Круглые", square: "Строгие", cards: "Отдельные", outline: "Контур", shadow: "С тенью" };
@@ -767,6 +768,12 @@
       var ic = acc ? ink(acc, acc) : "var(--acc)";
       setVars(stage, { "--wa": ic, "--gis": ic, "--ig": ic, "--tt": ic, "--mail": ic, "--ic-fg": "#fff" });
       LINK_TYPES.forEach(function (x) { stage.style.setProperty("--x-" + x, ic); });
+    } else if (cu.icons === "brand") {
+      // Original service colours: WhatsApp green, 2GIS green, Instagram gradient, TikTok black, Telegram blue, Kaspi red...
+      setVars(stage, { "--wa": "#25d366", "--gis": "#1ba136", "--ig": "linear-gradient(45deg,#feda75,#fa7e1e 22%,#d62976 50%,#962fbf 76%,#4f5bd5)", "--tt": "#010101",
+        "--mail": "#3b4a5e", "--ic-fg": "#fff", "--tile-fg": "#fff" });
+      var BRAND = { site: "#2563eb", telegram: "#229ed9", pay: "#f14635", doc: "#475569", menu: "#ea580c", youtube: "#ff0000", link: "#0f766e" };
+      LINK_TYPES.forEach(function (x) { stage.style.setProperty("--x-" + x, BRAND[x]); });
     } else if (cu.icons === "mono") {
       setVars(stage, { "--wa": "var(--fg)", "--gis": "var(--fg)", "--ig": "var(--fg)", "--tt": "var(--fg)", "--mail": "var(--fg)", "--ic-fg": "var(--bg)" });
       LINK_TYPES.forEach(function (x) { stage.style.setProperty("--x-" + x, "var(--fg)"); });
@@ -844,6 +851,6 @@
   }
 
   window.NFC = { templates: TEMPLATES, cats: CATS, layouts: LAYOUTS, intros: ["stack", "blur", "zoom", "slide", "flip", "reveal", "nfc", "curtain", "ink", "ring", "wipe", "bars", "counter", "type", "letters", "dots", "logo"],
-    photoPos: PHOTO_POS, photoShapes: PHOTO_SHAPES, photoSizes: PHOTO_SIZES, iconSizes: ICON_SIZES, logoAnims: LOGO_ANIMS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, linkTypes: LINK_TYPES, linkColors: LINK_COLORS,
+    photoPos: PHOTO_POS, photoShapes: PHOTO_SHAPES, photoSizes: PHOTO_SIZES, iconSizes: ICON_SIZES, tileSizes: TILE_SIZES, logoAnims: LOGO_ANIMS, fonts: FONTS, logoPos: LOGO_POS, shapes: SHAPES, iconShapes: ICON_SHAPES, linkTypes: LINK_TYPES, linkColors: LINK_COLORS,
     i18n: I18N, langs: LANG_N, anims: FX, render: render };
 })();
